@@ -1,0 +1,63 @@
+# Inventario de Archivos
+
+Fecha de referencia: 3 de julio de 2026.
+
+## Raiz
+
+| Archivo | Funcion |
+|---|---|
+| `main.py` | Dashboard Streamlit. Controla la pantalla previa, ejecucion manual, filtros, metricas, graficos, noticias, estado por fuente y trace log. |
+| `pyproject.toml` | Define nombre del proyecto, version, Python requerido y dependencias. |
+| `uv.lock` | Bloqueo de dependencias para reproducibilidad con `uv`. |
+| `.env.example` | Plantilla de variables para Groq y Ollama. |
+| `README.md` | Entrada rapida: ejecucion, documentacion, scraping, pruebas y variables. |
+
+## `src/`
+
+| Archivo | Funcion |
+|---|---|
+| `src/pipeline.py` | Orquestador principal. Ejecuta modo demo/offline o live scraping, llama analisis LLM/fallback y agrega NLP semantico. |
+| `src/normalize.py` | Limpia texto, repara mojibake, parsea fechas y normaliza articulos a un contrato comun. |
+| `src/charts.py` | Construye graficos Plotly: riesgo por fuente, matriz fuente-categoria-sentimiento, clusters y temas emergentes. |
+
+## `src/audit/`
+
+| Archivo | Funcion |
+|---|---|
+| `source_candidates.py` | Lista candidatos de medios panamenos para auditoria. |
+| `run_source_audit.py` | Consulta robots.txt, sitemaps, muestras de articulos, metadatos estructurados y genera evidencia local. |
+
+## `src/ingestion/`
+
+| Archivo | Funcion |
+|---|---|
+| `sources.py` | Fuentes aprobadas, sitemaps, secciones, patrones URL y selectores por medio. |
+| `settings.py` | Configuracion Scrapy: robots, user-agent, delays, cache, timeout, concurrencia y retries. |
+| `run_scrapy.py` | Ejecuta Scrapy de forma programatica y exporta `data/raw/live_articles.jsonl` y `data/processed/live_articles.csv`. |
+| `spiders/news_spider.py` | Spider basado en sitemaps auditados. Filtra URLs, extrae metadatos y texto, normaliza articulos. |
+
+## `src/analysis/`
+
+| Archivo | Funcion |
+|---|---|
+| `llm.py` | Groq principal, Ollama fallback, heuristica final, prompt JSON, validacion y coercion de salidas. |
+| `heuristics.py` | Clasificacion local explicable por palabras clave: categoria, sentimiento, criticidad, riesgo y temas. |
+| `semantic.py` | ML/NLP semantico con TF-IDF, similitud coseno, KMeans, keywords, similares y posibles duplicados. |
+| `alerts.py` | Construye alertas criticas y tabla de estado por fuente. |
+
+## `src/ui/`
+
+| Archivo | Funcion |
+|---|---|
+| `styles.py` | Tema visual Midnight Luxury Newsroom. |
+| `components.py` | Componentes Streamlit reutilizables: hero, alertas, tarjetas de noticias y trace log. |
+
+## `data/`
+
+| Ruta | Funcion |
+|---|---|
+| `data/demo/noticias_demo.csv` | Dataset explicito para modo demo/offline. |
+| `data/audit/source_scores.csv` | Puntajes de auditoria de fuentes. |
+| `data/audit/sitemap_samples/` | Evidencia local de sitemaps revisados. |
+| `data/raw/live_articles.jsonl` | Salida cruda del scraping vivo. |
+| `data/processed/live_articles.csv` | Salida tabular procesada del scraping vivo. |

@@ -2,6 +2,15 @@
 
 Sistema academico para auditar fuentes de noticias panamenas, extraer articulos con spiders especificos, analizarlos con Groq/Ollama/heuristicas y presentar monitoreo ejecutivo con NLP semantico en Streamlit.
 
+## Documentacion
+
+- [Documento maestro empresarial](docs/enterprise/DOCUMENTACION_COMPLETA_SEMESTRAL.md)
+- [Referencia tecnica](docs/reference/file_inventory.md)
+- [Pipeline paso a paso](docs/pipeline/pipeline_step_by_step.md)
+- [Guia de usuario](docs/user_guide/user_manual.md)
+- [Guia de defensa](docs/defense/defense_guide.md)
+- [Guion de demo 5-7 minutos](docs/defense/demo_script.md)
+
 ## Ejecucion rapida
 
 ```bash

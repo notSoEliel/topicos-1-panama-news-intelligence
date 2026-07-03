@@ -1,5 +1,13 @@
 # Arquitectura Semestral
 
+## Lectura relacionada
+
+- [Documento maestro empresarial](../enterprise/DOCUMENTACION_COMPLETA_SEMESTRAL.md)
+- [Pipeline paso a paso](../pipeline/pipeline_step_by_step.md)
+- [Scraping detallado](../pipeline/scraping_flow.md)
+- [Analisis LLM](../pipeline/llm_analysis.md)
+- [ML/NLP semantico](../pipeline/semantic_ml.md)
+
 ## Flujo
 
 ```mermaid

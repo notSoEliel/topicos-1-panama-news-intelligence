@@ -1,5 +1,11 @@
 # Analisis
 
+Referencia ampliada:
+
+- [Analisis LLM y confiabilidad](../pipeline/llm_analysis.md)
+- [ML/NLP semantico](../pipeline/semantic_ml.md)
+- [Contratos de datos](../reference/data_contracts.md)
+
 El analisis tiene tres niveles:
 
 1. Groq como proveedor principal si `GROQ_API_KEY` esta disponible.

@@ -1,5 +1,7 @@
 # Deficiencias y Riesgos del Scraping
 
+Este archivo resume riesgos tecnicos especificos. La lectura ampliada esta en [limitaciones de defensa](../defense/limitations_and_risks.md) y [flujo de scraping](../pipeline/scraping_flow.md).
+
 ## Estado actual
 
 La ingesta ya no es un scraper generico de portada: cada fuente aprobada tiene sitemap auditado, secciones validas, patrones de URL y perfil de selectores. Scrapy respeta `robots.txt`, limita requests, usa user-agent identificable y no usa RSS como fallback.
