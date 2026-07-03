@@ -1,0 +1,56 @@
+# Panama News Intelligence Semestral
+
+Sistema academico para auditar fuentes de noticias panamenas, extraer articulos con spiders especificos, analizarlos con Groq/Ollama/heuristicas y presentar monitoreo ejecutivo con NLP semantico en Streamlit.
+
+## Ejecucion rapida
+
+```bash
+uv sync
+uv run python -m src.audit.run_source_audit
+uv run streamlit run main.py
+```
+
+## Fuentes seleccionadas
+
+La seleccion no esta fija por herencia del proyecto anterior. Primero se ejecuta una auditoria sobre medios panamenos y se guarda evidencia en:
+
+- `docs/sources/auditoria_fuentes.md`
+- `docs/sources/{medio}.md`
+- `data/audit/source_scores.csv`
+- `data/audit/sitemap_samples/`
+
+La primera version implementa spiders para Telemetro, La Prensa, Panama America, Mi Diario y Metro Libre. El Siglo, TVN y En Segundos quedan como reserva documentada.
+
+## Scraping
+
+La ingesta usa Scrapy como motor principal:
+
+- `robots.txt` obligatorio.
+- Descubrimiento por sitemaps auditados.
+- Patrones reales de URL de articulos.
+- Spiders especificos por fuente.
+- Maximo 10 a 25 URLs por fuente durante demo.
+- Delays, timeouts, retries limitados y user-agent identificable.
+
+RSS no es fallback automatico. El dataset local solo se usa cuando el usuario activa modo demo/offline transparente.
+
+## Pruebas basicas
+
+```bash
+uv run python -m compileall src main.py
+uv run python -m src.audit.run_source_audit
+uv run python -m src.ingestion.run_scrapy
+```
+
+## Variables
+
+Copia `.env.example` a `.env` si usaras Groq u Ollama:
+
+```bash
+GROQ_API_KEY=...
+GROQ_MODEL=llama-3.1-8b-instant
+OLLAMA_HOST=http://localhost:11434
+OLLAMA_MODEL=gemma3:4b
+```
+
+El modo demo/offline es explicito: no oculta errores del scraping vivo.

@@ -1,0 +1,10 @@
+key,name,base_url,score,recommendation,robots_url,robots_allowed,sitemap_chosen,article_samples,valid_sections,risks
+telemetro,Telemetro,https://www.telemetro.com,100,incluir,https://www.telemetro.com/robots.txt,True,https://www.telemetro.com/sitemap/news-full/sitemap-index.xml,8,"internacionales,mundial-2026,nacionales",
+la_prensa,La Prensa,https://www.prensa.com,100,incluir,https://www.prensa.com/robots.txt,True,https://www.prensa.com/arc/outboundfeeds/news-sitemap/?outputType=xml,8,"judiciales,loterias,notas-de-prensa,politica,vivir",
+panama_america,Panama America,https://www.panamaamerica.com.pa,100,incluir,https://www.panamaamerica.com.pa/robots.txt,True,https://www.panamaamerica.com.pa/sitemap_google_news.xml,8,"aldea-global,politica,provincias,sociedad,sucesos",
+mi_diario,Mi Diario,https://www.midiario.com,100,incluir,https://www.midiario.com/robots.txt,True,https://www.midiario.com/arc/outboundfeeds/news-sitemap/?outputType=xml,8,"loterias,nacionales,policiales",sitemap no descargable: https://www.midiario.com/arc/outboundfeeds/sitemap?outputType=xml
+metro_libre,Metro Libre,https://www.metrolibre.com,100,incluir,https://www.metrolibre.com/robots.txt,True,https://www.metrolibre.com/sitemapforgoogle.xml,8,"deportes,nacionales",
+el_siglo,El Siglo,https://elsiglo.com.pa,100,incluir,https://elsiglo.com.pa/robots.txt,True,https://elsiglo.com.pa/sitemapforgoogle.xml,8,"cronica-roja,deportes,internacional,panama",
+tvn,TVN,https://www.tvn-2.com,93,incluir,https://www.tvn-2.com/robots.txt,True,https://www.tvn-2.com/tvn_sitemap_contents_2008_12.xml,8,tvmax,
+en_segundos,En Segundos,https://ensegundos.com.pa,93,incluir,https://ensegundos.com.pa/robots.txt,True,https://ensegundos.com.pa/sitemap-pt-post-2016-10.xml,8,2016,sitemap no descargable: https://ensegundos.com.pa/wp-sitemap.xml
+la_estrella,La Estrella de Panama,https://www.laestrella.com.pa,20,excluir,https://www.laestrella.com.pa/robots.txt,False,,0,,robots.txt no disponible o no legible

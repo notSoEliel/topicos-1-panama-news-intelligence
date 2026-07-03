@@ -1,0 +1,16 @@
+"""Configuracion Scrapy prudente para demo academica."""
+
+BOT_NAME = "panama_news_semestral"
+ROBOTSTXT_OBEY = True
+USER_AGENT = "PanamaNewsSemestralBot/0.1 (+academic demo; contact: local-demo)"
+DOWNLOAD_DELAY = 1.0
+RANDOMIZE_DOWNLOAD_DELAY = True
+CONCURRENT_REQUESTS = 4
+CONCURRENT_REQUESTS_PER_DOMAIN = 1
+DOWNLOAD_TIMEOUT = 15
+RETRY_ENABLED = True
+RETRY_TIMES = 1
+HTTPCACHE_ENABLED = True
+HTTPCACHE_EXPIRATION_SECS = 3600
+LOG_LEVEL = "INFO"
+FEED_EXPORT_ENCODING = "utf-8"

@@ -1,0 +1,175 @@
+"""Spider Scrapy basado en sitemaps auditados, sin RSS fallback."""
+
+from __future__ import annotations
+
+import json
+import re
+import gzip
+from urllib.parse import urlparse
+
+import scrapy
+
+from src.ingestion.sources import APPROVED_SOURCES, ApprovedSource
+from src.normalize import clean_text, normalize_article
+
+
+class ApprovedNewsSpider(scrapy.Spider):
+    name = "approved_news"
+
+    def __init__(self, source_keys: str = "", limit_per_source: int = 10, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        keys = [key.strip() for key in source_keys.split(",") if key.strip()] if source_keys else list(APPROVED_SOURCES)
+        self.sources = [APPROVED_SOURCES[key] for key in keys if key in APPROVED_SOURCES]
+        self.limit_per_source = max(1, min(int(limit_per_source), 25))
+        self.seen_by_source = {source.key: 0 for source in self.sources}
+        self.nested_sitemaps_seen = {source.key: 0 for source in self.sources}
+
+    def start_requests(self):
+        for source in self.sources:
+            yield scrapy.Request(
+                source.sitemap_url,
+                callback=self.parse_sitemap,
+                cb_kwargs={"source": source},
+                meta={"source_key": source.key},
+            )
+
+    async def start(self):
+        for request in self.start_requests():
+            yield request
+
+    def parse_sitemap(self, response: scrapy.http.Response, source: ApprovedSource):
+        locs = self._sitemap_locs(response)
+        for loc in locs:
+            url = clean_text(loc)
+            if not url:
+                continue
+            if url.endswith(".xml") or url.endswith(".xml.gz"):
+                if self.seen_by_source[source.key] < self.limit_per_source and self.nested_sitemaps_seen[source.key] < 4:
+                    self.nested_sitemaps_seen[source.key] += 1
+                    yield response.follow(url, callback=self.parse_sitemap, cb_kwargs={"source": source})
+                continue
+            if self.seen_by_source[source.key] >= self.limit_per_source:
+                break
+            if self._is_article_url(url, source):
+                self.seen_by_source[source.key] += 1
+                yield response.follow(url, callback=self.parse_article, cb_kwargs={"source": source})
+
+    def parse_article(self, response: scrapy.http.Response, source: ApprovedSource):
+        raw = {
+            "source": source.name,
+            "source_key": source.key,
+            "url": response.url,
+            "canonical_url": response.css("link[rel='canonical']::attr(href)").get() or response.url,
+            "title": self._first(
+                response.css("meta[property='og:title']::attr(content)").get(),
+                response.css("h1::text").get(),
+                response.css("title::text").get(),
+            ),
+            "description": self._first(
+                response.css("meta[name='description']::attr(content)").get(),
+                response.css("meta[property='og:description']::attr(content)").get(),
+            ),
+            "published_at": self._first(
+                response.css("meta[property='article:published_time']::attr(content)").get(),
+                response.css("time::attr(datetime)").get(),
+            ),
+            "author": self._first(
+                response.css("meta[name='author']::attr(content)").get(),
+                response.css("[rel='author']::text").get(),
+            ),
+            "image": response.css("meta[property='og:image']::attr(content)").get(),
+            "section": self._section(response, source),
+            "text": self._article_text(response),
+            "extraction_method": "scrapy_sitemap_spider",
+        }
+        jsonld = self._jsonld_article(response)
+        raw.update({key: value for key, value in jsonld.items() if value and not raw.get(key)})
+        article = normalize_article(raw)
+        if article["title"] != "Sin titulo" and article["word_count"] >= 25:
+            yield article
+
+    def _is_article_url(self, url: str, source: ApprovedSource) -> bool:
+        parsed = urlparse(url)
+        host = parsed.netloc.replace("www.", "")
+        source_host = urlparse(source.base_url).netloc.replace("www.", "")
+        if source_host not in host:
+            return False
+        parts = [part for part in parsed.path.split("/") if part]
+        if not parts or parts[0] not in source.allowed_sections:
+            return False
+        if any(token in parsed.path.lower() for token in ("/autor/", "/tag/", "/tema/", "/login", "/rss")):
+            return False
+        return any(re.search(pattern, parsed.path, re.I) for pattern in source.url_patterns)
+
+    def _section(self, response: scrapy.http.Response, source: ApprovedSource) -> str:
+        section = response.css("meta[property='article:section']::attr(content)").get()
+        if section:
+            return clean_text(section)
+        parts = [part for part in urlparse(response.url).path.split("/") if part]
+        return parts[0].replace("-", " ").title() if parts else source.name
+
+    def _article_text(self, response: scrapy.http.Response) -> str:
+        article_paragraphs = response.css("article p::text").getall()
+        paragraphs = article_paragraphs or response.css("p::text").getall()
+        cleaned = [clean_text(text) for text in paragraphs]
+        return " ".join(text for text in cleaned if len(text) > 30)
+
+    def _jsonld_article(self, response: scrapy.http.Response) -> dict:
+        for script in response.css("script[type='application/ld+json']::text").getall():
+            try:
+                data = json.loads(script)
+            except json.JSONDecodeError:
+                continue
+            nodes = data if isinstance(data, list) else [data]
+            for node in nodes:
+                if not isinstance(node, dict):
+                    continue
+                graph = node.get("@graph")
+                if isinstance(graph, list):
+                    nodes.extend(item for item in graph if isinstance(item, dict))
+                node_type = node.get("@type", "")
+                if isinstance(node_type, list):
+                    type_text = " ".join(node_type)
+                else:
+                    type_text = str(node_type)
+                if "Article" not in type_text and "NewsArticle" not in type_text:
+                    continue
+                author = node.get("author", "")
+                if isinstance(author, dict):
+                    author = author.get("name", "")
+                image = node.get("image", "")
+                if isinstance(image, list):
+                    image = image[0] if image else ""
+                if isinstance(image, dict):
+                    image = image.get("url", "")
+                return {
+                    "title": node.get("headline", ""),
+                    "description": node.get("description", ""),
+                    "published_at": node.get("datePublished", ""),
+                    "author": author,
+                    "image": image,
+                    "section": node.get("articleSection", ""),
+                }
+        return {}
+
+    def _sitemap_locs(self, response: scrapy.http.Response) -> list[str]:
+        try:
+            text = response.text
+        except Exception:
+            body = response.body
+            if response.url.endswith(".gz") or body[:2] == b"\x1f\x8b":
+                try:
+                    body = gzip.decompress(body)
+                except OSError:
+                    pass
+            text = body.decode("utf-8", errors="replace")
+        selector = scrapy.Selector(text=text, type="xml")
+        locs = selector.xpath("//*[local-name()='loc']/text()").getall()
+        return sorted(locs, reverse=True)
+
+    def _first(self, *values: object) -> str:
+        for value in values:
+            text = clean_text(value)
+            if text:
+                return text
+        return ""

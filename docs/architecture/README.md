@@ -1,0 +1,35 @@
+# Arquitectura Semestral
+
+## Flujo
+
+```mermaid
+flowchart TD
+  A["Auditoria de fuentes"] --> B["Seleccion justificada 3-5 medios"]
+  B --> C["Scrapy: robots + sitemaps + patrones"]
+  C --> D["Normalizacion"]
+  D --> E{"Proveedor LLM"}
+  E -->|Principal| F["Groq"]
+  E -->|Fallback local| G["Ollama"]
+  E -->|Ultimo recurso| H["Heuristicas explicables"]
+  F --> I["NLP semantico TF-IDF"]
+  G --> I
+  H --> I
+  I --> J["Dashboard Streamlit"]
+```
+
+## Decisiones
+
+- La auditoria precede a los spiders. Cada medio queda documentado en `docs/sources/`.
+- Scrapy es el motor principal de ingesta; no se usa RSS como fallback general.
+- `data/demo/noticias_demo.csv` es modo demo/offline explicito y visible en UI.
+- Groq es el proveedor principal de analisis LLM. Ollama es fallback local opcional y la heuristica conserva explicabilidad.
+- El NLP semantico usa TF-IDF, similitud coseno y clustering con `scikit-learn` por ser ligero y defendible.
+
+## No scraping agresivo
+
+- 10 a 25 URLs por fuente durante demo.
+- `ROBOTSTXT_OBEY = True`.
+- `DOWNLOAD_DELAY = 1.0`.
+- Un request concurrente por dominio.
+- Timeout de 15 segundos y un retry.
+- Cache HTTP local durante pruebas.
