@@ -10,7 +10,7 @@ uv run python -m src.audit.run_source_audit
 uv run streamlit run main.py
 ```
 
-Al abrir la app no se ejecuta el pipeline automaticamente. Primero aparece una pantalla de preparacion para escoger modo, fuentes, limite por fuente y proveedores de analisis; el pipeline corre solo al presionar **Ejecutar monitoreo**.
+Al abrir la app no se ejecuta el pipeline automaticamente. Primero aparece una pantalla de preparacion para escoger modo, fuentes, limite por fuente y proveedores de analisis; el pipeline corre solo al presionar **Ejecutar monitoreo**. Durante la ejecucion, la app muestra un estado progresivo con la fase real: carga demo o Scrapy, analisis por noticia y NLP semantico.
 
 ## Fuentes seleccionadas
 

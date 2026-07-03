@@ -19,17 +19,6 @@ pio.templates.default = "plotly_dark"
 apply_theme()
 
 
-@st.cache_data(ttl=300, show_spinner=False)
-def cached_pipeline(source_keys, limit_per_source, demo_offline, use_groq, allow_ollama):
-    return run_pipeline(
-        source_keys=list(source_keys),
-        limit_per_source=limit_per_source,
-        demo_offline=demo_offline,
-        use_groq=use_groq,
-        allow_ollama=allow_ollama,
-    )
-
-
 with st.sidebar:
     st.header("Control de demo")
     demo_offline = st.toggle("Modo demo/offline transparente", value=True)
@@ -48,7 +37,7 @@ with st.sidebar:
 
 if reset_button:
     st.session_state.pop("result", None)
-    cached_pipeline.clear()
+    st.session_state.pop("last_config", None)
     st.rerun()
 
 if run_button:
@@ -66,14 +55,33 @@ if run_button:
 
 if "last_config" in st.session_state and "result" not in st.session_state:
     config = st.session_state["last_config"]
-    with st.spinner("Ejecutando pipeline..."):
-        st.session_state["result"] = cached_pipeline(
-            tuple(config["sources"]),
-            config["limit_per_source"],
-            config["demo_offline"],
-            config["use_groq"],
-            config["allow_ollama"],
-        )
+    status_box = st.status("Preparando monitoreo...", expanded=True)
+    progress_bar = st.progress(0)
+    progress_state = {"value": 0.0}
+
+    def update_execution_status(message: str) -> None:
+        progress_state["value"] = min(progress_state["value"] + 0.08, 0.95)
+        if message.startswith("Analizando noticia "):
+            try:
+                current, total = message.split("noticia ", 1)[1].split(":", 1)[0].split("/")
+                article_progress = int(current) / max(int(total), 1)
+                progress_state["value"] = max(progress_state["value"], 0.35 + (article_progress * 0.42))
+            except (ValueError, IndexError):
+                pass
+        status_box.write(message)
+        status_box.update(label=message, state="running")
+        progress_bar.progress(progress_state["value"])
+
+    st.session_state["result"] = run_pipeline(
+        source_keys=list(config["sources"]),
+        limit_per_source=config["limit_per_source"],
+        demo_offline=config["demo_offline"],
+        use_groq=config["use_groq"],
+        allow_ollama=config["allow_ollama"],
+        progress=update_execution_status,
+    )
+    progress_bar.progress(1.0)
+    status_box.update(label="Monitoreo listo", state="complete", expanded=False)
 
 if "result" not in st.session_state:
     hero("preparacion", "sin ejecutar")

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import os
-from typing import Any
+from typing import Any, Callable
 
 import requests
 from dotenv import load_dotenv
@@ -34,9 +34,18 @@ def analyze_article(article: dict, prefer_groq: bool = True, allow_ollama: bool 
     return fallback
 
 
-def enrich_articles(articles: list[dict], prefer_groq: bool = True, allow_ollama: bool = True) -> list[dict]:
+def enrich_articles(
+    articles: list[dict],
+    prefer_groq: bool = True,
+    allow_ollama: bool = True,
+    progress: Callable[[str], None] | None = None,
+) -> list[dict]:
     enriched = []
-    for article in articles:
+    total = len(articles)
+    for index, article in enumerate(articles, start=1):
+        if progress:
+            title = clean_text(article.get("title", ""))[:64] or "articulo sin titulo"
+            progress(f"Analizando noticia {index}/{total}: {title}")
         analysis = analyze_article(article, prefer_groq=prefer_groq, allow_ollama=allow_ollama)
         topics = analysis.get("topics", [])
         enriched.append({**article, **analysis, "topics_text": ", ".join(topics if isinstance(topics, list) else [str(topics)])})
