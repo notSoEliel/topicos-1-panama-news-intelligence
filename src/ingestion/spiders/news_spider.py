@@ -61,8 +61,7 @@ class ApprovedNewsSpider(scrapy.Spider):
             "url": response.url,
             "canonical_url": response.css("link[rel='canonical']::attr(href)").get() or response.url,
             "title": self._first(
-                response.css("meta[property='og:title']::attr(content)").get(),
-                response.css("h1::text").get(),
+                *self._select_first(response, source.title_selectors),
                 response.css("title::text").get(),
             ),
             "description": self._first(
@@ -70,17 +69,15 @@ class ApprovedNewsSpider(scrapy.Spider):
                 response.css("meta[property='og:description']::attr(content)").get(),
             ),
             "published_at": self._first(
-                response.css("meta[property='article:published_time']::attr(content)").get(),
-                response.css("time::attr(datetime)").get(),
+                *self._select_first(response, source.date_selectors),
             ),
             "author": self._first(
-                response.css("meta[name='author']::attr(content)").get(),
-                response.css("[rel='author']::text").get(),
+                *self._select_first(response, source.author_selectors),
             ),
             "image": response.css("meta[property='og:image']::attr(content)").get(),
             "section": self._section(response, source),
-            "text": self._article_text(response),
-            "extraction_method": "scrapy_sitemap_spider",
+            "text": self._article_text(response, source),
+            "extraction_method": f"scrapy_sitemap_spider:{source.key}",
         }
         jsonld = self._jsonld_article(response)
         raw.update({key: value for key, value in jsonld.items() if value and not raw.get(key)})
@@ -108,11 +105,14 @@ class ApprovedNewsSpider(scrapy.Spider):
         parts = [part for part in urlparse(response.url).path.split("/") if part]
         return parts[0].replace("-", " ").title() if parts else source.name
 
-    def _article_text(self, response: scrapy.http.Response) -> str:
-        article_paragraphs = response.css("article p::text").getall()
-        paragraphs = article_paragraphs or response.css("p::text").getall()
-        cleaned = [clean_text(text) for text in paragraphs]
-        return " ".join(text for text in cleaned if len(text) > 30)
+    def _article_text(self, response: scrapy.http.Response, source: ApprovedSource) -> str:
+        for selector in source.text_selectors:
+            paragraphs = response.css(selector).getall()
+            cleaned = [clean_text(text) for text in paragraphs]
+            text = " ".join(item for item in cleaned if len(item) > 30)
+            if len(text.split()) >= 25:
+                return text
+        return ""
 
     def _jsonld_article(self, response: scrapy.http.Response) -> dict:
         for script in response.css("script[type='application/ld+json']::text").getall():
@@ -173,3 +173,11 @@ class ApprovedNewsSpider(scrapy.Spider):
             if text:
                 return text
         return ""
+
+    def _select_first(self, response: scrapy.http.Response, selectors: tuple[str, ...]) -> list[str]:
+        values = []
+        for selector in selectors:
+            value = response.css(selector).get()
+            if value:
+                values.append(value)
+        return values

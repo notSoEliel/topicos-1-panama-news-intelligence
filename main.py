@@ -43,11 +43,82 @@ with st.sidebar:
     use_groq = st.toggle("Groq principal", value=True)
     allow_ollama = st.toggle("Ollama fallback", value=True)
     run_button = st.button("Ejecutar monitoreo", type="primary", width="stretch")
+    reset_button = st.button("Limpiar resultado", width="stretch")
     st.caption("Live scraping usa robots.txt, sitemaps auditados y spiders especificos. RSS no es fallback.")
 
-if run_button or "result" not in st.session_state:
+if reset_button:
+    st.session_state.pop("result", None)
+    cached_pipeline.clear()
+    st.rerun()
+
+if run_button:
+    if not selected_sources:
+        st.sidebar.error("Selecciona al menos una fuente antes de ejecutar.")
+    else:
+        st.session_state["last_config"] = {
+            "sources": selected_sources,
+            "limit_per_source": limit_per_source,
+            "demo_offline": demo_offline,
+            "use_groq": use_groq,
+            "allow_ollama": allow_ollama,
+        }
+        st.session_state.pop("result", None)
+
+if "last_config" in st.session_state and "result" not in st.session_state:
+    config = st.session_state["last_config"]
     with st.spinner("Ejecutando pipeline..."):
-        st.session_state["result"] = cached_pipeline(tuple(selected_sources), limit_per_source, demo_offline, use_groq, allow_ollama)
+        st.session_state["result"] = cached_pipeline(
+            tuple(config["sources"]),
+            config["limit_per_source"],
+            config["demo_offline"],
+            config["use_groq"],
+            config["allow_ollama"],
+        )
+
+if "result" not in st.session_state:
+    hero("preparacion", "sin ejecutar")
+    st.info("Configura la demo en la barra lateral y presiona Ejecutar monitoreo cuando estes listo.")
+
+    mode_label = "demo/offline transparente" if demo_offline else "live scraping con Scrapy"
+    provider_label = "Groq principal" if use_groq else "sin Groq"
+    fallback_label = "Ollama fallback activo" if allow_ollama else "Ollama desactivado"
+    selected_names = [APPROVED_SOURCES[key].name for key in selected_sources]
+
+    summary_cols = st.columns(4)
+    summary_cols[0].metric("Modo", mode_label)
+    summary_cols[1].metric("Fuentes", len(selected_sources))
+    summary_cols[2].metric("URLs/fuente", limit_per_source)
+    summary_cols[3].metric("LLM", provider_label)
+
+    st.subheader("Fuentes seleccionadas")
+    if selected_names:
+        st.write(", ".join(selected_names))
+    else:
+        st.warning("No hay fuentes seleccionadas.")
+
+    st.subheader("Antes de ejecutar")
+    st.markdown(
+        f"""
+- El pipeline no corre automaticamente al abrir la app.
+- El modo actual es **{mode_label}**.
+- Proveedor: **{provider_label}**; fallback: **{fallback_label}**.
+- En modo live se respetan `robots.txt`, sitemaps auditados, limites por fuente y Scrapy cache.
+- En modo demo/offline se carga `data/demo/noticias_demo.csv` de forma visible y trazable.
+        """
+    )
+
+    with st.expander("Ver fuentes auditadas y estrategia de scraping"):
+        source_rows = [
+            {
+                "Fuente": source.name,
+                "Sitemap": source.sitemap_url,
+                "Secciones": ", ".join(source.allowed_sections),
+                "Patrones URL": ", ".join(source.url_patterns),
+            }
+            for source in APPROVED_SOURCES.values()
+        ]
+        st.dataframe(pd.DataFrame(source_rows), width="stretch", hide_index=True)
+    st.stop()
 
 result = st.session_state["result"]
 df = result.df.copy()

@@ -10,6 +10,8 @@ uv run python -m src.audit.run_source_audit
 uv run streamlit run main.py
 ```
 
+Al abrir la app no se ejecuta el pipeline automaticamente. Primero aparece una pantalla de preparacion para escoger modo, fuentes, limite por fuente y proveedores de analisis; el pipeline corre solo al presionar **Ejecutar monitoreo**.
+
 ## Fuentes seleccionadas
 
 La seleccion no esta fija por herencia del proyecto anterior. Primero se ejecuta una auditoria sobre medios panamenos y se guarda evidencia en:
@@ -20,6 +22,8 @@ La seleccion no esta fija por herencia del proyecto anterior. Primero se ejecuta
 - `data/audit/sitemap_samples/`
 
 La primera version implementa spiders para Telemetro, La Prensa, Panama America, Mi Diario y Metro Libre. El Siglo, TVN y En Segundos quedan como reserva documentada.
+
+Las limitaciones conocidas del scraping estan documentadas en `docs/architecture/SCRAPING_LIMITATIONS.md`.
 
 ## Scraping
 
