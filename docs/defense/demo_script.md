@@ -24,12 +24,12 @@ Groq es el proveedor principal. El prompt exige JSON con categoria, sentimiento,
 
 ## 4:10 - 5:10 ML/NLP semantico
 
-Despues del LLM, el proyecto aplica TF-IDF, similitud coseno y KMeans. Esto agrupa noticias, genera keywords, detecta temas emergentes y marca posibles duplicados o cobertura similar.
+Despues del LLM, el proyecto aplica TF-IDF, similitud coseno y KMeans. Se prueba k entre 2 y 5 y se escoge el mayor silhouette score. Esto agrupa noticias, genera keywords, detecta temas emergentes y marca posibles duplicados o cobertura similar.
 
-## 5:10 - 6:20 Dashboard
+## 5:10 - 6:20 Dashboard y asistente
 
-Muestro la pantalla previa, ejecucion manual, progreso real, metricas, resumen, clusters, alertas, noticias individuales, estado por fuente y trace log.
+Muestro la pantalla previa, ejecucion manual, progreso real, metricas, resumen, clusters, alertas, noticias individuales, asistente de datos, estado por fuente y trace log. Luego muestro el workbook del modelo estrella y las paginas del reporte en Power BI web.
 
 ## 6:20 - 7:00 Cierre y limitaciones
 
-El sistema es defendible porque combina datos vivos, fallback transparente, trazabilidad y explicabilidad. Las limitaciones principales son cambios en sitios web, dependencia opcional de LLM y agrupaciones semanticas aproximadas.
+El sistema es defendible porque combina datos vivos, fallback transparente, modelo estrella, KPIs observables, trazabilidad y explicabilidad. Las limitaciones principales son cambios en sitios web, dependencia opcional de la clave Groq, snapshot manual de Power BI y agrupaciones semanticas aproximadas.

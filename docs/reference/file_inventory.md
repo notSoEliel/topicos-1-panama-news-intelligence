@@ -16,7 +16,7 @@ Fecha de referencia: 3 de julio de 2026.
 
 | Archivo | Funcion |
 |---|---|
-| `src/pipeline.py` | Orquestador principal. Ejecuta modo demo/offline o live scraping, llama analisis LLM/fallback y agrega NLP semantico. |
+| `src/pipeline.py` | Orquestador principal. Ejecuta modo demo/offline o live scraping, llama analisis LLM/fallback, agrega NLP semantico y genera el snapshot Power BI. |
 | `src/normalize.py` | Limpia texto, repara mojibake, parsea fechas y normaliza articulos a un contrato comun. |
 | `src/charts.py` | Construye graficos Plotly: riesgo por fuente, matriz fuente-categoria-sentimiento, clusters y temas emergentes. |
 
@@ -42,8 +42,15 @@ Fecha de referencia: 3 de julio de 2026.
 |---|---|
 | `llm.py` | Groq principal, Ollama fallback, heuristica final, prompt JSON, validacion y coercion de salidas. |
 | `heuristics.py` | Clasificacion local explicable por palabras clave: categoria, sentimiento, criticidad, riesgo y temas. |
-| `semantic.py` | ML/NLP semantico con TF-IDF, similitud coseno, KMeans, keywords, similares y posibles duplicados. |
+| `semantic.py` | ML/NLP semantico con TF-IDF, silhouette score, KMeans, keywords, similares y posibles duplicados. |
+| `data_assistant.py` | Planes de consulta seguros con Groq, ejecucion Pandas y respuestas fundamentadas en evidencia. |
 | `alerts.py` | Construye alertas criticas y tabla de estado por fuente. |
+
+## `src/powerbi/`
+
+| Archivo | Funcion |
+|---|---|
+| `export.py` | Construye FactNews, dimensiones, workbook Excel, CSVs, metricas ML y metadata del snapshot. |
 
 ## `src/ui/`
 
@@ -61,3 +68,5 @@ Fecha de referencia: 3 de julio de 2026.
 | `data/audit/sitemap_samples/` | Evidencia local de sitemaps revisados. |
 | `data/raw/live_articles.jsonl` | Salida cruda del scraping vivo. |
 | `data/processed/live_articles.csv` | Salida tabular procesada del scraping vivo. |
+| `data/analysis/` | Metricas KMeans y asignaciones de noticias a clusters. |
+| `data/powerbi/` | Workbook, tablas del modelo estrella, metricas y manifest para Power BI web. |

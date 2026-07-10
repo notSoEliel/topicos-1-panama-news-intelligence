@@ -59,11 +59,16 @@ Orden:
 `main.py` renderiza:
 
 - metricas ejecutivas
+- metricas de ML y asistente de datos
 - graficos
 - alertas
 - vista individual
 - estado por fuente
 - trace log
+
+## Paso 6: Modelo estrella y Power BI
+
+Despues del analisis, el pipeline exporta `FactNews`, dimensiones, `MLModelMetrics` y `SnapshotInfo` en `data/powerbi/`. El workbook se carga como snapshot documentado en Power BI web.
 
 ## Trazabilidad
 

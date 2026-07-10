@@ -1,0 +1,59 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+import pandas as pd
+from openpyxl import load_workbook
+
+from src.analysis.data_assistant import answer_data_question
+from src.pipeline import run_pipeline
+from src.powerbi.export import build_powerbi_package
+
+
+class SemesterRequirementsTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.result = run_pipeline(
+            demo_offline=True,
+            use_groq=False,
+            allow_ollama=False,
+            export_powerbi=False,
+        )
+
+    def test_ml_model_has_evaluation_evidence(self):
+        self.assertEqual(self.result.ml_metrics["algorithm"], "KMeans")
+        self.assertIn(self.result.ml_metrics["selected_k"], self.result.ml_metrics["candidate_k"])
+        self.assertIsNotNone(self.result.ml_metrics["silhouette_score"])
+        self.assertEqual(self.result.ml_metrics["n_samples"], len(self.result.df))
+        self.assertEqual(len(self.result.df), len(self.result.df["cluster_id"]))
+
+    def test_assistant_uses_controlled_data_query(self):
+        response = answer_data_question(self.result.df, "¿Cuántas noticias críticas hay?", prefer_groq=False)
+        self.assertEqual(response.calculation["kind"], "count")
+        self.assertEqual(response.calculation["value"], int(self.result.df["criticality"].eq("alta").sum()))
+        self.assertIn("heuristica", response.method)
+
+    def test_powerbi_model_has_valid_star_keys(self):
+        with tempfile.TemporaryDirectory() as directory:
+            package = build_powerbi_package(self.result.df, mode=self.result.mode, ml_metrics=self.result.ml_metrics, output_dir=directory)
+            fact = pd.read_csv(Path(directory) / "FactNews.csv")
+            for dimension, key in {
+                "DimDate": "date_key",
+                "DimSource": "source_key",
+                "DimCategory": "category_key",
+                "DimSentiment": "sentiment_key",
+                "DimCriticality": "criticality_key",
+                "DimCluster": "cluster_key",
+                "DimAnalysisMethod": "analysis_method_key",
+            }.items():
+                values = pd.read_csv(Path(directory) / f"{dimension}.csv")[key].astype(str)
+                self.assertTrue(values.is_unique, dimension)
+                self.assertTrue(set(fact[key].astype(str)).issubset(set(values)), dimension)
+            workbook = load_workbook(package.workbook_path, read_only=True)
+            self.assertIn("FactNews", workbook.sheetnames)
+            self.assertIn("DimSource", workbook.sheetnames)
+            self.assertEqual(package.row_counts["FactNews"], len(self.result.df))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 from sklearn.cluster import KMeans
 from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics import silhouette_score
 from sklearn.metrics.pairwise import cosine_similarity
 
 
@@ -18,24 +19,54 @@ SPANISH_STOPWORDS = [
 ]
 
 
-def add_semantic_features(df: pd.DataFrame) -> pd.DataFrame:
+def analyze_semantics(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     if df.empty:
-        return df.assign(cluster_id=[], cluster_label=[], cluster_keywords=[], similar_articles=[], semantic_score=[])
+        empty = df.assign(
+            cluster_id=pd.Series(dtype=int),
+            cluster_label=pd.Series(dtype=str),
+            cluster_keywords=pd.Series(dtype=str),
+            similar_articles=pd.Series(dtype=str),
+            semantic_score=pd.Series(dtype=float),
+            is_possible_duplicate=pd.Series(dtype=bool),
+        )
+        return empty, {
+            "algorithm": "KMeans",
+            "selected_k": 0,
+            "silhouette_score": None,
+            "inertia": None,
+            "n_samples": 0,
+            "n_features": 0,
+            "candidate_k": [],
+            "cluster_sizes": {},
+            "cluster_keywords": {},
+        }
     result = df.copy()
+    empty_text = pd.Series("", index=result.index, dtype="string")
     texts = (
-        result.get("title", "").fillna("")
+        result.get("title", empty_text).fillna("")
         + " "
-        + result.get("description", "").fillna("")
+        + result.get("description", empty_text).fillna("")
         + " "
-        + result.get("text", "").fillna("").str.slice(0, 1200)
+        + result.get("text", empty_text).fillna("").str.slice(0, 1200)
     )
     if len(result) == 1:
         result["cluster_id"] = 0
         result["cluster_label"] = "Tema unico"
-        result["cluster_keywords"] = result.get("topics_text", "")
+        result["cluster_keywords"] = result.get("topics_text", empty_text)
         result["similar_articles"] = ""
         result["semantic_score"] = 0.0
-        return result
+        result["is_possible_duplicate"] = False
+        return result, {
+            "algorithm": "KMeans",
+            "selected_k": 1,
+            "silhouette_score": None,
+            "inertia": 0.0,
+            "n_samples": 1,
+            "n_features": 0,
+            "candidate_k": [],
+            "cluster_sizes": {"0": 1},
+            "cluster_keywords": {"0": str(result.iloc[0].get("topics_text", ""))},
+        }
 
     vectorizer = TfidfVectorizer(
         max_features=700,
@@ -45,8 +76,26 @@ def add_semantic_features(df: pd.DataFrame) -> pd.DataFrame:
         token_pattern=r"(?u)\b[a-zA-ZáéíóúñÁÉÍÓÚÑ]{4,}\b",
     )
     matrix = vectorizer.fit_transform(texts)
-    n_clusters = max(1, min(5, len(result) // 3 or 1))
-    labels = KMeans(n_clusters=n_clusters, random_state=7, n_init="auto").fit_predict(matrix) if n_clusters > 1 else np.zeros(len(result), dtype=int)
+    candidate_k = list(range(2, min(5, len(result) - 1) + 1))
+    scored_models = []
+    for candidate in candidate_k:
+        model = KMeans(n_clusters=candidate, random_state=7, n_init=20)
+        candidate_labels = model.fit_predict(matrix)
+        if len(set(candidate_labels)) < 2:
+            continue
+        score = float(silhouette_score(matrix, candidate_labels, metric="cosine"))
+        scored_models.append((score, candidate, model, candidate_labels))
+
+    if scored_models:
+        _, n_clusters, model, labels = max(scored_models, key=lambda item: (item[0], -item[1]))
+        selected_silhouette = float(silhouette_score(matrix, labels, metric="cosine"))
+        inertia = float(model.inertia_)
+    else:
+        n_clusters = 1
+        model = None
+        labels = np.zeros(len(result), dtype=int)
+        selected_silhouette = None
+        inertia = 0.0
     similarity = cosine_similarity(matrix)
     terms = np.array(vectorizer.get_feature_names_out())
 
@@ -71,4 +120,22 @@ def add_semantic_features(df: pd.DataFrame) -> pd.DataFrame:
     result["similar_articles"] = similar_titles
     result["semantic_score"] = semantic_scores
     result["is_possible_duplicate"] = result["semantic_score"] >= 0.72
+    metrics = {
+        "algorithm": "KMeans",
+        "selected_k": int(n_clusters),
+        "silhouette_score": round(selected_silhouette, 4) if selected_silhouette is not None else None,
+        "inertia": round(inertia, 4),
+        "n_samples": int(len(result)),
+        "n_features": int(matrix.shape[1]),
+        "candidate_k": candidate_k,
+        "cluster_sizes": {str(int(cluster_id)): int(sum(labels == cluster_id)) for cluster_id in sorted(set(labels))},
+        "cluster_keywords": keywords_by_cluster,
+    }
+    return result, metrics
+
+
+def add_semantic_features(df: pd.DataFrame) -> pd.DataFrame:
+    """Backward-compatible wrapper that returns only the enriched DataFrame."""
+
+    result, _ = analyze_semantics(df)
     return result

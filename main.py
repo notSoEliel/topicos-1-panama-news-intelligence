@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+import os
+
 import pandas as pd
 import plotly.io as pio
 import streamlit as st
 
 from src.analysis.alerts import build_alerts, source_status
+from src.analysis.data_assistant import answer_data_question
 from src.charts import cluster_chart, emerging_topics, risk_by_source, sentiment_matrix
 from src.ingestion.sources import APPROVED_SOURCES, DEFAULT_SOURCE_KEYS
 from src.pipeline import run_pipeline
@@ -38,6 +42,7 @@ with st.sidebar:
 if reset_button:
     st.session_state.pop("result", None)
     st.session_state.pop("last_config", None)
+    st.session_state.pop("assistant_response", None)
     st.rerun()
 
 if run_button:
@@ -52,6 +57,7 @@ if run_button:
             "allow_ollama": allow_ollama,
         }
         st.session_state.pop("result", None)
+        st.session_state.pop("assistant_response", None)
 
 if "last_config" in st.session_state and "result" not in st.session_state:
     config = st.session_state["last_config"]
@@ -88,7 +94,12 @@ if "result" not in st.session_state:
     st.info("Configura la demo en la barra lateral y presiona Ejecutar monitoreo cuando estes listo.")
 
     mode_label = "demo/offline transparente" if demo_offline else "live scraping con Scrapy"
-    provider_label = "Groq principal" if use_groq else "sin Groq"
+    if use_groq and os.getenv("GROQ_API_KEY"):
+        provider_label = "Groq principal"
+    elif use_groq:
+        provider_label = "Groq pendiente de clave"
+    else:
+        provider_label = "sin Groq"
     fallback_label = "Ollama fallback activo" if allow_ollama else "Ollama desactivado"
     selected_names = [APPROVED_SOURCES[key].name for key in selected_sources]
 
@@ -132,6 +143,18 @@ result = st.session_state["result"]
 df = result.df.copy()
 hero(result.mode, result.analysis_mode)
 
+if result.powerbi_manifest:
+    workbook_path = Path(result.powerbi_manifest.get("workbook_path", ""))
+    if workbook_path.exists():
+        with st.sidebar:
+            st.download_button(
+                "Descargar paquete Power BI",
+                data=workbook_path.read_bytes(),
+                file_name=workbook_path.name,
+                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                width="stretch",
+            )
+
 if df.empty:
     st.error("No hay datos disponibles. Activa modo demo/offline o revisa el trace del scraping vivo.")
     render_trace(result.trace)
@@ -158,19 +181,27 @@ if clusters:
     filtered = filtered[filtered["cluster_label"].isin(clusters)]
 
 alerts = build_alerts(filtered)
-cols = st.columns(5)
+filtered["has_critical_alert"] = filtered["criticality"].eq("alta") | filtered["risk_score"].ge(65)
+negative_rate = filtered["sentiment"].eq("negativo").mean() * 100 if not filtered.empty else 0
+high_risk_count = int(filtered["risk_score"].ge(65).sum())
+completeness = source_status(filtered)["completitud_extraccion"].mean() if not filtered.empty else 0
+cols = st.columns(4)
 cols[0].metric("Noticias", len(filtered))
-cols[1].metric("Fuentes", filtered["source"].nunique())
+cols[1].metric("Fuentes activas", filtered["source"].nunique())
 cols[2].metric("Riesgo promedio", f"{filtered['risk_score'].mean():.1f}" if not filtered.empty else "0")
-cols[3].metric("Alertas", len(alerts))
-cols[4].metric("Duplicadas/similares", int(filtered.get("is_possible_duplicate", pd.Series(dtype=bool)).sum()))
+cols[3].metric("Alertas críticas", int(filtered["has_critical_alert"].sum()))
+cols = st.columns(4)
+cols[0].metric("Sentimiento negativo", f"{negative_rate:.1f}%")
+cols[1].metric("Alto riesgo", high_risk_count)
+cols[2].metric("Cobertura similar", int(filtered.get("is_possible_duplicate", pd.Series(dtype=bool)).sum()))
+cols[3].metric("Completitud extracción", f"{completeness:.1f}%")
 
 if filtered.empty:
     st.warning("Los filtros actuales no dejan noticias para mostrar.")
     render_trace(result.trace)
     st.stop()
 
-tabs = st.tabs(["Resumen", "Clusters", "Alertas", "Noticias", "Estado fuentes", "Trace Log"])
+tabs = st.tabs(["Resumen", "Clusters", "Alertas", "Noticias", "Asistente de datos", "Estado fuentes", "Trace Log"])
 
 with tabs[0]:
     left, right = st.columns([1, 1])
@@ -181,6 +212,12 @@ with tabs[0]:
     st.plotly_chart(sentiment_matrix(filtered), width="stretch")
 
 with tabs[1]:
+    st.caption(
+        f"Modelo: {result.ml_metrics.get('algorithm', 'KMeans')} · "
+        f"k seleccionado: {result.ml_metrics.get('selected_k', 0)} · "
+        f"silhouette: {result.ml_metrics.get('silhouette_score', 'n/d')} · "
+        f"features TF-IDF: {result.ml_metrics.get('n_features', 0)}"
+    )
     st.plotly_chart(cluster_chart(filtered), width="stretch")
     st.dataframe(
         filtered[["cluster_label", "cluster_keywords", "title", "source", "semantic_score", "similar_articles"]].sort_values("cluster_label"),
@@ -201,8 +238,31 @@ with tabs[3]:
     render_news_list(filtered.sort_values("risk_score", ascending=False))
 
 with tabs[4]:
+    st.subheader("Consulta el snapshot con lenguaje natural")
+    st.caption("Groq genera un plan seguro; los valores se calculan localmente sobre los datos filtrados.")
+    question = st.text_input(
+        "Pregunta",
+        placeholder="Ej.: ¿Qué fuente tiene mayor riesgo promedio?",
+        key="assistant_question",
+    )
+    ask = st.button("Consultar datos", type="primary", disabled=not bool(question.strip()))
+    if ask:
+        with st.spinner("Preparando respuesta basada en los datos..."):
+            st.session_state["assistant_response"] = answer_data_question(filtered, question, prefer_groq=use_groq)
+    response = st.session_state.get("assistant_response")
+    if response:
+        st.success(response.answer)
+        st.caption(f"Metodo: {response.method}")
+        if not response.evidence.empty:
+            st.dataframe(response.evidence, width="stretch", hide_index=True)
+        with st.expander("Ver plan y trazabilidad de la consulta"):
+            st.json(response.plan)
+            for line in response.trace:
+                st.write(line)
+
+with tabs[5]:
     st.dataframe(source_status(filtered), width="stretch", hide_index=True)
     st.dataframe(filtered[["source", "extraction_method", "analysis_method", "category", "sentiment", "criticality", "risk_score"]], width="stretch", hide_index=True)
 
-with tabs[5]:
+with tabs[6]:
     render_trace(result.trace)

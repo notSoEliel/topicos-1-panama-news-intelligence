@@ -1,0 +1,6 @@
+﻿cluster_key,articles,average_risk,cluster_label,cluster_keywords,algorithm,selected_k,silhouette_score
+0,13,27.85,Cluster 1: proyecto,"proyecto, mediante, panamá, millones, hospital",KMeans,5,0.0346
+1,12,37.67,Cluster 2: panamá,"panamá, país, viernes, escena, política",KMeans,5,0.0346
+2,8,23.5,Cluster 3: personas,"personas, investigación, cuatro, operación, presunta",KMeans,5,0.0346
+3,8,42.0,Cluster 4: bocas toro,"bocas toro, bocas, toro, joven, sinaproc",KMeans,5,0.0346
+4,9,30.0,Cluster 5: salud,"salud, semana, minsa, panamá, procesión",KMeans,5,0.0346

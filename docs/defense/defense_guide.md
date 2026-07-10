@@ -12,6 +12,10 @@ El proyecto demuestra un sistema aplicado de ingenieria de datos e inteligencia 
 - Scrapy se usa como motor profesional, no scraping improvisado.
 - Groq aporta analisis semantico; Ollama y heuristicas aseguran continuidad.
 - TF-IDF, similitud coseno y KMeans agregan ML defendible y explicable.
+- El valor de `k` se selecciona mediante silhouette score y queda exportado como evidencia.
+- El modelo estrella separa `FactNews` de dimensiones de fecha, fuente, categoria, sentimiento, criticidad, cluster y metodo.
+- Power BI web consume el mismo snapshot que Streamlit mediante un workbook reproducible.
+- El asistente de datos usa Groq para planificar preguntas y Pandas para calcular resultados verificables.
 - El modo demo/offline es transparente y no oculta fallas.
 - El dashboard esta disenado para monitoreo ejecutivo.
 
@@ -22,3 +26,5 @@ El proyecto demuestra un sistema aplicado de ingenieria de datos e inteligencia 
 - **Por que heuristicas:** resiliencia y explicabilidad.
 - **Por que TF-IDF/KMeans:** suficiente para dataset pequeno, explicable y reproducible.
 - **Por que no RSS fallback:** el objetivo es scraping especifico basado en sitemaps y patrones auditados.
+- **Por que estos KPIs:** volumen, riesgo, criticidad, sentimiento, cobertura similar y completitud son observables con los campos extraidos; no se inventan metricas de audiencia o viralidad.
+- **Como se evita la alucinacion del asistente:** el LLM no ejecuta codigo; produce un plan con campos permitidos y la respuesta se basa en una agregacion local.

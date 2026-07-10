@@ -8,7 +8,10 @@ Fecha de referencia: 3 de julio de 2026.
 - **Fuentes:** medios activos.
 - **Riesgo promedio:** promedio de `risk_score`.
 - **Alertas:** noticias con criticidad alta o riesgo elevado.
-- **Duplicadas/similares:** posibles coberturas repetidas segun `semantic_score`.
+- **Sentimiento negativo:** porcentaje de noticias con tono negativo.
+- **Alto riesgo:** cantidad de noticias con `risk_score >= 65`.
+- **Cobertura similar:** posibles coberturas repetidas segun `semantic_score`.
+- **Completitud extraccion:** presencia de titulo, fecha, canonical, descripcion y texto.
 
 ## Resumen
 
@@ -25,6 +28,10 @@ Lista noticias de mayor riesgo con razon de alerta y enlace.
 ## Noticias
 
 Permite seleccionar una noticia individual, ver resumen, explicacion del analisis, metodo usado, cluster y keywords.
+
+## Asistente de datos
+
+Permite preguntar sobre el dataset filtrado en lenguaje natural. Groq propone un plan JSON limitado a dimensiones y metricas autorizadas; Pandas calcula el resultado y la interfaz muestra la evidencia utilizada. Si Groq no tiene clave, se muestra la heuristica local como metodo distinto.
 
 ## Estado fuentes
 

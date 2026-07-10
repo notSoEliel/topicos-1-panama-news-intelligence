@@ -24,13 +24,14 @@
 8. [Scraping especifico](#scraping-especifico)
 9. [Analisis LLM y confiabilidad](#analisis-llm-y-confiabilidad)
 10. [ML/NLP semantico](#mlnlp-semantico)
-11. [Dashboard y guia de usuario](#dashboard-y-guia-de-usuario)
-12. [Modo demo/offline](#modo-demooffline)
-13. [Trazabilidad](#trazabilidad)
-14. [Pruebas y comandos](#pruebas-y-comandos)
-15. [Limitaciones](#limitaciones)
-16. [Defensa tecnica](#defensa-tecnica)
-17. [Glosario](#glosario)
+11. [Modelo estrella y Power BI](#modelo-estrella-y-power-bi)
+12. [Dashboard y guia de usuario](#dashboard-y-guia-de-usuario)
+13. [Modo demo/offline](#modo-demooffline)
+14. [Trazabilidad](#trazabilidad)
+15. [Pruebas y comandos](#pruebas-y-comandos)
+16. [Limitaciones](#limitaciones)
+17. [Defensa tecnica](#defensa-tecnica)
+18. [Glosario](#glosario)
 
 ## Resumen ejecutivo
 
@@ -51,6 +52,8 @@ Construir un sistema inteligente que recopile, analice y visualice noticias pana
 - Clasificar noticias con LLM y fallback explicable.
 - Aplicar NLP semantico con TF-IDF, similitud coseno y KMeans.
 - Presentar resultados en un dashboard interactivo.
+- Crear un modelo estrella y un reporte interactivo en Power BI web.
+- Permitir consultas de datos en lenguaje natural con Groq y resultados calculados localmente.
 - Mantener trazabilidad tecnica para defensa academica.
 
 ## Alcance
@@ -182,6 +185,12 @@ Esto permite detectar cobertura parecida, posibles duplicados y temas emergentes
 
 Detalle completo: [ML/NLP semantico](../pipeline/semantic_ml.md).
 
+## Modelo estrella y Power BI
+
+El pipeline genera una `FactNews` y las dimensiones `DimDate`, `DimSource`, `DimCategory`, `DimSentiment`, `DimCriticality`, `DimCluster` y `DimAnalysisMethod`. Tambien exporta `MLModelMetrics` y `SnapshotInfo` como contexto desacoplado.
+
+El workbook y el diseño del reporte estan en `data/powerbi/` y `docs/powerbi/`. Power BI usa un snapshot documentado; no se presenta como refresh automatico.
+
 ## Dashboard y guia de usuario
 
 La app inicia en pantalla de preparacion y no ejecuta el pipeline automaticamente. El usuario ajusta fuentes, modo, limite y proveedores. Luego ejecuta monitoreo manualmente.
@@ -193,6 +202,7 @@ Secciones:
 - Alertas.
 - Noticias.
 - Estado fuentes.
+- Asistente de datos en lenguaje natural.
 - Trace Log.
 
 Detalle completo: [Manual de usuario](../user_guide/user_manual.md) y [Secciones del dashboard](../user_guide/dashboard_sections.md).

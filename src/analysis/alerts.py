@@ -27,10 +27,30 @@ def build_alerts(df: pd.DataFrame) -> list[dict]:
 
 def source_status(df: pd.DataFrame) -> pd.DataFrame:
     if df.empty:
-        return pd.DataFrame(columns=["source", "noticias", "riesgo_promedio", "alertas"])
+        return pd.DataFrame(columns=["source", "noticias", "riesgo_promedio", "alertas", "completitud_extraccion"])
+    source_frame = df.copy()
+    source_frame["alerta"] = source_frame["criticality"].eq("alta") | source_frame["risk_score"].ge(65)
+    source_frame["completitud_extraccion"] = source_frame.apply(
+        lambda row: round(
+            sum(_has_value(row.get(field, "")) for field in ("title", "published_at", "canonical_url", "description", "text"))
+            / 5
+            * 100,
+            1,
+        ),
+        axis=1,
+    )
     return (
-        df.assign(alerta=df["criticality"].eq("alta"))
+        source_frame
         .groupby("source", dropna=False)
-        .agg(noticias=("title", "count"), riesgo_promedio=("risk_score", "mean"), alertas=("alerta", "sum"))
+        .agg(
+            noticias=("title", "count"),
+            riesgo_promedio=("risk_score", "mean"),
+            alertas=("alerta", "sum"),
+            completitud_extraccion=("completitud_extraccion", "mean"),
+        )
         .reset_index()
     )
+
+
+def _has_value(value: object) -> bool:
+    return pd.notna(value) and bool(str(value).strip()) and str(value).strip().lower() != "nan"

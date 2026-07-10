@@ -47,3 +47,7 @@ Antes de usar el LLM se calcula un fallback con `heuristic_analyze`. Si el model
 ## Valor para defensa
 
 El LLM aporta flexibilidad semantica; la heuristica aporta resiliencia y explicabilidad. La combinacion permite demostrar inteligencia aplicada sin depender totalmente de un servicio externo.
+
+## Consulta de datos
+
+`src/analysis/data_assistant.py` agrega una segunda capacidad LLM: Groq convierte una pregunta del usuario en un plan JSON limitado a intenciones, metricas, dimensiones y filtros permitidos. Pandas ejecuta el calculo y Groq redacta la respuesta usando solo ese resultado y un conjunto pequeno de noticias de evidencia. Sin `GROQ_API_KEY`, la interfaz lo muestra como `heuristica_local`.

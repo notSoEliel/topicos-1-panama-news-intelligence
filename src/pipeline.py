@@ -2,15 +2,18 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+import json
+import os
 from pathlib import Path
 from typing import Callable
 
 import pandas as pd
 
 from src.analysis.llm import enrich_articles
-from src.analysis.semantic import add_semantic_features
+from src.analysis.semantic import analyze_semantics
 from src.ingestion.run_scrapy import run_live_scraping
+from src.powerbi.export import build_powerbi_package
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,6 +25,8 @@ class PipelineResult:
     trace: list[str]
     mode: str
     analysis_mode: str
+    ml_metrics: dict = field(default_factory=dict)
+    powerbi_manifest: dict = field(default_factory=dict)
 
 
 def load_demo_dataset() -> pd.DataFrame:
@@ -37,6 +42,7 @@ def run_pipeline(
     demo_offline: bool = True,
     use_groq: bool = True,
     allow_ollama: bool = True,
+    export_powerbi: bool = True,
     progress: Callable[[str], None] | None = None,
 ) -> PipelineResult:
     def report(message: str) -> None:
@@ -67,12 +73,48 @@ def run_pipeline(
     provider = "Groq" if use_groq else "heuristica local"
     fallback = " con Ollama fallback" if allow_ollama else ""
     report(f"Analisis: iniciando clasificacion con {provider}{fallback}.")
+    if use_groq and not os.getenv("GROQ_API_KEY"):
+        report("Groq: GROQ_API_KEY no configurada; se documentara el fallback utilizado en cada noticia.")
     records = df.to_dict("records")
     enriched = enrich_articles(records, prefer_groq=use_groq, allow_ollama=allow_ollama, progress=progress)
-    report("NLP semantico: calculando TF-IDF, similitud coseno y clusters.")
-    analyzed = add_semantic_features(pd.DataFrame(enriched))
+    report("ML: calculando TF-IDF, similitud coseno y clusters candidatos.")
+    analyzed, ml_metrics = analyze_semantics(pd.DataFrame(enriched))
+    _write_ml_evidence(analyzed, ml_metrics)
     methods = sorted(set(analyzed.get("analysis_method", pd.Series(dtype=str)).dropna().astype(str)))
     analysis_mode = ", ".join(methods) if methods else "desconocido"
     report(f"Analisis: {analysis_mode}")
+    report(
+        f"ML: KMeans selecciono k={ml_metrics.get('selected_k')} con silhouette={ml_metrics.get('silhouette_score')}."
+    )
     report("NLP semantico: TF-IDF, similitud coseno y clustering aplicados.")
-    return PipelineResult(df=analyzed, trace=trace, mode=mode, analysis_mode=analysis_mode)
+
+    powerbi_manifest = {}
+    if export_powerbi:
+        report("Power BI: generando snapshot, dimensiones, FactNews y medidas DAX.")
+        package = build_powerbi_package(analyzed, mode=mode, ml_metrics=ml_metrics)
+        powerbi_manifest = package.to_dict()
+        report(f"Power BI: paquete listo con {package.row_counts.get('FactNews', 0)} noticias.")
+
+    return PipelineResult(
+        df=analyzed,
+        trace=trace,
+        mode=mode,
+        analysis_mode=analysis_mode,
+        ml_metrics=ml_metrics,
+        powerbi_manifest=powerbi_manifest,
+    )
+
+
+def _write_ml_evidence(df: pd.DataFrame, metrics: dict) -> None:
+    output = ROOT / "data" / "analysis"
+    output.mkdir(parents=True, exist_ok=True)
+    (output / "ml_metrics.json").write_text(json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8")
+    columns = [
+        column
+        for column in [
+            "article_key", "title", "source", "cluster_id", "cluster_label", "cluster_keywords",
+            "semantic_score", "is_possible_duplicate",
+        ]
+        if column in df.columns
+    ]
+    df[columns].to_csv(output / "cluster_assignments.csv", index=False, encoding="utf-8-sig")

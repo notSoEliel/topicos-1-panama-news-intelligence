@@ -1,0 +1,6 @@
+﻿source_key,source,base_url,robots_url,sitemap_url,audit_score,robots_allowed,recommendation,selected_in_snapshot,articles_in_snapshot,source_status
+telemetro,Telemetro,https://www.telemetro.com,https://www.telemetro.com/robots.txt,https://www.telemetro.com/sitemap/news-full/sitemap-index.xml,100.0,True,incluir,True,10,con datos
+la_prensa,La Prensa,https://www.prensa.com,https://www.prensa.com/robots.txt,https://www.prensa.com/arc/outboundfeeds/news-sitemap/?outputType=xml,100.0,True,incluir,True,10,con datos
+panama_america,Panama America,https://www.panamaamerica.com.pa,https://www.panamaamerica.com.pa/robots.txt,https://www.panamaamerica.com.pa/sitemap_google_news.xml,100.0,True,incluir,True,10,con datos
+mi_diario,Mi Diario,https://www.midiario.com,https://www.midiario.com/robots.txt,https://www.midiario.com/arc/outboundfeeds/news-sitemap/?outputType=xml,100.0,True,incluir,True,10,con datos
+metro_libre,Metro Libre,https://www.metrolibre.com,https://www.metrolibre.com/robots.txt,https://www.metrolibre.com/sitemapforgoogle.xml,100.0,True,incluir,True,10,con datos

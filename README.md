@@ -16,6 +16,7 @@ Sistema academico para auditar fuentes de noticias panamenas, extraer articulos 
 ```bash
 uv sync
 uv run python -m src.audit.run_source_audit
+uv run python -m src.powerbi.export --live --limit 10
 uv run streamlit run main.py
 ```
 
@@ -67,3 +68,7 @@ OLLAMA_MODEL=gemma3:4b
 ```
 
 El modo demo/offline es explicito: no oculta errores del scraping vivo.
+
+## Power BI
+
+Cada ejecucion del pipeline genera `data/powerbi/panama_news_powerbi.xlsx`, CSVs por tabla, metricas ML y metadata del snapshot. El modelo estrella y el diseño del reporte web estan documentados en `docs/powerbi/`.

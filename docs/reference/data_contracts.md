@@ -12,6 +12,8 @@ Definido en `src/pipeline.py`.
 | `trace` | `list[str]` | Registro de pasos ejecutados. |
 | `mode` | `str` | `demo/offline` o `live scraping`. |
 | `analysis_mode` | `str` | Metodo real de analisis usado: Groq, Ollama o heuristica. |
+| `ml_metrics` | `dict` | k seleccionado, silhouette, inercia, features y tamanos de cluster. |
+| `powerbi_manifest` | `dict` | Rutas, tablas y modo del snapshot exportado para Power BI. |
 
 ## Articulo normalizado
 
@@ -63,3 +65,9 @@ Agregados por `add_semantic_features`.
 | `similar_articles` | Titulos similares segun similitud coseno. |
 | `semantic_score` | Mayor similitud contra otra noticia. |
 | `is_possible_duplicate` | `True` si `semantic_score >= 0.72`. |
+
+## Salidas de evidencia
+
+- `data/analysis/ml_metrics.json`: metricas del modelo KMeans.
+- `data/analysis/cluster_assignments.csv`: asignacion de noticias a clusters.
+- `data/powerbi/`: FactNews, dimensiones, metricas ML, snapshot y workbook para Power BI.

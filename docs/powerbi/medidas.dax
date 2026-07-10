@@ -1,0 +1,54 @@
+-- Medidas principales para FactNews
+
+Total Noticias = SUM(FactNews[article_count])
+
+Fuentes Activas = DISTINCTCOUNT(FactNews[source_key])
+
+Riesgo Promedio = AVERAGE(FactNews[risk_score])
+
+Riesgo Maximo = MAX(FactNews[risk_score])
+
+Noticias Criticas =
+CALCULATE(
+    [Total Noticias],
+    DimCriticality[criticality] = "alta"
+)
+
+Noticias Alto Riesgo =
+CALCULATE(
+    [Total Noticias],
+    FILTER(FactNews, FactNews[risk_score] >= 65)
+)
+
+Noticias Negativas =
+CALCULATE(
+    [Total Noticias],
+    DimSentiment[sentiment] = "negativo"
+)
+
+Tasa Sentimiento Negativo =
+DIVIDE([Noticias Negativas], [Total Noticias], 0)
+
+Cobertura Potencialmente Similar =
+CALCULATE(
+    [Total Noticias],
+    FactNews[is_possible_duplicate] = TRUE()
+)
+
+Clusters Activos = DISTINCTCOUNT(FactNews[cluster_key])
+
+Completitud Extraccion = AVERAGE(FactNews[extraction_completeness])
+
+Noticias Analizadas por Groq =
+CALCULATE(
+    [Total Noticias],
+    DimAnalysisMethod[analysis_method] = "Groq"
+)
+
+Noticias Analizadas por Heuristica =
+CALCULATE(
+    [Total Noticias],
+    DimAnalysisMethod[analysis_method] = "Heuristica"
+)
+
+Ultima Fecha Capturada = MAX(DimDate[date])

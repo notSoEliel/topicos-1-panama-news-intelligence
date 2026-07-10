@@ -1,0 +1,26 @@
+{
+  "algorithm": "KMeans",
+  "selected_k": 4,
+  "silhouette_score": 0.0141,
+  "inertia": 5.8993,
+  "n_samples": 10,
+  "n_features": 402,
+  "candidate_k": [
+    2,
+    3,
+    4,
+    5
+  ],
+  "cluster_sizes": {
+    "0": 3,
+    "1": 4,
+    "2": 2,
+    "3": 1
+  },
+  "cluster_keywords": {
+    "0": "seleccion, juvenil, canal, dialogo, mesa",
+    "1": "representante, terminal, robo, robo terminal, denuncias contrataciones",
+    "2": "salud, feria salud, feria, preventiva, salud preventiva",
+    "3": "acuerdo, publicas, escuelas publicas, escuelas, acuerdo modernizar"
+  }
+}

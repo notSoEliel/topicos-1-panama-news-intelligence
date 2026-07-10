@@ -17,6 +17,7 @@ Este documento explica las dependencias declaradas en `pyproject.toml`, su razon
 | `python-dotenv` | Carga de variables de entorno desde `.env` | `src/analysis/llm.py` |
 | `scikit-learn` | TF-IDF, similitud coseno y KMeans | `src/analysis/semantic.py` |
 | `python-dateutil` | Parseo robusto de fechas heterogeneas | `src/normalize.py` |
+| `openpyxl` | Generacion del workbook con tablas importables en Power BI web | `src/powerbi/export.py` |
 
 ## Detalle
 
@@ -39,3 +40,5 @@ Implementa la capa de ML/NLP semantico: `TfidfVectorizer`, `cosine_similarity` y
 ## Dependencias que no son base
 
 El proyecto no usa `feedparser` como fallback RSS ni `beautifulsoup4` como motor de scraping. La decision es intencional: el pipeline se basa en auditoria, sitemaps y Scrapy.
+
+`openpyxl` se usa para generar `data/powerbi/panama_news_powerbi.xlsx` con una hoja y tabla por entidad del modelo estrella. Los CSV individuales se conservan para inspeccion y reproducibilidad.

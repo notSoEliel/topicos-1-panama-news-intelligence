@@ -1,0 +1,11 @@
+﻿title,source,cluster_id,cluster_label,cluster_keywords,semantic_score,is_possible_duplicate
+Gobierno anuncia mesa de dialogo por presion en el Canal,La Prensa,0,Cluster 1: seleccion,"seleccion, juvenil, canal, dialogo, mesa",0.021,False
+Hallan sin vida a representante investigado por auxilios economicos,Panama America,1,Cluster 2: representante,"representante, terminal, robo, robo terminal, denuncias contrataciones",0.021,False
+Minsa refuerza vigilancia por aumento de casos respiratorios,Telemetro,2,Cluster 3: salud,"salud, feria salud, feria, preventiva, salud preventiva",0.049,False
+Metro Libre reporta debate por precio de la canasta basica,Metro Libre,0,Cluster 1: seleccion,"seleccion, juvenil, canal, dialogo, mesa",0.027,False
+Mi Diario informa captura por robo en terminal de transporte,Mi Diario,1,Cluster 2: representante,"representante, terminal, robo, robo terminal, denuncias contrataciones",0.021,False
+Telemetro destaca acuerdo para modernizar escuelas publicas,Telemetro,3,Cluster 4: acuerdo,"acuerdo, publicas, escuelas publicas, escuelas, acuerdo modernizar",0.008,False
+La Prensa analiza denuncias por contrataciones municipales,La Prensa,1,Cluster 2: representante,"representante, terminal, robo, robo terminal, denuncias contrataciones",0.01,False
+Panama America cubre protesta por falta de agua en provincias,Panama America,1,Cluster 2: representante,"representante, terminal, robo, robo terminal, denuncias contrataciones",0.01,False
+Metro Libre informa avance de seleccion nacional juvenil,Metro Libre,0,Cluster 1: seleccion,"seleccion, juvenil, canal, dialogo, mesa",0.027,False
+Mi Diario reporta feria de salud preventiva en San Miguelito,Mi Diario,2,Cluster 3: salud,"salud, feria salud, feria, preventiva, salud preventiva",0.049,False
