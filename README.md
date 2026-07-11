@@ -69,6 +69,8 @@ OLLAMA_MODEL=gemma3:4b
 
 El modo demo/offline es explicito: no oculta errores del scraping vivo.
 
+Si `GROQ_API_KEY` no esta configurada, la aplicacion mantiene el pipeline con heuristica explicable y muestra el metodo real utilizado. Para demostrar analisis LLM en la defensa, configura la clave antes de generar el snapshot final.
+
 ## Power BI
 
 Cada ejecucion del pipeline genera `data/powerbi/panama_news_powerbi.xlsx`, CSVs por tabla, metricas ML y metadata del snapshot. El modelo estrella y el diseño del reporte web estan documentados en `docs/powerbi/`.

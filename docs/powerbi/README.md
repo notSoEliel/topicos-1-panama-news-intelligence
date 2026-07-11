@@ -10,13 +10,14 @@ El pipeline genera un snapshot reproducible en `data/powerbi/`:
 
 ## Carga en Power BI web
 
-1. Abrir el workspace `Semestral Topicos 1`.
-2. Seleccionar **Nuevo elemento** o **Obtener datos**.
-3. Cargar `panama_news_powerbi.xlsx` como modelo semantico de importacion.
-4. Verificar las tablas `FactNews`, `DimDate`, `DimSource`, `DimCategory`, `DimSentiment`, `DimCriticality`, `DimCluster` y `DimAnalysisMethod`.
-5. Crear o revisar las relaciones descritas en `modelo_estrella.md`.
-6. Crear las medidas de `medidas.dax` en `FactNews`.
-7. Construir las paginas descritas en `reporte_web.md`.
+1. Guardar `panama_news_powerbi.xlsx` en OneDrive o SharePoint. El tenant actual rechaza la carga directa de libros desde carpetas locales.
+2. Abrir el workspace `Semestral Topicos 1`.
+3. Seleccionar **Importar > Informe, informe paginado o libro > OneDrive**.
+4. Seleccionar `Panama News Intelligence Semestral/panama_news_powerbi.xlsx`.
+5. Verificar las tablas `FactNews`, `DimDate`, `DimSource`, `DimCategory`, `DimSentiment`, `DimCriticality`, `DimCluster` y `DimAnalysisMethod`.
+6. Crear o revisar las relaciones descritas en `modelo_estrella.md`.
+7. Crear las medidas de `medidas.dax` en `FactNews`.
+8. Construir las paginas descritas en `reporte_web.md`.
 
 El snapshot no contiene la clave de Groq. Los campos analiticos ya fueron calculados localmente por el pipeline y conservan `analysis_method` para distinguir Groq, Ollama y heuristica.
 
