@@ -8,7 +8,7 @@
 - Sitemap elegido: https://elsiglo.com.pa/sitemapforgoogle.xml
 - Tipo de sitemap revisado: urlset
 - Puntaje: 100
-- Recomendacion: incluir
+- Recomendacion: reserva tecnica
 
 ## Sitemaps
 - https://elsiglo.com.pa/sitemap.xml

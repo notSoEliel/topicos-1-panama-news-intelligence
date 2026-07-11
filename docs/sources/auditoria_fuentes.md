@@ -22,9 +22,9 @@ Esta auditoria guarda evidencia local antes de implementar spiders. La recomenda
 | Panama America | 100 | incluir | https://www.panamaamerica.com.pa/sitemap_google_news.xml | 8 | bajo |
 | Mi Diario | 100 | incluir | https://www.midiario.com/arc/outboundfeeds/news-sitemap/?outputType=xml | 8 | sitemap no descargable: https://www.midiario.com/arc/outboundfeeds/sitemap?outputType=xml |
 | Metro Libre | 100 | incluir | https://www.metrolibre.com/sitemapforgoogle.xml | 8 | bajo |
-| El Siglo | 100 | incluir | https://elsiglo.com.pa/sitemapforgoogle.xml | 8 | bajo |
-| TVN | 93 | incluir | https://www.tvn-2.com/tvn_sitemap_contents_2008_12.xml | 8 | bajo |
-| En Segundos | 93 | incluir | https://ensegundos.com.pa/sitemap-pt-post-2016-10.xml | 8 | sitemap no descargable: https://ensegundos.com.pa/wp-sitemap.xml |
+| El Siglo | 100 | reserva tecnica | https://elsiglo.com.pa/sitemapforgoogle.xml | 8 | cobertura mas concentrada en cronica roja |
+| TVN | 93 | reserva tecnica | https://www.tvn-2.com/tvn_sitemap_contents_2008_12.xml | 8 | sitemap reciente requiere seleccion mas fina |
+| En Segundos | 93 | reserva tecnica | https://ensegundos.com.pa/sitemap-pt-post-2016-10.xml | 8 | sitemap no descargable: https://ensegundos.com.pa/wp-sitemap.xml |
 | La Estrella de Panama | 20 | excluir | - | 0 | robots.txt no disponible o no legible |
 
 ## Regla de no scraping agresivo

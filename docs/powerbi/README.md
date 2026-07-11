@@ -26,7 +26,7 @@ La carga fue verificada en el workspace institucional `Semestral Topicos 1`.
 - Modelo semantico publicado: `Panama News Intelligence Model`.
 - Informe publicado: `Panama News Intelligence Semestral`.
 - El informe conserva seis paginas nombradas y visuales funcionales para noticias, clusters, ML, riesgo, alertas y fuentes.
-- El detalle de relaciones observadas y el pendiente de edicion del tenant estan en `reporte_web.md`.
+- El detalle de las ocho relaciones activas verificadas en la vista de modelo esta en `reporte_web.md`.
 
 El snapshot no contiene la clave de Groq. Los campos analiticos ya fueron calculados localmente por el pipeline y conservan `analysis_method` para distinguir Groq, Ollama y heuristica.
 

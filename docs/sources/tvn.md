@@ -8,7 +8,7 @@
 - Sitemap elegido: https://www.tvn-2.com/tvn_sitemap_contents_2008_12.xml
 - Tipo de sitemap revisado: sitemapindex
 - Puntaje: 93
-- Recomendacion: incluir
+- Recomendacion: reserva tecnica
 
 ## Sitemaps
 - https://tvn-2.com/tvn_sitemap_index.xml

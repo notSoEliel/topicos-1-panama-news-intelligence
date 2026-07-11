@@ -8,7 +8,7 @@
 - Sitemap elegido: https://ensegundos.com.pa/sitemap-pt-post-2016-10.xml
 - Tipo de sitemap revisado: sitemapindex
 - Puntaje: 93
-- Recomendacion: incluir
+- Recomendacion: reserva tecnica
 
 ## Sitemaps
 - https://ensegundos.com.pa/wp-sitemap.xml
