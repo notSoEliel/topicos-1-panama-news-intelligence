@@ -9,10 +9,7 @@ Riesgo Promedio = AVERAGE(FactNews[risk_score])
 Riesgo Maximo = MAX(FactNews[risk_score])
 
 Noticias Criticas =
-CALCULATE(
-    [Total Noticias],
-    DimCriticality[criticality] = "alta"
-)
+SUM(FactNews[critical_alert_value])
 
 Noticias Alto Riesgo =
 CALCULATE(
@@ -21,10 +18,7 @@ CALCULATE(
 )
 
 Noticias Negativas =
-CALCULATE(
-    [Total Noticias],
-    DimSentiment[sentiment] = "negativo"
-)
+SUM(FactNews[negative_sentiment_value])
 
 Tasa Sentimiento Negativo =
 DIVIDE([Noticias Negativas], [Total Noticias], 0)
@@ -50,5 +44,17 @@ CALCULATE(
     [Total Noticias],
     DimAnalysisMethod[analysis_method] = "Heuristica"
 )
+
+Noticias Analizadas por Ollama =
+CALCULATE(
+    [Total Noticias],
+    DimAnalysisMethod[analysis_method] = "Ollama"
+)
+
+Proveedor LLM del corte =
+SELECTEDVALUE(LLMInsights[provider], "N/D")
+
+Estado LLM =
+SELECTEDVALUE(LLMInsights[status], "N/D")
 
 Ultima Fecha Capturada = MAX(DimDate[date])

@@ -10,7 +10,7 @@ from typing import Callable
 
 import pandas as pd
 
-from src.analysis.llm import enrich_articles
+from src.analysis.llm import enrich_articles, generate_executive_insight
 from src.analysis.semantic import analyze_semantics
 from src.ingestion.run_scrapy import run_live_scraping
 from src.powerbi.export import build_powerbi_package
@@ -26,6 +26,7 @@ class PipelineResult:
     mode: str
     analysis_mode: str
     ml_metrics: dict = field(default_factory=dict)
+    llm_insight: dict = field(default_factory=dict)
     powerbi_manifest: dict = field(default_factory=dict)
 
 
@@ -79,7 +80,8 @@ def run_pipeline(
     enriched = enrich_articles(records, prefer_groq=use_groq, allow_ollama=allow_ollama, progress=progress)
     report("ML: calculando TF-IDF, similitud coseno y clusters candidatos.")
     analyzed, ml_metrics = analyze_semantics(pd.DataFrame(enriched))
-    _write_ml_evidence(analyzed, ml_metrics)
+    if export_powerbi:
+        _write_ml_evidence(analyzed, ml_metrics)
     methods = sorted(set(analyzed.get("analysis_method", pd.Series(dtype=str)).dropna().astype(str)))
     analysis_mode = ", ".join(methods) if methods else "desconocido"
     report(f"Analisis: {analysis_mode}")
@@ -87,11 +89,26 @@ def run_pipeline(
         f"ML: KMeans selecciono k={ml_metrics.get('selected_k')} con silhouette={ml_metrics.get('silhouette_score')}."
     )
     report("NLP semantico: TF-IDF, similitud coseno y clustering aplicados.")
+    llm_insight = generate_executive_insight(
+        analyzed,
+        prefer_groq=use_groq,
+        allow_ollama=allow_ollama,
+    )
+    if export_powerbi:
+        _write_llm_evidence(llm_insight)
+    report(
+        f"LLM: lectura ejecutiva generada con {llm_insight.get('provider', 'desconocido')}."
+    )
 
     powerbi_manifest = {}
     if export_powerbi:
         report("Power BI: generando snapshot, dimensiones, FactNews y medidas DAX.")
-        package = build_powerbi_package(analyzed, mode=mode, ml_metrics=ml_metrics)
+        package = build_powerbi_package(
+            analyzed,
+            mode=mode,
+            ml_metrics=ml_metrics,
+            llm_insight=llm_insight,
+        )
         powerbi_manifest = package.to_dict()
         report(f"Power BI: paquete listo con {package.row_counts.get('FactNews', 0)} noticias.")
 
@@ -101,6 +118,7 @@ def run_pipeline(
         mode=mode,
         analysis_mode=analysis_mode,
         ml_metrics=ml_metrics,
+        llm_insight=llm_insight,
         powerbi_manifest=powerbi_manifest,
     )
 
@@ -118,3 +136,12 @@ def _write_ml_evidence(df: pd.DataFrame, metrics: dict) -> None:
         if column in df.columns
     ]
     df[columns].to_csv(output / "cluster_assignments.csv", index=False, encoding="utf-8-sig")
+
+
+def _write_llm_evidence(insight: dict) -> None:
+    output = ROOT / "data" / "analysis"
+    output.mkdir(parents=True, exist_ok=True)
+    (output / "llm_insights.json").write_text(
+        json.dumps(insight, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )

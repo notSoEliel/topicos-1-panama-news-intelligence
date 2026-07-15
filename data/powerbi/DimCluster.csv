@@ -1,6 +1,6 @@
 ﻿cluster_key,articles,average_risk,cluster_label,cluster_keywords,algorithm,selected_k,silhouette_score
-0,13,27.85,Cluster 1: proyecto,"proyecto, mediante, panamá, millones, hospital",KMeans,5,0.0346
-1,12,37.67,Cluster 2: panamá,"panamá, país, viernes, escena, política",KMeans,5,0.0346
-2,8,23.5,Cluster 3: personas,"personas, investigación, cuatro, operación, presunta",KMeans,5,0.0346
-3,8,42.0,Cluster 4: bocas toro,"bocas toro, bocas, toro, joven, sinaproc",KMeans,5,0.0346
-4,9,30.0,Cluster 5: salud,"salud, semana, minsa, panamá, procesión",KMeans,5,0.0346
+0,6,55.0,Cluster 1: arte,"arte, veraguas, miguelito, pacientes, peculado",KMeans,5,0.0465
+1,17,27.35,Cluster 2: puede,"puede, publicidad, diputada, especies, visita",KMeans,5,0.0465
+2,14,60.0,Cluster 3: colón,"colón, hombre, años, noche, provincia",KMeans,5,0.0465
+3,11,17.27,Cluster 4: panamá,"panamá, semana, santo, viernes, viernes santo",KMeans,5,0.0465
+4,2,70.0,Cluster 5: marie,"marie, marie claire, claire, muerte, empresaria",KMeans,5,0.0465

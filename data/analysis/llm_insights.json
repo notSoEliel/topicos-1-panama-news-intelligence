@@ -1,0 +1,14 @@
+{
+  "headline": "Monitoreo de Noticias Panameñas - Alerta Temprana",
+  "executive_summary": "El monitoreo revela un alto volumen de noticias negativas provenientes principalmente de 'Mi Diario', con un riesgo promedio elevado. Se identifican varios incidentes, incluyendo decomisos, casos de peculado y violencia criminal reportados por diversas fuentes panameñas. La situación exige una atención inmediata debido a la concentración de alertas críticas.",
+  "top_risk_source": "Mi Diario",
+  "top_topic": "Violencia Criminal y Delitos Financieros",
+  "critical_alerts": 20,
+  "recommended_questions": [
+    "¿Cuáles son las causas subyacentes de la alta incidencia de violencia criminal en Colón?",
+    "¿Qué medidas se están tomando para investigar a fondo el caso 'Fondo Claro' y recuperar los fondos desviados?",
+    "¿Cómo se está abordando la difusión de información falsa o alarmista, como el video del supuesto ataque a 'Messi'?"
+  ],
+  "provider": "ollama:gemma3:4b",
+  "status": "LLM operativo"
+}

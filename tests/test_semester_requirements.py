@@ -52,6 +52,9 @@ class SemesterRequirementsTest(unittest.TestCase):
             workbook = load_workbook(package.workbook_path, read_only=True)
             self.assertIn("FactNews", workbook.sheetnames)
             self.assertIn("DimSource", workbook.sheetnames)
+            self.assertIn("LLMInsights", workbook.sheetnames)
+            self.assertIn("critical_alert_value", fact.columns)
+            self.assertIn("negative_sentiment_value", fact.columns)
             self.assertEqual(package.row_counts["FactNews"], len(self.result.df))
 
 

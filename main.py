@@ -204,6 +204,17 @@ if filtered.empty:
 tabs = st.tabs(["Resumen", "Clusters", "Alertas", "Noticias", "Asistente de datos", "Estado fuentes", "Trace Log"])
 
 with tabs[0]:
+    insight = result.llm_insight or {}
+    if insight:
+        st.subheader("Lectura ejecutiva generada por LLM")
+        st.info(insight.get("executive_summary", "Sin lectura ejecutiva disponible."))
+        insight_cols = st.columns(4)
+        insight_cols[0].metric("Proveedor", insight.get("provider", "N/D"))
+        insight_cols[1].metric("Fuente de mayor riesgo", insight.get("top_risk_source", "N/D"))
+        insight_cols[2].metric("Tema dominante", insight.get("top_topic", "N/D"))
+        insight_cols[3].metric("Alertas detectadas", int(insight.get("critical_alerts", 0)))
+        st.caption("Las cifras se calculan localmente; el LLM redacta la lectura y propone preguntas verificables.")
+
     left, right = st.columns([1, 1])
     with left:
         st.plotly_chart(risk_by_source(filtered), width="stretch")
@@ -239,12 +250,23 @@ with tabs[3]:
 
 with tabs[4]:
     st.subheader("Consulta el snapshot con lenguaje natural")
-    st.caption("Groq genera un plan seguro; los valores se calculan localmente sobre los datos filtrados.")
+    st.caption("El asistente convierte la pregunta en un plan controlado, calcula sobre el dataset y muestra la evidencia usada.")
+    suggested = st.selectbox(
+        "Pregunta sugerida",
+        [
+            "Selecciona una pregunta...",
+            "¿Qué fuente tiene mayor riesgo promedio?",
+            "¿Qué temas emergen entre las fuentes?",
+            "¿Cuántas noticias críticas hay?",
+        ],
+    )
     question = st.text_input(
         "Pregunta",
         placeholder="Ej.: ¿Qué fuente tiene mayor riesgo promedio?",
         key="assistant_question",
     )
+    if suggested != "Selecciona una pregunta..." and not question:
+        question = suggested
     ask = st.button("Consultar datos", type="primary", disabled=not bool(question.strip()))
     if ask:
         with st.spinner("Preparando respuesta basada en los datos..."):

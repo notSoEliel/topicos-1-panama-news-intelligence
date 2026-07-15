@@ -47,6 +47,7 @@ def build_powerbi_package(
     *,
     mode: str = "live scraping",
     ml_metrics: dict | None = None,
+    llm_insight: dict | None = None,
     output_dir: str | Path | None = None,
     snapshot_at: str | None = None,
 ) -> PowerBIPackageResult:
@@ -56,12 +57,14 @@ def build_powerbi_package(
     output.mkdir(parents=True, exist_ok=True)
     generated_at = snapshot_at or datetime.now(timezone.utc).isoformat(timespec="seconds")
     ml_metrics = ml_metrics or {}
+    llm_insight = llm_insight or {}
 
     fact = _fact_news(df)
     dimensions = _dimensions(fact, mode, generated_at, ml_metrics)
     tables = {"FactNews": fact, **dimensions}
     tables["MLModelMetrics"] = _ml_metrics_table(ml_metrics)
     tables["SnapshotInfo"] = _snapshot_table(fact, mode, generated_at)
+    tables["LLMInsights"] = _llm_insights_table(llm_insight, mode, generated_at, len(fact))
 
     files = []
     row_counts = {}
@@ -113,7 +116,10 @@ def _fact_news(df: pd.DataFrame) -> pd.DataFrame:
                 "extraction_method", "analysis_method", "analysis_reason", "alert_reason",
                 "article_count", "risk_score", "sentiment_score",
                 "semantic_score", "word_count", "is_possible_duplicate", "has_critical_alert",
-                "extraction_completeness",
+                "extraction_completeness", "source_name", "category_name", "sentiment_name",
+                "criticality_name", "analysis_provider", "news_count", "risk_index",
+                "critical_alert", "critical_alert_value", "negative_sentiment", "negative_sentiment_value",
+                "extraction_quality",
             ]
         )
 
@@ -161,6 +167,19 @@ def _fact_news(df: pd.DataFrame) -> pd.DataFrame:
         }
     )
     fact["extraction_completeness"] = (present.mean(axis=1) * 100).round(1)
+    source_names = {key: source.name for key, source in APPROVED_SOURCES.items()}
+    fact["source_name"] = fact["source_key"].map(source_names).fillna(fact["source_key"])
+    fact["category_name"] = fact["category_key"]
+    fact["sentiment_name"] = fact["sentiment_key"]
+    fact["criticality_name"] = fact["criticality_key"]
+    fact["analysis_provider"] = fact["analysis_method_key"]
+    fact["news_count"] = fact["article_count"]
+    fact["risk_index"] = fact["risk_score"]
+    fact["critical_alert"] = fact["has_critical_alert"]
+    fact["critical_alert_value"] = fact["has_critical_alert"].astype(int)
+    fact["negative_sentiment"] = fact["sentiment_key"].eq("negativo")
+    fact["negative_sentiment_value"] = fact["negative_sentiment"].astype(int)
+    fact["extraction_quality"] = fact["extraction_completeness"]
     columns = [
         "article_key", "date_key", "source_key", "category_key", "sentiment_key",
         "criticality_key", "cluster_key", "analysis_method_key", "title", "url",
@@ -169,7 +188,9 @@ def _fact_news(df: pd.DataFrame) -> pd.DataFrame:
         "extraction_method", "analysis_method", "analysis_reason", "alert_reason",
         "article_count", "risk_score", "sentiment_score",
         "semantic_score", "word_count", "is_possible_duplicate", "has_critical_alert",
-        "extraction_completeness",
+        "extraction_completeness", "source_name", "category_name", "sentiment_name",
+        "criticality_name", "analysis_provider", "news_count", "risk_index", "critical_alert",
+        "critical_alert_value", "negative_sentiment", "negative_sentiment_value", "extraction_quality",
     ]
     return fact[columns]
 
@@ -272,6 +293,59 @@ def _ml_metrics_table(metrics: dict) -> pd.DataFrame:
     )
 
 
+def _llm_insights_table(insight: dict, mode: str, generated_at: str, article_count: int) -> pd.DataFrame:
+    provider = str(insight.get("provider", "sin proveedor"))
+    status = str(insight.get("status", "sin generar"))
+    rows = [
+        {
+            "insight_type": "Resumen ejecutivo",
+            "insight_title": str(insight.get("headline", "Lectura ejecutiva")),
+            "insight_text": str(insight.get("executive_summary", "")),
+            "metric_value": "",
+        },
+        {
+            "insight_type": "Indicador",
+            "insight_title": "Fuente con mayor riesgo promedio",
+            "insight_text": str(insight.get("top_risk_source", "N/D")),
+            "metric_value": "",
+        },
+        {
+            "insight_type": "Indicador",
+            "insight_title": "Tema dominante",
+            "insight_text": str(insight.get("top_topic", "N/D")),
+            "metric_value": "",
+        },
+        {
+            "insight_type": "Indicador",
+            "insight_title": "Alertas críticas detectadas",
+            "insight_text": "",
+            "metric_value": str(insight.get("critical_alerts", 0)),
+        },
+    ]
+    for index, question in enumerate(insight.get("recommended_questions", [])[:3], start=1):
+        rows.append(
+            {
+                "insight_type": "Pregunta sugerida",
+                "insight_title": f"Pregunta {index}",
+                "insight_text": str(question),
+                "metric_value": "",
+            }
+        )
+    return pd.DataFrame(
+        [
+            {
+                **row,
+                "evidence_count": article_count,
+                "provider": provider,
+                "status": status,
+                "snapshot_mode": mode,
+                "generated_at": generated_at,
+            }
+            for row in rows
+        ]
+    )
+
+
 def _snapshot_table(fact: pd.DataFrame, mode: str, generated_at: str) -> pd.DataFrame:
     dates = pd.to_datetime(fact.get("published_at", pd.Series(dtype=str)), errors="coerce")
     return pd.DataFrame(
@@ -361,11 +435,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Genera el paquete reproducible para Power BI.")
     parser.add_argument("--live", action="store_true", help="Ejecuta el scraping live antes de exportar.")
     parser.add_argument("--limit", type=int, default=10, help="Maximo de URLs por fuente.")
+    parser.add_argument("--no-groq", action="store_true", help="No intentar Groq aunque exista una clave.")
+    parser.add_argument("--no-ollama", action="store_true", help="Desactivar Ollama y usar heuristica si Groq no responde.")
     args = parser.parse_args()
     package = run_pipeline(
         demo_offline=not args.live,
         limit_per_source=args.limit,
-        use_groq=True,
-        allow_ollama=False,
+        use_groq=not args.no_groq,
+        allow_ollama=not args.no_ollama,
     ).powerbi_manifest
     print(json.dumps(package, ensure_ascii=False, indent=2))

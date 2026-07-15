@@ -7,6 +7,7 @@ El pipeline genera un snapshot reproducible en `data/powerbi/`:
 - `manifest.json`: modo, fecha y cantidad de filas.
 - `MLModelMetrics.csv`: resultados de KMeans.
 - `SnapshotInfo.csv`: identificacion del corte cargado.
+- `LLMInsights.csv`: resumen ejecutivo, indicadores y preguntas sugeridas generadas por el proveedor LLM.
 
 ## Carga en Power BI web
 
@@ -14,22 +15,28 @@ El pipeline genera un snapshot reproducible en `data/powerbi/`:
 2. Abrir el workspace `Semestral Topicos 1`.
 3. Seleccionar **Importar > Informe, informe paginado o libro > OneDrive**.
 4. Seleccionar `Panama News Intelligence Semestral/panama_news_powerbi.xlsx`.
-5. Verificar las tablas `FactNews`, `DimDate`, `DimSource`, `DimCategory`, `DimSentiment`, `DimCriticality`, `DimCluster` y `DimAnalysisMethod`.
+5. Verificar las tablas `FactNews`, las siete dimensiones, `MLModelMetrics`, `SnapshotInfo` y `LLMInsights`.
 6. Crear o revisar las relaciones descritas en `modelo_estrella.md`.
 7. Crear las medidas de `medidas.dax` en `FactNews`.
-8. Construir las paginas descritas en `reporte_web.md`.
+8. Construir las paginas descritas en `reporte_web.md` y aplicar el layout visual de `reporte_layout.md`.
 
 ## Evidencia de publicacion
 
-La carga fue verificada en el workspace institucional `Semestral Topicos 1`.
+La carga inicial fue verificada en el workspace institucional `Semestral Topicos 1`, pero su primer diseño web era una prueba mínima de conexión y no debe presentarse como la versión final del dashboard.
 
 - Modelo semantico publicado: `Panama News Intelligence Model`.
 - Informe publicado: `Panama News Intelligence Semestral`.
-- El informe conserva seis paginas nombradas y visuales funcionales para noticias, clusters, ML, riesgo, alertas y fuentes.
-- El detalle de las ocho relaciones activas verificadas en la vista de modelo esta en `reporte_web.md`.
+- El informe conserva seis páginas nombradas. La página ejecutiva fue ajustada para incluir métricas y gráficos; las páginas restantes deben mantenerse con el mismo criterio de densidad visual descrito en `reporte_layout.md`.
+- El detalle de las relaciones activas verificadas en la vista de modelo está en `modelo_estrella.md`.
 
-El snapshot no contiene la clave de Groq. Los campos analiticos ya fueron calculados localmente por el pipeline y conservan `analysis_method` para distinguir Groq, Ollama y heuristica.
+El snapshot no contiene la clave de Groq. Los campos analíticos y `LLMInsights` son resultados calculados localmente por el pipeline y conservan `analysis_method`/`provider` para distinguir Groq, Ollama y heurística.
 
 ## Actualizacion
 
-La entrega usa snapshot documentado. Para una nueva carga se ejecuta el pipeline, se reemplaza el libro en Power BI web y se conserva la fecha de `SnapshotInfo`. No se presenta como actualizacion automatica.
+La entrega usa snapshot documentado. Para regenerarlo con 10 URLs por fuente:
+
+```bash
+./scripts/regenerate_snapshot.sh 10
+```
+
+Con `GROQ_API_KEY`, el orden es Groq -> Ollama -> heurística; sin la clave, el orden es Ollama -> heurística. Después se reemplaza el libro en OneDrive/Power BI web y se conserva la fecha de `SnapshotInfo`. Power BI no ejecuta Scrapy ni llama al LLM por sí solo.

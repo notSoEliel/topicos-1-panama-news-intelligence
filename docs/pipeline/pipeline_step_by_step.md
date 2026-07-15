@@ -34,15 +34,17 @@ El pipeline no corre al abrir la app. Solo inicia con **Ejecutar monitoreo**.
 4. Extrae articulo con selectores por fuente.
 5. Normaliza con `normalize_article`.
 
-## Paso 3: Analisis LLM y fallback
+## Paso 3: Análisis LLM y fallback
 
 `enrich_articles` recorre cada articulo y llama `analyze_article`.
 
 Orden:
 
 1. Groq si `GROQ_API_KEY` existe y `use_groq=True`.
-2. Ollama si Groq falla o no esta disponible y `allow_ollama=True`.
-3. Heuristica local como ultimo fallback.
+2. Ollama si Groq falla o no está disponible y `allow_ollama=True`.
+3. Heurística local como último fallback explicable.
+
+Además, `generate_executive_insight` produce una lectura ejecutiva sobre el conjunto completo y la exporta a `data/analysis/llm_insights.json` y `data/powerbi/LLMInsights.csv`. El LLM redacta; los indicadores numéricos se calculan en Python/DAX para que sean auditables.
 
 ## Paso 4: NLP semantico
 
@@ -68,7 +70,7 @@ Orden:
 
 ## Paso 6: Modelo estrella y Power BI
 
-Despues del analisis, el pipeline exporta `FactNews`, dimensiones, `MLModelMetrics` y `SnapshotInfo` en `data/powerbi/`. El workbook se carga como snapshot documentado en Power BI web.
+Después del análisis, el pipeline exporta `FactNews`, dimensiones, `MLModelMetrics`, `SnapshotInfo` y `LLMInsights` en `data/powerbi/`. El workbook se carga como snapshot documentado en Power BI web mediante `./scripts/regenerate_snapshot.sh 10` y reemplazo del libro en OneDrive; Power BI no vuelve a ejecutar Scrapy por sí solo.
 
 ## Trazabilidad
 

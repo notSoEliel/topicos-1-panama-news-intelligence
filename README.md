@@ -16,7 +16,7 @@ Sistema academico para auditar fuentes de noticias panamenas, extraer articulos 
 ```bash
 uv sync
 uv run python -m src.audit.run_source_audit
-uv run python -m src.powerbi.export --live --limit 10
+./scripts/regenerate_snapshot.sh 10
 uv run streamlit run main.py
 ```
 
@@ -69,8 +69,8 @@ OLLAMA_MODEL=gemma3:4b
 
 El modo demo/offline es explicito: no oculta errores del scraping vivo.
 
-Si `GROQ_API_KEY` no esta configurada, la aplicacion mantiene el pipeline con heuristica explicable y muestra el metodo real utilizado. Para demostrar analisis LLM en la defensa, configura la clave antes de generar el snapshot final.
+Si `GROQ_API_KEY` no está configurada, la aplicación intenta Ollama local antes de llegar a la heurística. La heurística solo aparece como último fallback explicable y cada noticia conserva el método real utilizado. El snapshot live actual fue regenerado con `ollama:gemma3:4b`.
 
 ## Power BI
 
-Cada ejecucion del pipeline genera `data/powerbi/panama_news_powerbi.xlsx`, CSVs por tabla, metricas ML y metadata del snapshot. El modelo estrella y el diseño del reporte web estan documentados en `docs/powerbi/`.
+Cada ejecución del pipeline genera `data/powerbi/panama_news_powerbi.xlsx`, CSVs por tabla, métricas ML, `LLMInsights.csv` y metadata del snapshot. El modelo estrella, las medidas DAX y el layout visual del reporte están documentados en `docs/powerbi/`.

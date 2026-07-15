@@ -1,8 +1,8 @@
 {
   "algorithm": "KMeans",
   "selected_k": 5,
-  "silhouette_score": 0.0346,
-  "inertia": 41.9461,
+  "silhouette_score": 0.0465,
+  "inertia": 41.8586,
   "n_samples": 50,
   "n_features": 700,
   "candidate_k": [
@@ -10,5 +10,19 @@
     3,
     4,
     5
-  ]
+  ],
+  "cluster_sizes": {
+    "0": 6,
+    "1": 17,
+    "2": 14,
+    "3": 11,
+    "4": 2
+  },
+  "cluster_keywords": {
+    "0": "arte, veraguas, miguelito, pacientes, peculado",
+    "1": "puede, publicidad, diputada, especies, visita",
+    "2": "colón, hombre, años, noche, provincia",
+    "3": "panamá, semana, santo, viernes, viernes santo",
+    "4": "marie, marie claire, claire, muerte, empresaria"
+  }
 }

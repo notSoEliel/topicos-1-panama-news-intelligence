@@ -1,0 +1,8 @@
+﻿insight_type,insight_title,insight_text,metric_value,evidence_count,provider,status,snapshot_mode,generated_at
+Resumen ejecutivo,Monitoreo de Noticias Panameñas - Alerta Temprana,"El monitoreo revela un alto volumen de noticias negativas provenientes principalmente de 'Mi Diario', con un riesgo promedio elevado. Se identifican varios incidentes, incluyendo decomisos, casos de peculado y violencia criminal reportados por diversas fuentes panameñas. La situación exige una atención inmediata debido a la concentración de alertas críticas.",,50,ollama:gemma3:4b,LLM operativo,live scraping,2026-07-15T18:21:44+00:00
+Indicador,Fuente con mayor riesgo promedio,Mi Diario,,50,ollama:gemma3:4b,LLM operativo,live scraping,2026-07-15T18:21:44+00:00
+Indicador,Tema dominante,Violencia Criminal y Delitos Financieros,,50,ollama:gemma3:4b,LLM operativo,live scraping,2026-07-15T18:21:44+00:00
+Indicador,Alertas críticas detectadas,,20,50,ollama:gemma3:4b,LLM operativo,live scraping,2026-07-15T18:21:44+00:00
+Pregunta sugerida,Pregunta 1,¿Cuáles son las causas subyacentes de la alta incidencia de violencia criminal en Colón?,,50,ollama:gemma3:4b,LLM operativo,live scraping,2026-07-15T18:21:44+00:00
+Pregunta sugerida,Pregunta 2,¿Qué medidas se están tomando para investigar a fondo el caso 'Fondo Claro' y recuperar los fondos desviados?,,50,ollama:gemma3:4b,LLM operativo,live scraping,2026-07-15T18:21:44+00:00
+Pregunta sugerida,Pregunta 3,"¿Cómo se está abordando la difusión de información falsa o alarmista, como el video del supuesto ataque a 'Messi'?",,50,ollama:gemma3:4b,LLM operativo,live scraping,2026-07-15T18:21:44+00:00

@@ -1,10 +1,10 @@
 {
   "snapshot_mode": "live scraping",
-  "generated_at": "2026-07-10T23:41:51+00:00",
+  "generated_at": "2026-07-15T18:21:44+00:00",
   "workbook": "panama_news_powerbi.xlsx",
   "tables": {
     "FactNews": 50,
-    "DimDate": 101,
+    "DimDate": 106,
     "DimSource": 5,
     "DimCategory": 8,
     "DimSentiment": 3,
@@ -12,7 +12,8 @@
     "DimCluster": 5,
     "DimAnalysisMethod": 3,
     "MLModelMetrics": 1,
-    "SnapshotInfo": 1
+    "SnapshotInfo": 1,
+    "LLMInsights": 7
   },
   "model": "FactNews + dimensiones 1:*"
 }

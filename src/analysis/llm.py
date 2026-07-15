@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import json
 import os
+from collections import Counter
 from typing import Any, Callable
 
+import pandas as pd
 import requests
 from dotenv import load_dotenv
 from groq import Groq
@@ -52,29 +54,209 @@ def enrich_articles(
     return enriched
 
 
-def _prompt(article: dict) -> str:
-    schema = {
-        "category": CATEGORIES,
-        "sentiment": ["positivo", "neutral", "negativo"],
-        "sentiment_score": "number -1 to 1",
-        "criticality": ["baja", "media", "alta"],
-        "risk_score": "integer 0 to 100",
-        "topics": "3 to 5 short Spanish labels",
-        "summary": "one Spanish sentence",
-        "alert_reason": "short reason if critical",
-        "analysis_reason": "short evidence explanation",
+def generate_executive_insight(
+    df: pd.DataFrame,
+    *,
+    prefer_groq: bool = True,
+    allow_ollama: bool = True,
+) -> dict[str, Any]:
+    """Genera una lectura ejecutiva auditable con el mismo orden de proveedores."""
+
+    fallback = _local_executive_insight(df)
+    prompt = _insight_prompt(df)
+
+    if prefer_groq and os.getenv("GROQ_API_KEY"):
+        try:
+            parsed = _groq_insight(prompt)
+            return _merge_insight(fallback, parsed, f"groq:{os.getenv('GROQ_MODEL', 'llama-3.1-8b-instant')}")
+        except Exception:
+            pass
+
+    if allow_ollama:
+        try:
+            parsed = _ollama_insight(prompt)
+            return _merge_insight(fallback, parsed, f"ollama:{os.getenv('OLLAMA_MODEL', 'gemma3:4b')}")
+        except Exception:
+            pass
+
+    return fallback
+
+
+def _insight_prompt(df: pd.DataFrame) -> str:
+    work = df.copy()
+    work["risk_score"] = pd.to_numeric(_column(work, "risk_score", 0), errors="coerce").fillna(0)
+    work["source"] = _source_column(work)
+    criticality = _column(work, "criticality", "").astype(str).eq("alta")
+    critical_by_risk = work["risk_score"].ge(65)
+    source_stats = (
+        work.groupby("source", as_index=False)
+        .agg(noticias=("source", "size"), riesgo_promedio=("risk_score", "mean"))
+        .sort_values("riesgo_promedio", ascending=False)
+        .round(2)
+        .to_dict("records")
+    )
+    top_articles = work.nlargest(5, "risk_score")[["title", "source", "risk_score"]].fillna("").to_dict("records")
+    evidence = json.dumps(
+        {
+            "article_count": int(len(work)),
+            "source_count": int(work["source"].nunique()),
+            "negative_sentiment_count": int(_column(work, "sentiment", "").eq("negativo").sum()),
+            "critical_alert_count": int((criticality | critical_by_risk).sum()),
+            "source_stats": source_stats,
+            "top_articles": top_articles,
+        },
+        ensure_ascii=False,
+    )
+    return (
+        "Responde exclusivamente en español y devuelve únicamente un JSON válido. "
+        "No uses inglés ni agregues texto fuera del JSON. Usa exactamente estas claves: "
+        "headline, executive_summary, top_risk_source, top_topic, critical_alerts, recommended_questions. "
+        "El resumen debe tener tres oraciones breves basadas solo en la evidencia. "
+        "critical_alerts debe ser un entero y recommended_questions una lista de tres preguntas en español. "
+        f"Evidencia del corte: {evidence}"
+    )
+
+
+def _groq_insight(prompt: str) -> dict[str, Any]:
+    client = Groq(api_key=os.environ["GROQ_API_KEY"])
+    response = client.chat.completions.create(
+        model=os.getenv("GROQ_MODEL", "llama-3.1-8b-instant"),
+        temperature=0,
+        response_format={"type": "json_object"},
+        messages=[
+            {"role": "system", "content": "Resume monitoreo de noticias panameñas. Responde exclusivamente en español, usa solo la evidencia entregada y devuelve JSON valido."},
+            {"role": "user", "content": prompt},
+        ],
+    )
+    return json.loads(response.choices[0].message.content or "{}")
+
+
+def _ollama_insight(prompt: str) -> dict[str, Any]:
+    host = os.getenv("OLLAMA_HOST", "http://localhost:11434").rstrip("/")
+    model = os.getenv("OLLAMA_MODEL", "gemma3:4b")
+    response = requests.post(
+        f"{host}/api/chat",
+        timeout=60,
+        json={
+            "model": model,
+            "stream": False,
+            "format": "json",
+            "options": {"temperature": 0},
+            "messages": [
+                {"role": "system", "content": "Resume monitoreo de noticias panameñas. Responde exclusivamente en español, usa solo la evidencia entregada y devuelve JSON valido."},
+                {"role": "user", "content": prompt},
+            ],
+        },
+    )
+    response.raise_for_status()
+    return json.loads(response.json()["message"]["content"])
+
+
+def _local_executive_insight(df: pd.DataFrame) -> dict[str, Any]:
+    if df.empty:
+        return {
+            "headline": "Sin noticias para interpretar",
+            "executive_summary": "No hay datos disponibles.",
+            "top_risk_source": "N/D",
+            "top_topic": "N/D",
+            "critical_alerts": 0,
+            "recommended_questions": [],
+            "provider": "heuristica_local",
+            "status": "fallback local explicable",
+        }
+
+    work = df.copy()
+    work["risk_score"] = pd.to_numeric(_column(work, "risk_score", 0), errors="coerce").fillna(0)
+    work["source"] = _source_column(work)
+    source_risk = work.groupby("source")["risk_score"].mean().sort_values(ascending=False)
+    risk_source = str(source_risk.index[0]) if not source_risk.empty else "N/D"
+    risk_value = float(source_risk.iloc[0]) if not source_risk.empty else 0
+    topics = Counter()
+    for value in work.get("topics_text", pd.Series(dtype=str)).fillna("").astype(str):
+        topics.update(item.strip().lower() for item in value.split(",") if item.strip())
+    top_topic = topics.most_common(1)[0][0] if topics else "cobertura general"
+    criticality = _column(work, "criticality", "").astype(str).eq("alta")
+    critical_alerts = int((criticality | work["risk_score"].ge(65)).sum())
+    negative = int(_column(work, "sentiment", "").eq("negativo").sum())
+    summary = (
+        f"Se analizaron {len(work)} noticias de {work['source'].nunique()} fuentes. "
+        f"{risk_source} presenta el mayor riesgo promedio ({risk_value:.1f}/100). "
+        f"El tema más repetido es {top_topic}; hay {critical_alerts} señales críticas y {negative} noticias negativas."
+    )
+    return {
+        "headline": f"Vigilar {risk_source}: riesgo promedio {risk_value:.1f}/100",
+        "executive_summary": summary,
+        "top_risk_source": risk_source,
+        "top_topic": top_topic,
+        "critical_alerts": critical_alerts,
+        "recommended_questions": [
+            "¿Qué fuente concentra el mayor riesgo promedio?",
+            "¿Qué temas emergen entre las fuentes?",
+            "¿Qué noticias requieren revisión ejecutiva inmediata?",
+        ],
+        "provider": "heuristica_local",
+        "status": "fallback local explicable",
     }
-    payload = {
-        "schema": schema,
-        "article": {
+
+
+def _merge_insight(fallback: dict[str, Any], parsed: dict[str, Any], method: str) -> dict[str, Any]:
+    questions = parsed.get("recommended_questions", fallback["recommended_questions"])
+    if isinstance(questions, str):
+        questions = [item.strip() for item in questions.split("|") if item.strip()]
+    if not isinstance(questions, list):
+        questions = fallback["recommended_questions"]
+    try:
+        critical_alerts = int(parsed.get("critical_alerts", fallback["critical_alerts"]))
+    except (TypeError, ValueError):
+        critical_alerts = fallback["critical_alerts"]
+    return {
+        "headline": _text(parsed.get("headline"), fallback["headline"]),
+        "executive_summary": _text(parsed.get("executive_summary"), fallback["executive_summary"]),
+        "top_risk_source": _text(parsed.get("top_risk_source"), fallback["top_risk_source"]),
+        "top_topic": _text(parsed.get("top_topic"), fallback["top_topic"]),
+        "critical_alerts": max(0, critical_alerts),
+        "recommended_questions": [_text(item, "") for item in questions[:3] if _text(item, "")],
+        "provider": method,
+        "status": "LLM operativo",
+    }
+
+
+def _column(frame: pd.DataFrame, name: str, default: object) -> pd.Series:
+    """Devuelve una serie alineada incluso cuando una tabla no trae el campo."""
+
+    if name in frame.columns:
+        return frame[name]
+    return pd.Series(default, index=frame.index)
+
+
+def _source_column(frame: pd.DataFrame) -> pd.Series:
+    source = _column(frame, "source", None)
+    if "source" not in frame.columns:
+        source = _column(frame, "source_name", "Sin fuente")
+    return source.fillna("Sin fuente").astype(str)
+
+
+def _prompt(article: dict) -> str:
+    article_text = json.dumps(
+        {
             "title": article.get("title", ""),
             "source": article.get("source", ""),
             "section": article.get("category_original", ""),
             "description": article.get("description", ""),
-            "text": clean_text(article.get("text", ""))[:3500],
+            "text": clean_text(article.get("text", ""))[:2800],
         },
-    }
-    return json.dumps(payload, ensure_ascii=False)
+        ensure_ascii=False,
+    )
+    return (
+        "Clasifica esta noticia panameña. Responde exclusivamente en español y devuelve solo un JSON válido, "
+        "sin markdown. Usa exactamente estas claves: category, sentiment, sentiment_score, criticality, "
+        "risk_score, topics, summary, alert_reason, analysis_reason. "
+        f"category debe ser una de {', '.join(CATEGORIES)}. "
+        "sentiment debe ser positivo, neutral o negativo; criticality debe ser baja, media o alta; "
+        "sentiment_score debe estar entre -1 y 1; risk_score debe ser entero entre 0 y 100; "
+        "topics debe ser una lista de 3 a 5 etiquetas breves en español. "
+        f"Noticia: {article_text}"
+    )
 
 
 def _groq_analyze(article: dict) -> dict:
@@ -85,7 +267,7 @@ def _groq_analyze(article: dict) -> dict:
         temperature=0,
         response_format={"type": "json_object"},
         messages=[
-            {"role": "system", "content": "Clasifica noticias panamenas para monitoreo ejecutivo. Responde solo JSON valido."},
+            {"role": "system", "content": "Clasifica noticias panameñas para monitoreo ejecutivo. Responde exclusivamente en español y solo JSON valido."},
             {"role": "user", "content": _prompt(article)},
         ],
     )
@@ -104,7 +286,7 @@ def _ollama_analyze(article: dict) -> dict:
             "format": "json",
             "options": {"temperature": 0},
             "messages": [
-                {"role": "system", "content": "Clasifica noticias panamenas. Responde solo JSON valido."},
+                {"role": "system", "content": "Clasifica noticias panameñas. Responde exclusivamente en español y solo JSON valido."},
                 {"role": "user", "content": _prompt(article)},
             ],
         },
@@ -124,13 +306,16 @@ def _merge_analysis(fallback: dict, parsed: dict[str, Any], method: str) -> dict
         sentiment = fallback["sentiment"]
     if criticality not in {"baja", "media", "alta"}:
         criticality = fallback["criticality"]
+    risk_score = _float(parsed.get("risk_score"), fallback["risk_score"])
+    if 0 <= risk_score <= 1:
+        risk_score *= 100
     merged.update(
         {
             "category": category,
             "sentiment": sentiment,
             "sentiment_score": _float(parsed.get("sentiment_score"), fallback["sentiment_score"]),
             "criticality": criticality,
-            "risk_score": int(max(0, min(_float(parsed.get("risk_score"), fallback["risk_score"]), 100))),
+            "risk_score": int(max(0, min(risk_score, 100))),
             "topics": _topics(parsed.get("topics"), fallback["topics"]),
             "summary": _text(parsed.get("summary"), fallback["summary"]),
             "alert_reason": _text(parsed.get("alert_reason"), fallback["alert_reason"]),
