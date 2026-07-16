@@ -1,0 +1,77 @@
+# Handoff: Publicacion Power BI Web
+
+## Objetivo
+
+Completar la parte externa del examen semestral: importar el workbook actual en Power BI Web y construir/verificar un reporte ejecutivo interactivo. No modificar el proyecto de referencia ubicado en `TE1-Parcial2`.
+
+## Proyecto
+
+Ruta absoluta:
+
+`/Users/eliel/Downloads/7mo Semestre/TE1/TE1-Semestral`
+
+La aplicacion operativa es Streamlit. Power BI consume un snapshot publicado por Streamlit; Power BI no ejecuta Scrapy ni Ollama automaticamente.
+
+## Estado implementado y verificado
+
+- Auditoria de fuentes panamenas con evidencia local en `docs/sources/` y `data/audit/`.
+- Cinco fuentes finales justificadas: Telemetro, La Prensa, Panama America, Mi Diario y Metro Libre.
+- Scrapy como motor principal, con `robots.txt`, sitemaps, patrones URL, limites y cache.
+- Groq principal; Ollama opcional; heuristica local explicable como ultimo fallback.
+- NLP: TF-IDF, similitud coseno, KMeans, silhouette, temas emergentes y duplicados potenciales.
+- Modo demo/offline explicito; no es fallback silencioso.
+- Modelo estrella con `FactNews`, dimensiones, `DimRun`, `FactSourceRun`, `LLMInsights` y `MLModelMetrics`.
+- Snapshot live actual: 39 articulos; 39 analizados con `ollama:gemma3:4b`; Telemetro aparece sin datos recientes y no se rellena artificialmente.
+- Tests actuales: `9 passed`.
+- Validador actual: `uv run python scripts/validate_deliverable.py`.
+- Git limpio; los cambios estan versionados en commits.
+
+## Archivos de entrega
+
+- Workbook: `data/powerbi/panama_news_powerbi.xlsx`
+- CSVs del modelo: `data/powerbi/*.csv`
+- Manifest: `data/powerbi/manifest.json`
+- Tema visual: `data/powerbi/panama_news_theme.json`
+- Medidas: `docs/powerbi/medidas.dax`
+- Relaciones: `docs/powerbi/modelo_estrella.md`
+- Layout de paginas: `docs/powerbi/reporte_layout.md`
+- Criterios web: `docs/powerbi/reporte_web.md`
+- Instrucciones de importacion: `docs/powerbi/README.md`
+
+## Trabajo pendiente en Power BI Web
+
+1. Usar la sesion ya autenticada de Brave/Power BI Web.
+2. Subir `data/powerbi/panama_news_powerbi.xlsx` a OneDrive o SharePoint si el tenant no acepta rutas locales.
+3. Importarlo en el workspace `Semestral Topicos 1`.
+4. Verificar las tablas y crear/revisar las relaciones de `manifest.json`.
+5. Importar `panama_news_theme.json` desde **Vista > Temas > Examinar temas**.
+6. Crear las medidas de `docs/powerbi/medidas.dax`.
+7. Aplicar `DimRun[is_latest_published] = TRUE()` en las paginas ejecutivas para no mezclar snapshots historicos.
+8. Construir seis paginas segun `reporte_layout.md`:
+   - Resumen Ejecutivo
+   - Alertas y Noticias
+   - Temas y Clusters
+   - Cobertura y Fuentes
+   - Modelo ML y calidad
+   - Trazabilidad
+9. Verificar segmentadores, seleccion cruzada, drill-through o vista de detalle, tarjetas KPI y evidencia LLM.
+10. Tomar capturas del reporte final y confirmar que no haya paginas vacias ni datos de un modelo anterior.
+
+## Restricciones
+
+- No afirmar que Power BI Web esta terminado hasta comprobar visualmente el reporte importado.
+- No reemplazar el snapshot live con dataset demo/offline sin mostrar el modo.
+- No borrar el historial ni los archivos de auditoria.
+- No modificar `TE1-Parcial2`.
+
+## Prompt para una nueva tarea
+
+```text
+Continua el proyecto del examen semestral en:
+/Users/eliel/Downloads/7mo Semestre/TE1/TE1-Semestral
+
+Lee primero docs/powerbi/HANDOFF_COMPUTER_USE.md y docs/powerbi/README.md.
+Usa Computer Use para operar Brave en segundo plano, sin tomar el control visible de la ventana si la herramienta lo permite. El objetivo pendiente es importar data/powerbi/panama_news_powerbi.xlsx en el workspace de Power BI Web "Semestral Topicos 1", importar data/powerbi/panama_news_theme.json, crear/revisar las relaciones y medidas DAX, y construir/verificar las seis paginas descritas en docs/powerbi/reporte_layout.md.
+
+No modifiques TE1-Parcial2. No declares terminado Power BI hasta verificar visualmente que las paginas tienen visualizaciones legibles e interactivas. Conserva el filtro DimRun[is_latest_published] = TRUE() en las paginas ejecutivas. Al finalizar, toma capturas o deja evidencia de cada pagina, ejecuta uv run python -m pytest -q y uv run python scripts/validate_deliverable.py, y crea un commit descriptivo.
+```

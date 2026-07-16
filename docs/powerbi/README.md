@@ -10,6 +10,7 @@ El pipeline genera un snapshot reproducible en `data/powerbi/`:
 - `SnapshotInfo.csv`: identificacion del corte cargado.
 - `LLMInsights.csv`: resumen ejecutivo, indicadores y preguntas sugeridas generadas por el proveedor LLM.
 - `panama_news_theme.json`: tema visual reproducible para aplicar la estética Midnight Luxury Newsroom.
+- `HANDOFF_COMPUTER_USE.md`: contexto completo y prompt para terminar la publicación en Power BI Web con otra tarea.
 - `DimRun.csv`: una fila por corrida publicada, con `is_latest_published`.
 - `FactSourceRun.csv`: cobertura y frescura por fuente y corrida.
 
