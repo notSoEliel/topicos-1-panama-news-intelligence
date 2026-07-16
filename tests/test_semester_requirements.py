@@ -104,6 +104,15 @@ class SemesterRequirementsTest(unittest.TestCase):
         self.assertIn("Filtro de página obligatorio", layout)
         self.assertIn("DimRun[is_latest_published] = TRUE()", layout)
 
+    def test_powerbi_theme_is_importable_and_matches_visual_contract(self):
+        theme = json.loads(Path("data/powerbi/panama_news_theme.json").read_text(encoding="utf-8"))
+        self.assertEqual(theme["name"], "Panama News Intelligence - Midnight Luxury Newsroom")
+        self.assertIn("#38BDF8", theme["dataColors"])
+        self.assertIn("#F59E0B", theme["dataColors"])
+        self.assertIn("#F43F5E", theme["dataColors"])
+        manifest = json.loads(Path("data/powerbi/manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["theme"], "panama_news_theme.json")
+
     def test_streamlit_opens_in_preparation_state(self):
         app = AppTest.from_file("main.py").run(timeout=30)
         self.assertFalse(app.exception)

@@ -9,6 +9,7 @@ El pipeline genera un snapshot reproducible en `data/powerbi/`:
 - `MLModelMetrics.csv`: resultados de KMeans.
 - `SnapshotInfo.csv`: identificacion del corte cargado.
 - `LLMInsights.csv`: resumen ejecutivo, indicadores y preguntas sugeridas generadas por el proveedor LLM.
+- `panama_news_theme.json`: tema visual reproducible para aplicar la estética Midnight Luxury Newsroom.
 - `DimRun.csv`: una fila por corrida publicada, con `is_latest_published`.
 - `FactSourceRun.csv`: cobertura y frescura por fuente y corrida.
 
@@ -22,6 +23,7 @@ El pipeline genera un snapshot reproducible en `data/powerbi/`:
 6. Crear o revisar las relaciones descritas en `modelo_estrella.md`.
 7. Crear las medidas de `medidas.dax` en `FactNews`.
 8. Construir las paginas descritas en `reporte_web.md` y aplicar el layout visual de `reporte_layout.md`.
+9. En **Vista > Temas > Examinar temas**, importar `panama_news_theme.json` antes de ajustar las visuales.
 
 En las páginas ejecutivas aplica el filtro `DimRun[is_latest_published] = TRUE()` o usa las medidas con sufijo `Corte Actual`. El historial no se elimina: se analiza por separado en la página de trazabilidad.
 

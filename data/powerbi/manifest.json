@@ -2,6 +2,7 @@
   "snapshot_mode": "live scraping",
   "generated_at": "2026-07-16T04:48:44+00:00",
   "workbook": "panama_news_powerbi.xlsx",
+  "theme": "panama_news_theme.json",
   "tables": {
     "FactNews": 89,
     "DimDate": 3,
