@@ -11,6 +11,9 @@ flowchart TD
   F --> D5[DimCriticality]
   F --> D6[DimCluster]
   F --> D7[DimAnalysisMethod]
+  F --> R[DimRun]
+  SR[FactSourceRun] --> R
+  SR --> D2
 ```
 
 Relaciones, todas de uno a muchos desde la dimension hacia la fact:
@@ -22,11 +25,14 @@ Relaciones, todas de uno a muchos desde la dimension hacia la fact:
 - `DimCriticality[criticality_key]` -> `FactNews[criticality_key]`
 - `DimCluster[cluster_key]` -> `FactNews[cluster_key]`
 - `DimAnalysisMethod[analysis_method_key]` -> `FactNews[analysis_method_key]`
+- `DimRun[pipeline_run_id]` -> `FactNews[pipeline_run_id]`
+- `DimRun[pipeline_run_id]` -> `FactSourceRun[pipeline_run_id]`
+- `DimSource[source_key]` -> `FactSourceRun[source_key]`
 
-No se conectan `MLModelMetrics` ni `SnapshotInfo` al modelo principal. Son tablas de contexto para mostrar la calidad del modelo y el origen del corte sin crear rutas ambiguas.
+`MLModelMetrics`, `SnapshotInfo` y `LLMInsights` son tablas de contexto para mostrar calidad, origen y explicación del corte sin crear rutas ambiguas. `FactSourceRun` tiene granularidad fuente por corrida y permite analizar frescura sin mezclarla con el volumen de noticias.
 
 ## Granularidad
 
 `FactNews` tiene granularidad de noticia. `article_count` siempre vale 1 y permite calcular volumen con una medida estable.
 
-Los campos `risk_score`, `sentiment_score`, `semantic_score` y `extraction_completeness` son señales analiticas, no mediciones oficiales de impacto social ni probabilidades.
+Los campos `risk_score`, sus componentes, `sentiment_score`, `semantic_score` y `extraction_completeness` son señales analiticas, no mediciones oficiales de impacto social ni probabilidades.

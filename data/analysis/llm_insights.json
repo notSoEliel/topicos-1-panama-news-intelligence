@@ -1,14 +1,15 @@
 {
-  "headline": "Vigilar Panama America: riesgo promedio 84.0/100",
-  "executive_summary": "Se analizaron 10 noticias de 5 fuentes. Panama America presenta el mayor riesgo promedio (84.0/100). El tema más repetido es reporta; hay 4 señales críticas y 4 noticias negativas.",
+  "headline": "Vigilar Panama America: riesgo promedio 61.5/100",
+  "executive_summary": "Se analizaron 10 noticias de 5 fuentes. Panama America presenta el mayor riesgo promedio (61.5/100). El tema más repetido es reporta; hay 1 señales críticas y 4 noticias negativas.",
   "top_risk_source": "Panama America",
   "top_topic": "reporta",
-  "critical_alerts": 4,
+  "critical_alerts": 1,
   "recommended_questions": [
     "¿Qué fuente concentra el mayor riesgo promedio?",
     "¿Qué temas emergen entre las fuentes?",
     "¿Qué noticias requieren revisión ejecutiva inmediata?"
   ],
   "provider": "heuristica_local",
-  "status": "fallback local explicable"
+  "status": "fallback local explicable",
+  "evidence_article_keys": []
 }

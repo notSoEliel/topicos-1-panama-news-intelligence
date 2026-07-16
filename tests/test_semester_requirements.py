@@ -6,6 +6,7 @@ import pandas as pd
 from openpyxl import load_workbook
 
 from src.analysis.data_assistant import answer_data_question
+from src.normalize import normalize_article, parse_date
 from src.pipeline import run_pipeline
 from src.powerbi.export import build_powerbi_package
 
@@ -26,6 +27,14 @@ class SemesterRequirementsTest(unittest.TestCase):
         self.assertIsNotNone(self.result.ml_metrics["silhouette_score"])
         self.assertEqual(self.result.ml_metrics["n_samples"], len(self.result.df))
         self.assertEqual(len(self.result.df), len(self.result.df["cluster_id"]))
+
+    def test_dates_are_explicit_and_normalized_to_utc(self):
+        self.assertIsNone(parse_date(None))
+        self.assertIsNone(parse_date("fecha no valida"))
+        parsed = parse_date("2026-07-15 08:00:00-05:00")
+        self.assertEqual(parsed.isoformat(), "2026-07-15T13:00:00+00:00")
+        article = normalize_article({"title": "Prueba", "url": "https://example.com/a"})
+        self.assertIsNone(article["published_at"])
 
     def test_assistant_uses_controlled_data_query(self):
         response = answer_data_question(self.result.df, "¿Cuántas noticias críticas hay?", prefer_groq=False)

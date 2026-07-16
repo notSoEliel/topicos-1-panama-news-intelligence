@@ -16,7 +16,6 @@ Sistema academico para auditar fuentes de noticias panamenas, extraer articulos 
 ```bash
 uv sync
 uv run python -m src.audit.run_source_audit
-./scripts/regenerate_snapshot.sh 10
 uv run streamlit run main.py
 ```
 
@@ -31,7 +30,7 @@ La seleccion no esta fija por herencia del proyecto anterior. Primero se ejecuta
 - `data/audit/source_scores.csv`
 - `data/audit/sitemap_samples/`
 
-La primera version implementa spiders para Telemetro, La Prensa, Panama America, Mi Diario y Metro Libre. El Siglo, TVN y En Segundos quedan como reserva documentada.
+La auditoria recomienda Telemetro, La Prensa, Panama America, Mi Diario y Metro Libre por cobertura y estabilidad observadas. El Siglo, TVN, En Segundos y La Estrella quedan documentados como evaluados o reserva; la selección es justificable y revisable, no automática.
 
 Las limitaciones conocidas del scraping estan documentadas en `docs/architecture/SCRAPING_LIMITATIONS.md`.
 
@@ -73,4 +72,12 @@ Si `GROQ_API_KEY` no está configurada, la aplicación intenta Ollama local ante
 
 ## Power BI
 
-Cada ejecución del pipeline genera `data/powerbi/panama_news_powerbi.xlsx`, CSVs por tabla, métricas ML, `LLMInsights.csv` y metadata del snapshot. El modelo estrella, las medidas DAX y el layout visual del reporte están documentados en `docs/powerbi/`.
+Streamlit es el centro operativo: una ejecución prepara un borrador, valida gates y solo genera/publica el paquete al pulsar **Publicar snapshot Power BI**. Cada corrida queda archivada en `data/runs/<run_id>/` con artículos, cobertura, métricas, insight, trace y manifest.
+
+Power BI recibe el artefacto ejecutivo `data/powerbi/panama_news_powerbi.xlsx`, que incluye la historia publicada, `DimRun` y `FactSourceRun`. El modelo estrella, las medidas DAX y el layout visual del reporte están documentados en `docs/powerbi/`.
+
+La regeneración por script es una ruta avanzada y explícita para CI o entrega:
+
+```bash
+./scripts/regenerate_snapshot.sh 10
+```

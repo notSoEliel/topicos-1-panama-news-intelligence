@@ -1,26 +1,34 @@
 {
   "algorithm": "KMeans",
-  "selected_k": 4,
-  "silhouette_score": 0.0141,
-  "inertia": 5.8993,
+  "selected_k": 6,
+  "silhouette_score": 0.0162,
+  "inertia": 3.8945,
   "n_samples": 10,
   "n_features": 402,
   "candidate_k": [
     2,
     3,
     4,
-    5
+    5,
+    6,
+    7,
+    8
   ],
   "cluster_sizes": {
-    "0": 3,
-    "1": 4,
+    "0": 2,
+    "1": 2,
     "2": 2,
-    "3": 1
+    "3": 2,
+    "4": 1,
+    "5": 1
   },
   "cluster_keywords": {
-    "0": "seleccion, juvenil, canal, dialogo, mesa",
-    "1": "representante, terminal, robo, robo terminal, denuncias contrataciones",
-    "2": "salud, feria salud, feria, preventiva, salud preventiva",
-    "3": "acuerdo, publicas, escuelas publicas, escuelas, acuerdo modernizar"
-  }
+    "0": "salud, feria salud, feria, preventiva, salud preventiva",
+    "1": "contrataciones, denuncias, contrataciones municipales, denuncias contrataciones, municipales",
+    "2": "seleccion, juvenil, precio canasta, precio, basica",
+    "3": "representante, terminal, robo terminal, robo, economicos",
+    "4": "agua, protesta falta, protesta, falta agua, falta",
+    "5": "acuerdo, publicas, escuelas publicas, escuelas, acuerdo modernizar"
+  },
+  "quality_label": "debil; interpretar con revision humana"
 }

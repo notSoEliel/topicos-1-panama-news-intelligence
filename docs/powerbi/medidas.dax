@@ -9,13 +9,34 @@ Riesgo Promedio = AVERAGE(FactNews[risk_score])
 Riesgo Maximo = MAX(FactNews[risk_score])
 
 Noticias Criticas =
-SUM(FactNews[critical_alert_value])
+CALCULATE(
+    [Total Noticias],
+    FactNews[alert_priority] IN {"P1", "P2"}
+)
 
 Noticias Alto Riesgo =
 CALCULATE(
     [Total Noticias],
-    FILTER(FactNews, FactNews[risk_score] >= 65)
+    FILTER(FactNews, FactNews[risk_score] >= 60)
 )
+
+Alertas P1 =
+CALCULATE([Total Noticias], FactNews[alert_priority] = "P1")
+
+Alertas P2 =
+CALCULATE([Total Noticias], FactNews[alert_priority] = "P2")
+
+Fuentes Desactualizadas =
+CALCULATE(
+    DISTINCTCOUNT(FactSourceRun[source_key]),
+    FactSourceRun[is_stale] = TRUE()
+)
+
+Silhouette del Modelo =
+MAX(MLModelMetrics[silhouette_score])
+
+Calidad del Clustering =
+SELECTEDVALUE(MLModelMetrics[quality_label], "N/D")
 
 Noticias Negativas =
 SUM(FactNews[negative_sentiment_value])

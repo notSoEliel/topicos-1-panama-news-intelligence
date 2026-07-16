@@ -6,7 +6,7 @@ El informe debe permitir responder en una sola sesión: cuánto se capturó, qu�
 
 ## Resumen Ejecutivo
 
-- Tarjetas: Total Noticias, Fuentes Activas, Riesgo Promedio, Noticias Criticas, Tasa Sentimiento Negativo y Cobertura Potencialmente Similar.
+- Tarjetas: Total Noticias, Fuentes Activas, Riesgo Promedio, Alertas P1/P2, Tasa Sentimiento Negativo y Cobertura Potencialmente Similar.
 - Barras: volumen por fuente y riesgo promedio por fuente.
 - Serie temporal: noticias y riesgo por fecha.
 - Tabla: alertas con fuente, categoria, criticidad, riesgo, resumen y URL.
@@ -17,6 +17,7 @@ El informe debe permitir responder en una sola sesión: cuánto se capturó, qu�
 - Matriz fuente-categoria-sentimiento.
 - Participacion de cada medio en el volumen.
 - Riesgo y completitud de extraccion por fuente.
+- Frescura y fuentes desactualizadas desde `FactSourceRun`.
 - Segmentadores de fuente, categoria y fecha.
 
 ## Temas y Machine Learning
@@ -25,6 +26,7 @@ El informe debe permitir responder en una sola sesión: cuánto se capturó, qu�
 - Riesgo promedio por cluster.
 - Keywords representativas.
 - Tarjetas con `selected_k`, silhouette score e inercia desde `MLModelMetrics`.
+- Etiqueta de calidad del clustering para contextualizar el silhouette.
 - Tabla de coberturas potencialmente similares.
 
 ## Alertas y Noticias
@@ -41,6 +43,8 @@ El informe debe permitir responder en una sola sesión: cuánto se capturó, qu�
 - Estado de fuentes y score de auditoria.
 - Completitud de campos.
 - Distribucion de Groq, Ollama y heuristica.
+- Evidencia de artículos usados por el insight LLM mediante `evidence_article_keys`.
+- `Run ID`, modo demo/live y estado de publicación.
 - Indicador visible de modo (`live scraping` o `demo/offline`) y fecha del snapshot.
 
 ## Publicacion verificada

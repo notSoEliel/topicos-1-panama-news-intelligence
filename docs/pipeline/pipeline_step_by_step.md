@@ -46,6 +46,8 @@ Orden:
 
 Además, `generate_executive_insight` produce una lectura ejecutiva sobre el conjunto completo y la exporta a `data/analysis/llm_insights.json` y `data/powerbi/LLMInsights.csv`. El LLM redacta; los indicadores numéricos se calculan en Python/DAX para que sean auditables.
 
+Los análisis exitosos de Groq u Ollama se guardan en `data/cache/analysis/` con una clave que depende del contenido, proveedor, modelo y versión del prompt. La heurística no se guarda como si fuera LLM. El insight conserva `evidence_article_keys` para identificar la evidencia usada.
+
 ## Paso 4: NLP semantico
 
 `add_semantic_features` agrega:
@@ -68,9 +70,11 @@ Además, `generate_executive_insight` produce una lectura ejecutiva sobre el con
 - estado por fuente
 - trace log
 
-## Paso 6: Modelo estrella y Power BI
+## Paso 6: Validación, publicación y modelo estrella
 
-Después del análisis, el pipeline exporta `FactNews`, dimensiones, `MLModelMetrics`, `SnapshotInfo` y `LLMInsights` en `data/powerbi/`. El workbook se carga como snapshot documentado en Power BI web mediante `./scripts/regenerate_snapshot.sh 10` y reemplazo del libro en OneDrive; Power BI no vuelve a ejecutar Scrapy por sí solo.
+Después del análisis, `PipelineResult` valida filas, URLs únicas, fechas válidas, cobertura y método de análisis. Streamlit archiva el borrador y deja la publicación como acción explícita. Al publicar, se actualizan `FactNews`, dimensiones, `DimRun`, `FactSourceRun`, `MLModelMetrics`, `SnapshotInfo` y `LLMInsights` en `data/powerbi/`.
+
+El workbook se carga como snapshot documentado en Power BI web mediante OneDrive/SharePoint. Power BI no vuelve a ejecutar Scrapy ni llama al LLM por sí solo; una nueva corrida se hace en Streamlit y luego se vuelve a publicar el workbook.
 
 ## Trazabilidad
 

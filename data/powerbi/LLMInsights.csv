@@ -1,8 +1,8 @@
-﻿insight_type,insight_title,insight_text,metric_value,evidence_count,provider,status,snapshot_mode,generated_at
-Resumen ejecutivo,Vigilar Panama America: riesgo promedio 84.0/100,Se analizaron 10 noticias de 5 fuentes. Panama America presenta el mayor riesgo promedio (84.0/100). El tema más repetido es reporta; hay 4 señales críticas y 4 noticias negativas.,,10,heuristica_local,fallback local explicable,demo/offline,2026-07-16T03:47:17+00:00
-Indicador,Fuente con mayor riesgo promedio,Panama America,,10,heuristica_local,fallback local explicable,demo/offline,2026-07-16T03:47:17+00:00
-Indicador,Tema dominante,reporta,,10,heuristica_local,fallback local explicable,demo/offline,2026-07-16T03:47:17+00:00
-Indicador,Alertas críticas detectadas,,4,10,heuristica_local,fallback local explicable,demo/offline,2026-07-16T03:47:17+00:00
-Pregunta sugerida,Pregunta 1,¿Qué fuente concentra el mayor riesgo promedio?,,10,heuristica_local,fallback local explicable,demo/offline,2026-07-16T03:47:17+00:00
-Pregunta sugerida,Pregunta 2,¿Qué temas emergen entre las fuentes?,,10,heuristica_local,fallback local explicable,demo/offline,2026-07-16T03:47:17+00:00
-Pregunta sugerida,Pregunta 3,¿Qué noticias requieren revisión ejecutiva inmediata?,,10,heuristica_local,fallback local explicable,demo/offline,2026-07-16T03:47:17+00:00
+﻿insight_type,insight_title,insight_text,metric_value,evidence_count,evidence_article_keys,provider,status,snapshot_mode,generated_at
+Resumen ejecutivo,Vigilar Panama America: riesgo promedio 61.5/100,Se analizaron 10 noticias de 5 fuentes. Panama America presenta el mayor riesgo promedio (61.5/100). El tema más repetido es reporta; hay 1 señales críticas y 4 noticias negativas.,,10,,heuristica_local,fallback local explicable,demo/offline,2026-07-16T04:01:19+00:00
+Indicador,Fuente con mayor riesgo promedio,Panama America,,10,,heuristica_local,fallback local explicable,demo/offline,2026-07-16T04:01:19+00:00
+Indicador,Tema dominante,reporta,,10,,heuristica_local,fallback local explicable,demo/offline,2026-07-16T04:01:19+00:00
+Indicador,Alertas críticas detectadas,,1,10,,heuristica_local,fallback local explicable,demo/offline,2026-07-16T04:01:19+00:00
+Pregunta sugerida,Pregunta 1,¿Qué fuente concentra el mayor riesgo promedio?,,10,,heuristica_local,fallback local explicable,demo/offline,2026-07-16T04:01:19+00:00
+Pregunta sugerida,Pregunta 2,¿Qué temas emergen entre las fuentes?,,10,,heuristica_local,fallback local explicable,demo/offline,2026-07-16T04:01:19+00:00
+Pregunta sugerida,Pregunta 3,¿Qué noticias requieren revisión ejecutiva inmediata?,,10,,heuristica_local,fallback local explicable,demo/offline,2026-07-16T04:01:19+00:00

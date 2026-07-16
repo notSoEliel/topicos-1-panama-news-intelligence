@@ -8,6 +8,8 @@ El pipeline genera un snapshot reproducible en `data/powerbi/`:
 - `MLModelMetrics.csv`: resultados de KMeans.
 - `SnapshotInfo.csv`: identificacion del corte cargado.
 - `LLMInsights.csv`: resumen ejecutivo, indicadores y preguntas sugeridas generadas por el proveedor LLM.
+- `DimRun.csv`: una fila por corrida publicada, con `is_latest_published`.
+- `FactSourceRun.csv`: cobertura y frescura por fuente y corrida.
 
 ## Carga en Power BI web
 
@@ -15,7 +17,7 @@ El pipeline genera un snapshot reproducible en `data/powerbi/`:
 2. Abrir el workspace `Semestral Topicos 1`.
 3. Seleccionar **Importar > Informe, informe paginado o libro > OneDrive**.
 4. Seleccionar `Panama News Intelligence Semestral/panama_news_powerbi.xlsx`.
-5. Verificar las tablas `FactNews`, las siete dimensiones, `MLModelMetrics`, `SnapshotInfo` y `LLMInsights`.
+5. Verificar las tablas `FactNews`, `DimRun`, `FactSourceRun`, las dimensiones, `MLModelMetrics`, `SnapshotInfo` y `LLMInsights`.
 6. Crear o revisar las relaciones descritas en `modelo_estrella.md`.
 7. Crear las medidas de `medidas.dax` en `FactNews`.
 8. Construir las paginas descritas en `reporte_web.md` y aplicar el layout visual de `reporte_layout.md`.
@@ -33,7 +35,7 @@ El snapshot no contiene la clave de Groq. Los campos analíticos y `LLMInsights`
 
 ## Actualizacion
 
-La entrega usa snapshot documentado. Para regenerarlo con 10 URLs por fuente:
+La entrega usa snapshot documentado. El flujo recomendado es ejecutar desde Streamlit, revisar el trace y pulsar **Publicar snapshot Power BI**. Para una regeneración avanzada por script:
 
 ```bash
 ./scripts/regenerate_snapshot.sh 10

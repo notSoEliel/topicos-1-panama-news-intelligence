@@ -1,6 +1,6 @@
 {
   "snapshot_mode": "demo/offline",
-  "generated_at": "2026-07-16T03:47:17+00:00",
+  "generated_at": "2026-07-16T04:01:19+00:00",
   "workbook": "panama_news_powerbi.xlsx",
   "tables": {
     "FactNews": 10,
@@ -8,8 +8,8 @@
     "DimSource": 5,
     "DimCategory": 6,
     "DimSentiment": 3,
-    "DimCriticality": 3,
-    "DimCluster": 4,
+    "DimCriticality": 4,
+    "DimCluster": 6,
     "DimAnalysisMethod": 3,
     "MLModelMetrics": 1,
     "DimRun": 1,
