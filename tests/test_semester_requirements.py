@@ -9,10 +9,11 @@ from streamlit.testing.v1 import AppTest
 from scrapy.http import TextResponse
 
 from src.analysis.data_assistant import answer_data_question
-from src.normalize import normalize_article, normalize_author, parse_date
+from src.normalize import clean_text, normalize_article, normalize_author, parse_date
 from src.pipeline import run_pipeline
 from src.powerbi.export import _fact_news, build_powerbi_package
 from src.ingestion.spiders.news_spider import ApprovedNewsSpider
+from src.ingestion.sources import APPROVED_SOURCES
 
 
 class SemesterRequirementsTest(unittest.TestCase):
@@ -42,6 +43,7 @@ class SemesterRequirementsTest(unittest.TestCase):
         self.assertIsNone(article["published_at"])
 
     def test_author_and_mixed_timestamp_normalization(self):
+        self.assertEqual(clean_text("&#034;Grandioso&#034; &amp; noticias"), '"Grandioso" & noticias')
         self.assertEqual(normalize_author(r"Redacci\u00f3n EFE \/ nacion.pa@epasa.com \/ @PanamaAmerica"), "Redacción EFE")
         self.assertEqual(normalize_author(r"Cristabel Escala \/cescala@epasa.com \/ @PanamaAmerica"), "Cristabel Escala")
         self.assertEqual(normalize_author("["), "No identificado")
@@ -122,6 +124,9 @@ class SemesterRequirementsTest(unittest.TestCase):
         self.assertEqual(len(selected), 5)
         self.assertTrue(selected["final_selection_reason"].astype(str).str.len().gt(20).all())
         self.assertTrue({"html_stability", "content_quality", "structured_metadata"}.issubset(audit.columns))
+        telemetro = audit.loc[audit["key"].eq("telemetro")].iloc[0]
+        self.assertEqual(APPROVED_SOURCES["telemetro"].sitemap_url, telemetro["sitemap_chosen"])
+        self.assertIn("reportajes", APPROVED_SOURCES["telemetro"].allowed_sections)
 
     def test_powerbi_executive_pages_pin_latest_snapshot(self):
         dax = Path("docs/powerbi/medidas.dax").read_text(encoding="utf-8")

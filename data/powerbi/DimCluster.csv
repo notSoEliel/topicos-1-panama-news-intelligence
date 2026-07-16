@@ -1,9 +1,9 @@
 ﻿cluster_key,articles,average_risk,cluster_label,cluster_keywords,algorithm,selected_k,silhouette_score
-0,4,36.0,Cluster 1: españa,"españa, mbappé, fuente, mejor, mundial",KMeans,8,0.0621
-1,3,65.33,Cluster 2: contrato,"contrato, minsa, construcción, nuevo, perfumes",KMeans,8,0.0621
-2,6,64.83,Cluster 3: nacional,"nacional, gobierno, asamblea, vagón, alto nivel",KMeans,8,0.0621
-3,2,79.0,Cluster 4: idaan,"idaan, atalaya, agua, pozos, crisis",KMeans,8,0.0621
-4,6,47.0,Cluster 5: méxico,"méxico, licitaciones, bellingham, discurso, nueva",KMeans,8,0.0621
-5,3,44.33,Cluster 6: estudiantes,"estudiantes, clases, mides, iniciativa, udelas",KMeans,8,0.0621
-6,9,61.78,Cluster 7: juicio,"juicio, arte, años, audiencia, aeronaval",KMeans,8,0.0621
-7,6,48.17,Cluster 8: distrito,"distrito, residentes, caminos, criaderos, jornada",KMeans,8,0.0621
+0,9,43.11,Cluster 1: mundial,"mundial, mejor, años, españa, fuente",KMeans,8,0.0694
+1,9,57.22,Cluster 2: nacional,"nacional, seguridad, gobierno, presidente, méxico",KMeans,8,0.0694
+2,5,33.0,Cluster 3: estudiantes,"estudiantes, seminario, udelas, iniciativa, clases",KMeans,8,0.0694
+3,5,56.2,Cluster 4: panamá,"panamá, calles, trabajadores, verde, alerta verde",KMeans,8,0.0694
+4,5,53.0,Cluster 5: distrito,"distrito, idaan, atalaya, discurso, agua",KMeans,8,0.0694
+5,2,28.5,Cluster 6: entrega,"entrega, tarjetas, pase, ifarhu, pago",KMeans,8,0.0694
+6,7,63.43,Cluster 7: audiencia,"audiencia, presunta, caminos, peculado, personas",KMeans,8,0.0694
+7,7,67.43,Cluster 8: contrato,"contrato, minsa, salud, ministerio salud, criaderos",KMeans,8,0.0694

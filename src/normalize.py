@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import html
 import re
 from datetime import datetime, timezone
 from urllib.parse import urlparse
@@ -37,6 +38,7 @@ def clean_text(value: object) -> str:
         text = text.replace(broken, fixed)
     text = ESCAPED_UNICODE.sub(lambda match: chr(int(match.group(1), 16)), text)
     text = text.replace(r"\/", "/")
+    text = html.unescape(text)
     return text
 
 
