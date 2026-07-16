@@ -64,7 +64,7 @@ def answer_data_question(
             _validate_plan(plan, df)
             method = f"groq:{os.getenv('GROQ_MODEL', 'llama-3.1-8b-instant')}"
         except Exception as exc:
-            trace.append(f"Asistente: Groq no pudo generar un plan ({exc.__class__.__name__}); se usa heuristica local.")
+            trace.append(f"Asistente: Groq devolvio un plan incompatible ({exc.__class__.__name__}); se usa heuristica local.")
             plan = None
 
     if plan is None and allow_ollama:
@@ -75,7 +75,7 @@ def answer_data_question(
             method = f"ollama:{os.getenv('OLLAMA_MODEL', 'gemma3:4b')}"
             trace.append("Asistente: Ollama genero un plan de consulta estructurado.")
         except Exception as exc:
-            trace.append(f"Asistente: Ollama no pudo generar un plan ({exc.__class__.__name__}); se usa heuristica local.")
+            trace.append(f"Asistente: Ollama devolvio un plan incompatible ({exc.__class__.__name__}); se usa heuristica local.")
             plan = None
 
     if plan is None:
@@ -189,7 +189,7 @@ def _sanitize_llm_plan(plan: dict[str, Any], question: str) -> dict[str, Any]:
     if plan.get("intent") == "search":
         plan["metric"] = "articles"
         plan["dimension"] = None
-        plan["filters"] = plan.get("filters") if isinstance(plan.get("filters"), list) else []
+        plan["filters"] = []
         question_text = _plain(question)
         terms = [
             clean_text(term).strip()
@@ -311,14 +311,14 @@ def _heuristic_plan(df: pd.DataFrame, question: str) -> dict[str, Any]:
 
 
 def _validate_plan(plan: dict[str, Any], df: pd.DataFrame) -> None:
-    if not isinstance(plan, dict) or plan.get("intent") not in ALLOWED_INTENTS:
+    if not isinstance(plan, dict) or not isinstance(plan.get("intent"), str) or plan.get("intent") not in ALLOWED_INTENTS:
         raise ValueError("intencion no permitida")
-    if plan.get("metric") not in ALLOWED_METRICS:
+    if not isinstance(plan.get("metric"), str) or plan.get("metric") not in ALLOWED_METRICS:
         raise ValueError("metrica no permitida")
     dimension = plan.get("dimension")
     if dimension is not None and (not isinstance(dimension, str) or dimension not in ALLOWED_DIMENSIONS):
         raise ValueError("dimension no permitida")
-    if plan.get("sort", "desc") not in {"asc", "desc"}:
+    if not isinstance(plan.get("sort", "desc"), str) or plan.get("sort", "desc") not in {"asc", "desc"}:
         raise ValueError("orden no permitido")
     try:
         plan["limit"] = max(1, min(int(plan.get("limit", 5)), 10))
@@ -328,9 +328,9 @@ def _validate_plan(plan: dict[str, Any], df: pd.DataFrame) -> None:
     if not isinstance(filters, list):
         raise ValueError("filtros invalidos")
     for item in filters:
-        if not isinstance(item, dict) or item.get("field") not in ALLOWED_FIELDS:
+        if not isinstance(item, dict) or not isinstance(item.get("field"), str) or item.get("field") not in ALLOWED_FIELDS:
             raise ValueError("campo de filtro no permitido")
-        if item.get("operator") not in {"equals", "contains", "in"}:
+        if not isinstance(item.get("operator"), str) or item.get("operator") not in {"equals", "contains", "in"}:
             raise ValueError("operador no permitido")
         if item.get("operator") == "in" and not isinstance(item.get("value"), list):
             raise ValueError("valor de pertenencia invalido")
