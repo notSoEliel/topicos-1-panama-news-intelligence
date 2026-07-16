@@ -89,6 +89,15 @@ class SemesterRequirementsTest(unittest.TestCase):
         self.assertEqual(response.calculation["value"], 0)
         self.assertIn("No encontré", response.answer)
 
+    def test_entity_search_does_not_infer_subject_from_a_mention(self):
+        sample = self.result.df.copy()
+        sample.loc[sample.index[0], "title"] = "España avanza a la final; Francia aparece en el análisis"
+        sample.loc[sample.index[0], "summary"] = "El seleccionador español celebró la clasificación de España a la final."
+        response = answer_data_question(sample, "¿Qué le pasó a Francia?", prefer_groq=False, allow_ollama=False)
+        self.assertEqual(response.calculation["value"], 1)
+        self.assertIn("no demuestra", response.answer)
+        self.assertIn("España", response.answer)
+
     def test_powerbi_model_has_valid_star_keys(self):
         with tempfile.TemporaryDirectory() as directory:
             package = build_powerbi_package(

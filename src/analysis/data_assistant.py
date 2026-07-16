@@ -85,7 +85,11 @@ def answer_data_question(
 
     calculation, evidence = _execute_plan(df, plan)
     answer = None
-    if method.startswith("groq"):
+    if plan.get("intent") == "search":
+        answer = _render_grounded_search_answer(calculation, evidence)
+        method = f"{method}:respuesta_grounded_local"
+        trace.append("Asistente: búsqueda por entidad respondida con evidencia literal para evitar inferencias no demostradas.")
+    elif method.startswith("groq"):
         try:
             answer = _groq_answer(question, plan, calculation, evidence)
             trace.append("Asistente: respuesta redactada por Groq a partir del resultado calculado.")
@@ -419,11 +423,7 @@ def _evidence(df: pd.DataFrame, limit: int, sort_column: str | None = None) -> p
 def _render_local_answer(plan: dict[str, Any], calculation: dict[str, Any], evidence: pd.DataFrame) -> str:
     kind = calculation.get("kind")
     if kind == "search":
-        terms = ", ".join(calculation.get("query_terms", [])) or "la consulta"
-        if not calculation.get("value"):
-            return f"No encontré noticias que mencionen {terms} en este snapshot."
-        titles = "; ".join(clean_text(value)[:110] for value in evidence.get("title", pd.Series(dtype=str)).head(3))
-        return f"Encontré {calculation.get('value', 0)} noticia(s) relacionada(s) con {terms}. Evidencia principal: {titles or 'sin titulares disponibles'}."
+        return _render_grounded_search_answer(calculation, evidence)
     if kind == "count":
         return f"El resultado es de {calculation.get('value', 0)} noticias."
     if kind == "average":
@@ -438,6 +438,24 @@ def _render_local_answer(plan: dict[str, Any], calculation: dict[str, Any], evid
         titles = "; ".join(clean_text(value)[:90] for value in evidence.get("title", pd.Series(dtype=str)).head(3))
         return f"Hay {calculation.get('value', 0)} noticias. Las de mayor riesgo incluyen: {titles or 'sin titulares disponibles'}."
     return f"Hay {calculation.get('value', 0)} noticias para revisar."
+
+
+def _render_grounded_search_answer(calculation: dict[str, Any], evidence: pd.DataFrame) -> str:
+    terms = ", ".join(calculation.get("query_terms", [])) or "la consulta"
+    if not calculation.get("value"):
+        return f"No encontré noticias que mencionen {terms} en este snapshot."
+    excerpts = []
+    for _, row in evidence.head(3).iterrows():
+        source = clean_text(row.get("source", "Fuente no identificada"))
+        title = clean_text(row.get("title", "Titular no disponible"))
+        summary = clean_text(row.get("summary", ""))
+        excerpts.append(f"{source}: {title}. {summary[:260]}".strip(". "))
+    evidence_text = " | ".join(excerpts)
+    return (
+        f"Encontré {calculation.get('value', 0)} noticia(s) donde aparece {terms}. "
+        "Esto confirma una mención, pero no demuestra por sí solo que esa entidad sea el protagonista o el resultado principal. "
+        f"Evidencia literal: {evidence_text or 'sin extracto disponible'}."
+    )
 
 
 def _plain(value: object) -> str:
