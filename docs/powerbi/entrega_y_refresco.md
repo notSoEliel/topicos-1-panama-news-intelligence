@@ -5,6 +5,7 @@
 El entregable reproducible es `data/powerbi/panama_news_powerbi.xlsx`. Contiene:
 
 - `FactNews`: una fila por noticia, con fuente, categoria, sentimiento, riesgo, alerta y proveedor de analisis.
+- `FactNewsHistory.csv`: histórico completo de observaciones, separado del workbook para auditoría y comparación.
 - `DimDate`, `DimSource`, `DimCategory`, `DimSentiment`, `DimCriticality`, `DimCluster` y `DimAnalysisMethod`.
 - `MLModelMetrics`: evidencia del clustering TF-IDF + K-Means y su silhouette score.
 - `LLMInsights`: resumen ejecutivo, tema principal, fuente de mayor riesgo y alertas generadas por LLM.

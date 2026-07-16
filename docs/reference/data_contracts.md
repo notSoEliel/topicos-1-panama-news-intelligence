@@ -86,4 +86,4 @@ Agregados por `add_semantic_features`.
 
 ## Historico Power BI
 
-`FactNews` conserva observaciones por corrida. La columna `is_latest_published` identifica directamente el corte actual; el resto de filas son historia para trazabilidad y comparacion. Los dashboards ejecutivos deben filtrar ese indicador o `DimRun[is_latest_published] = TRUE()`.
+`FactNews` contiene el corte actual y marca sus filas con `is_latest_published = True`. El histórico completo de observaciones se exporta aparte en `FactNewsHistory.csv`; los dashboards ejecutivos no deben mezclarlo con el snapshot activo.

@@ -79,6 +79,7 @@ class SemesterRequirementsTest(unittest.TestCase):
                 output_dir=directory,
             )
             fact = pd.read_csv(Path(directory) / "FactNews.csv")
+            history = pd.read_csv(Path(directory) / "FactNewsHistory.csv")
             for dimension, key in {
                 "DimDate": "date_key",
                 "DimSource": "source_key",
@@ -103,6 +104,8 @@ class SemesterRequirementsTest(unittest.TestCase):
             self.assertIn("alert_priority", fact.columns)
             self.assertIn("observation_key", fact.columns)
             self.assertIn("is_latest_published", fact.columns)
+            self.assertTrue(fact["is_latest_published"].all())
+            self.assertGreaterEqual(len(history), len(fact))
             self.assertTrue(fact["observation_key"].is_unique)
             self.assertIn("negative_sentiment_value", fact.columns)
             self.assertEqual(package.row_counts["FactNews"], len(self.result.df))

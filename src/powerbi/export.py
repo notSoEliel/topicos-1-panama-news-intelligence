@@ -77,11 +77,13 @@ def build_powerbi_package(
     ml_metrics = ml_metrics or {}
     llm_insight = llm_insight or {}
 
-    fact = _fact_news(df)
-    fact["is_latest_published"] = fact["pipeline_run_id"].eq(run_id)
-    latest_fact = fact[fact["pipeline_run_id"].eq(run_id)].copy() if not fact.empty else fact
-    if latest_fact.empty and run_id == "legacy":
-        latest_fact = fact
+    fact_history = _fact_news(df)
+    fact_history["is_latest_published"] = fact_history["pipeline_run_id"].eq(run_id)
+    fact = fact_history[fact_history["pipeline_run_id"].eq(run_id)].copy() if not fact_history.empty else fact_history
+    if fact.empty and run_id == "legacy":
+        fact = fact_history.copy()
+        fact["is_latest_published"] = True
+    latest_fact = fact.copy()
     dimensions = _dimensions(latest_fact, mode, generated_at, ml_metrics)
     tables = {"FactNews": fact, **dimensions}
     tables["MLModelMetrics"] = _ml_metrics_table(ml_metrics)
@@ -102,6 +104,10 @@ def build_powerbi_package(
     _write_workbook(tables, workbook_path)
     files.append(str(workbook_path))
 
+    history_path = output / "FactNewsHistory.csv"
+    fact_history.to_csv(history_path, index=False, encoding="utf-8-sig")
+    files.append(str(history_path))
+
     manifest_path = output / "manifest.json"
     manifest_path.write_text(
         json.dumps(
@@ -114,6 +120,7 @@ def build_powerbi_package(
                 "model": "FactNews + dimensiones 1:*",
                 "latest_run_id": run_id,
                 "history_run_count": int(len(tables["DimRun"])),
+                "history_artifacts": {"FactNewsHistory": history_path.name},
                 "relationships": MODEL_RELATIONSHIPS,
             },
             ensure_ascii=False,

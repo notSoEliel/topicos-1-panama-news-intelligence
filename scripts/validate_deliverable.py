@@ -39,10 +39,18 @@ def validate() -> list[str]:
         errors.append(f"fuentes finales: {sorted(selected)}")
 
     fact = pd.read_csv(POWERBI / "FactNews.csv")
+    history_path = POWERBI / "FactNewsHistory.csv"
+    history = pd.read_csv(history_path) if history_path.exists() else pd.DataFrame()
     latest_run = manifest.get("latest_run_id")
     latest = fact[fact["pipeline_run_id"].eq(latest_run)]
     if latest.empty:
         errors.append("el latest_run_id no aparece en FactNews")
+    if not fact.empty and not fact["is_latest_published"].astype(bool).all():
+        errors.append("FactNews contiene filas historicas; debe contener solo el corte actual")
+    if history.empty:
+        errors.append("FactNewsHistory ausente o vacio")
+    elif len(history) < len(fact):
+        errors.append("FactNewsHistory es menor que FactNews")
     if not latest.empty and latest["observation_key"].duplicated().any():
         errors.append("observation_key duplicada en el corte actual")
 
