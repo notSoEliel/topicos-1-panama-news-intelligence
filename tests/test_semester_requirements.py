@@ -27,6 +27,7 @@ class SemesterRequirementsTest(unittest.TestCase):
         self.assertIsNotNone(self.result.ml_metrics["silhouette_score"])
         self.assertEqual(self.result.ml_metrics["n_samples"], len(self.result.df))
         self.assertEqual(len(self.result.df), len(self.result.df["cluster_id"]))
+        self.assertTrue(self.result.llm_insight.get("evidence_article_keys"))
 
     def test_dates_are_explicit_and_normalized_to_utc(self):
         self.assertIsNone(parse_date(None))

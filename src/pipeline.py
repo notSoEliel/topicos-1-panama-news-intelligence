@@ -17,6 +17,7 @@ from src.analysis.semantic import analyze_semantics
 from src.ingestion.run_scrapy import run_live_scraping
 from src.powerbi.export import build_powerbi_package
 from src.run_store import archive_run
+from src.identity import article_key
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -107,6 +108,10 @@ def run_pipeline(
     enriched = enrich_articles(records, prefer_groq=use_groq, allow_ollama=allow_ollama, progress=progress)
     report("ML: calculando TF-IDF, similitud coseno y clusters candidatos.")
     analyzed, ml_metrics = analyze_semantics(pd.DataFrame(enriched))
+    analyzed["article_key"] = [
+        article_key(row.get("canonical_url") or row.get("url"), f"{row.get('source_key', '')}|{row.get('title', '')}")
+        for _, row in analyzed.iterrows()
+    ]
     if export_powerbi:
         _write_ml_evidence(analyzed, ml_metrics)
     methods = sorted(set(analyzed.get("analysis_method", pd.Series(dtype=str)).dropna().astype(str)))

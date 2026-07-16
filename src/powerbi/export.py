@@ -15,6 +15,7 @@ from openpyxl import Workbook
 from openpyxl.worksheet.table import Table, TableStyleInfo
 
 from src.ingestion.sources import APPROVED_SOURCES
+from src.identity import article_key, observation_key
 from src.normalize import clean_text
 
 
@@ -160,12 +161,12 @@ def _fact_news(df: pd.DataFrame) -> pd.DataFrame:
     fact["url"] = fact.get("url", "").fillna("").map(clean_text)
     fact["canonical_url"] = _text_series(fact, "canonical_url", fact["url"]).map(clean_text)
     fact["article_key"] = [
-        _stable_key(value or f"{row.source_key}-{row.title}", 0)
-        for index, row in fact.iterrows()
-        for value in [row.canonical_url or row.url]
+        str(row.article_key) if str(row.get("article_key", "")).strip() not in {"", "nan", "None"}
+        else article_key(row.canonical_url or row.url, f"{row.source_key}-{row.title}")
+        for _, row in fact.iterrows()
     ]
     fact["observation_key"] = [
-        _stable_key(f"{row.pipeline_run_id}|{row.article_key}", index)
+        observation_key(row.pipeline_run_id, row.article_key, index)
         for index, row in fact.iterrows()
     ]
     fact["published_at"] = fact["published_at"].dt.strftime("%Y-%m-%dT%H:%M:%S%z")
