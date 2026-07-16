@@ -46,7 +46,7 @@ Fecha de referencia: 3 de julio de 2026.
 | `llm.py` | Groq principal, Ollama fallback, heuristica final, prompt JSON, validacion y coercion de salidas. |
 | `heuristics.py` | Clasificacion local explicable por palabras clave: categoria, sentimiento, criticidad, riesgo y temas. |
 | `semantic.py` | ML/NLP semantico con TF-IDF, silhouette score, KMeans, keywords, similares y posibles duplicados. |
-| `data_assistant.py` | Planes de consulta seguros con Groq, ejecucion Pandas y respuestas fundamentadas en evidencia. |
+| `data_assistant.py` | Planes de consulta seguros con Groq/Ollama, busqueda por entidad, ejecucion Pandas y respuestas fundamentadas en evidencia. |
 | `alerts.py` | Construye alertas criticas y tabla de estado por fuente. |
 
 ## `src/powerbi/`

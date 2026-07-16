@@ -4,17 +4,22 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import unicodedata
 from dataclasses import dataclass
 from typing import Any
 
 import pandas as pd
 from groq import Groq
+import requests
+from dotenv import load_dotenv
 
 from src.normalize import clean_text
 
 
-ALLOWED_INTENTS = {"count", "average", "percentage", "top", "compare", "filter", "summarize"}
+load_dotenv()
+
+ALLOWED_INTENTS = {"count", "average", "percentage", "top", "compare", "filter", "summarize", "search"}
 ALLOWED_DIMENSIONS = {"source", "category", "sentiment", "criticality", "alert_priority", "cluster_label"}
 ALLOWED_METRICS = {"articles", "risk_score", "sentiment_score", "word_count", "extraction_completeness"}
 ALLOWED_FIELDS = ALLOWED_DIMENSIONS | ALLOWED_METRICS
@@ -35,6 +40,7 @@ def answer_data_question(
     question: str,
     *,
     prefer_groq: bool = True,
+    allow_ollama: bool = True,
 ) -> AssistantResponse:
     trace = []
     question = clean_text(question)
@@ -54,10 +60,23 @@ def answer_data_question(
         try:
             trace.append("Asistente: Groq genero un plan de consulta estructurado.")
             plan = _groq_plan(df, question)
+            plan = _sanitize_llm_plan(plan, question)
             _validate_plan(plan, df)
             method = f"groq:{os.getenv('GROQ_MODEL', 'llama-3.1-8b-instant')}"
         except Exception as exc:
             trace.append(f"Asistente: Groq no pudo generar un plan ({exc.__class__.__name__}); se usa heuristica local.")
+            plan = None
+
+    if plan is None and allow_ollama:
+        try:
+            plan = _ollama_plan(df, question)
+            plan = _sanitize_llm_plan(plan, question)
+            _validate_plan(plan, df)
+            method = f"ollama:{os.getenv('OLLAMA_MODEL', 'gemma3:4b')}"
+            trace.append("Asistente: Ollama genero un plan de consulta estructurado.")
+        except Exception as exc:
+            trace.append(f"Asistente: Ollama no pudo generar un plan ({exc.__class__.__name__}); se usa heuristica local.")
+            plan = None
 
     if plan is None:
         plan = _heuristic_plan(df, question)
@@ -65,15 +84,24 @@ def answer_data_question(
         trace.append("Asistente: consulta estructurada local explicable.")
 
     calculation, evidence = _execute_plan(df, plan)
+    answer = None
     if method.startswith("groq"):
         try:
             answer = _groq_answer(question, plan, calculation, evidence)
             trace.append("Asistente: respuesta redactada por Groq a partir del resultado calculado.")
         except Exception as exc:
             trace.append(f"Asistente: Groq no pudo redactar la respuesta ({exc.__class__.__name__}); se usa salida local.")
-            answer = _render_local_answer(plan, calculation, evidence)
             method = "heuristica_local:groq_answer_failed"
-    else:
+
+    if answer is None and allow_ollama:
+        try:
+            answer = _ollama_answer(question, plan, calculation, evidence)
+            trace.append("Asistente: respuesta redactada por Ollama a partir del resultado calculado.")
+            method = f"ollama:{os.getenv('OLLAMA_MODEL', 'gemma3:4b')}"
+        except Exception as exc:
+            trace.append(f"Asistente: Ollama no pudo redactar la respuesta ({exc.__class__.__name__}); se usa salida local.")
+
+    if answer is None:
         answer = _render_local_answer(plan, calculation, evidence)
 
     return AssistantResponse(
@@ -88,21 +116,6 @@ def answer_data_question(
 
 def _groq_plan(df: pd.DataFrame, question: str) -> dict[str, Any]:
     client = Groq(api_key=os.environ["GROQ_API_KEY"])
-    context = {
-        "sources": sorted(df.get("source", pd.Series(dtype=str)).dropna().astype(str).unique().tolist()),
-        "categories": sorted(df.get("category", pd.Series(dtype=str)).dropna().astype(str).unique().tolist()),
-        "sentiments": sorted(df.get("sentiment", pd.Series(dtype=str)).dropna().astype(str).unique().tolist()),
-        "criticalities": sorted(df.get("criticality", pd.Series(dtype=str)).dropna().astype(str).unique().tolist()),
-        "clusters": sorted(df.get("cluster_label", pd.Series(dtype=str)).dropna().astype(str).unique().tolist()),
-    }
-    schema = {
-        "intent": sorted(ALLOWED_INTENTS),
-        "metric": sorted(ALLOWED_METRICS),
-        "dimension": sorted(ALLOWED_DIMENSIONS) + [None],
-        "filters": "list of {field, operator: equals|contains|in, value}",
-        "sort": ["asc", "desc"],
-        "limit": "integer 1 to 10",
-    }
     response = client.chat.completions.create(
         model=os.getenv("GROQ_MODEL", "llama-3.1-8b-instant"),
         temperature=0,
@@ -110,15 +123,81 @@ def _groq_plan(df: pd.DataFrame, question: str) -> dict[str, Any]:
         messages=[
             {
                 "role": "system",
-                "content": "Convierte preguntas sobre noticias panamenas en un plan JSON seguro. No inventes campos ni valores.",
+                "content": "Convierte preguntas sobre noticias panameñas en un plan JSON seguro. No inventes campos ni valores. Si preguntan por una persona, lugar, evento o hecho concreto, usa intent search y query_terms con las palabras relevantes.",
             },
             {
                 "role": "user",
-                "content": json.dumps({"question": question, "allowed_schema": schema, "available_values": context}, ensure_ascii=False),
+                "content": json.dumps({"question": question, "allowed_schema": _plan_schema(), "available_values": _plan_context(df)}, ensure_ascii=False),
             },
         ],
     )
     return json.loads(response.choices[0].message.content or "{}")
+
+
+def _ollama_plan(df: pd.DataFrame, question: str) -> dict[str, Any]:
+    host = os.getenv("OLLAMA_HOST", "http://localhost:11434").rstrip("/")
+    response = requests.post(
+        f"{host}/api/chat",
+        timeout=35,
+        json={
+            "model": os.getenv("OLLAMA_MODEL", "gemma3:4b"),
+            "stream": False,
+            "format": "json",
+            "options": {"temperature": 0},
+            "messages": [
+                {
+                    "role": "system",
+                    "content": "Convierte preguntas sobre noticias panameñas en un plan JSON seguro. No inventes campos ni valores. Si preguntan por una persona, lugar, evento o hecho concreto, usa intent search y query_terms con las palabras relevantes.",
+                },
+                {
+                    "role": "user",
+                    "content": json.dumps({"question": question, "allowed_schema": _plan_schema(), "available_values": _plan_context(df)}, ensure_ascii=False),
+                },
+            ],
+        },
+    )
+    response.raise_for_status()
+    return json.loads(response.json()["message"]["content"])
+
+
+def _plan_context(df: pd.DataFrame) -> dict[str, list[str]]:
+    return {
+        "sources": sorted(df.get("source", pd.Series(dtype=str)).dropna().astype(str).unique().tolist()),
+        "categories": sorted(df.get("category", pd.Series(dtype=str)).dropna().astype(str).unique().tolist()),
+        "sentiments": sorted(df.get("sentiment", pd.Series(dtype=str)).dropna().astype(str).unique().tolist()),
+        "criticalities": sorted(df.get("criticality", pd.Series(dtype=str)).dropna().astype(str).unique().tolist()),
+        "clusters": sorted(df.get("cluster_label", pd.Series(dtype=str)).dropna().astype(str).unique().tolist()),
+    }
+
+
+def _plan_schema() -> dict[str, Any]:
+    return {
+        "intent": sorted(ALLOWED_INTENTS),
+        "metric": sorted(ALLOWED_METRICS),
+        "dimension": sorted(ALLOWED_DIMENSIONS) + [None],
+        "filters": "list of {field, operator: equals|contains|in, value}",
+        "query_terms": "list of 1 to 8 relevant words for intent search",
+        "sort": ["asc", "desc"],
+        "limit": "integer 1 to 10",
+    }
+
+
+def _sanitize_llm_plan(plan: dict[str, Any], question: str) -> dict[str, Any]:
+    """Reduce la salida del LLM a un plan compatible y trazable."""
+    if not isinstance(plan, dict):
+        raise ValueError("plan no es un objeto JSON")
+    if plan.get("intent") == "search":
+        plan["metric"] = "articles"
+        plan["dimension"] = None
+        plan["filters"] = plan.get("filters") if isinstance(plan.get("filters"), list) else []
+        question_text = _plain(question)
+        terms = [
+            clean_text(term).strip()
+            for term in plan.get("query_terms", [])
+            if isinstance(term, str) and _plain(term).strip() in question_text
+        ]
+        plan["query_terms"] = terms or _extract_query_terms(question)
+    return plan
 
 
 def _groq_answer(question: str, plan: dict[str, Any], calculation: dict[str, Any], evidence: pd.DataFrame) -> str:
@@ -144,6 +223,38 @@ def _groq_answer(question: str, plan: dict[str, Any], calculation: dict[str, Any
     )
     parsed = json.loads(response.choices[0].message.content or "{}")
     answer = clean_text(parsed.get("answer", ""))
+    if not answer:
+        raise ValueError("respuesta vacia")
+    return answer
+
+
+def _ollama_answer(question: str, plan: dict[str, Any], calculation: dict[str, Any], evidence: pd.DataFrame) -> str:
+    host = os.getenv("OLLAMA_HOST", "http://localhost:11434").rstrip("/")
+    response = requests.post(
+        f"{host}/api/chat",
+        timeout=60,
+        json={
+            "model": os.getenv("OLLAMA_MODEL", "gemma3:4b"),
+            "stream": False,
+            "format": "json",
+            "options": {"temperature": 0},
+            "messages": [
+                {
+                    "role": "system",
+                    "content": "Responde en español sobre datos calculados de noticias. No inventes cifras ni hechos. Usa exclusivamente la evidencia entregada y devuelve JSON con una sola clave answer.",
+                },
+                {
+                    "role": "user",
+                    "content": json.dumps(
+                        {"question": question, "plan": plan, "calculation": calculation, "evidence": evidence.head(5).to_dict("records")},
+                        ensure_ascii=False,
+                    ),
+                },
+            ],
+        },
+    )
+    response.raise_for_status()
+    answer = clean_text(json.loads(response.json()["message"]["content"]).get("answer", ""))
     if not answer:
         raise ValueError("respuesta vacia")
     return answer
@@ -175,8 +286,11 @@ def _heuristic_plan(df: pd.DataFrame, question: str) -> dict[str, Any]:
         if _plain(source) in text:
             filters.append({"field": "source", "operator": "equals", "value": source})
 
+    query_terms = []
     if dimension == "source" and "riesgo" in text and any(token in text for token in ("mayor", "que fuente", "cual fuente")):
         intent, metric = "top", "risk_score"
+    elif "tema" in text and any(token in text for token in ("emerge", "aparece", "predomina", "dominante")):
+        intent, metric, dimension = "top", "articles", "cluster_label"
     elif any(token in text for token in ("resume", "resumen", "situacion", "situación")):
         intent, metric = "summarize", "risk_score"
     elif any(token in text for token in ("promedio", "media", "riesgo promedio")):
@@ -190,9 +304,10 @@ def _heuristic_plan(df: pd.DataFrame, question: str) -> dict[str, Any]:
     elif any(token in text for token in ("cuales", "cuáles", "muestra", "lista", "noticias")):
         intent, metric = "filter", "risk_score"
     else:
-        intent, metric = "count", "articles"
+        intent, metric = "search", "articles"
+        query_terms = _extract_query_terms(question)
 
-    return {"intent": intent, "metric": metric, "dimension": dimension, "filters": filters, "sort": "desc", "limit": 5}
+    return {"intent": intent, "metric": metric, "dimension": dimension, "filters": filters, "query_terms": query_terms, "sort": "desc", "limit": 5}
 
 
 def _validate_plan(plan: dict[str, Any], df: pd.DataFrame) -> None:
@@ -200,7 +315,8 @@ def _validate_plan(plan: dict[str, Any], df: pd.DataFrame) -> None:
         raise ValueError("intencion no permitida")
     if plan.get("metric") not in ALLOWED_METRICS:
         raise ValueError("metrica no permitida")
-    if plan.get("dimension") not in ALLOWED_DIMENSIONS | {None}:
+    dimension = plan.get("dimension")
+    if dimension is not None and (not isinstance(dimension, str) or dimension not in ALLOWED_DIMENSIONS):
         raise ValueError("dimension no permitida")
     if plan.get("sort", "desc") not in {"asc", "desc"}:
         raise ValueError("orden no permitido")
@@ -218,6 +334,11 @@ def _validate_plan(plan: dict[str, Any], df: pd.DataFrame) -> None:
             raise ValueError("operador no permitido")
         if item.get("operator") == "in" and not isinstance(item.get("value"), list):
             raise ValueError("valor de pertenencia invalido")
+    plan["filters"] = filters
+    query_terms = plan.get("query_terms", [])
+    if not isinstance(query_terms, list) or len(query_terms) > 8 or any(not isinstance(term, str) or not term.strip() for term in query_terms):
+        raise ValueError("terminos de busqueda invalidos")
+    plan["query_terms"] = [clean_text(term).strip() for term in query_terms[:8]]
 
 
 def _execute_plan(df: pd.DataFrame, plan: dict[str, Any]) -> tuple[dict[str, Any], pd.DataFrame]:
@@ -239,6 +360,19 @@ def _execute_plan(df: pd.DataFrame, plan: dict[str, Any]) -> tuple[dict[str, Any
             mask = values.str.contains(str(target), case=False, regex=False)
         work = work[mask]
 
+    query_terms = [term for term in plan.get("query_terms", []) if term]
+    if plan["intent"] == "search":
+        search_columns = [column for column in ["title", "description", "summary", "text", "topics_text", "author", "source", "category"] if column in work]
+        scores = pd.Series(0, index=work.index, dtype="int64")
+        for term in query_terms:
+            term_score = pd.Series(False, index=work.index)
+            for column in search_columns:
+                term_score = term_score | work[column].fillna("").astype(str).map(_plain).str.contains(_plain(term), regex=False)
+            scores = scores.add(term_score.astype("int64"), fill_value=0)
+        required_matches = len(query_terms)
+        work = work.loc[scores.eq(required_matches) if required_matches else scores.gt(0)].copy()
+        work["_query_match_score"] = scores.loc[work.index].astype(int)
+
     limit = plan["limit"]
     metric = plan["metric"]
     metric_column = {"articles": "article_count", "risk_score": "risk_score", "sentiment_score": "sentiment_score", "word_count": "word_count", "extraction_completeness": "extraction_completeness"}[metric]
@@ -246,7 +380,9 @@ def _execute_plan(df: pd.DataFrame, plan: dict[str, Any]) -> tuple[dict[str, Any
         work[metric_column] = 0
 
     dimension = plan.get("dimension")
-    if plan["intent"] == "count":
+    if plan["intent"] == "search":
+        calculation = {"kind": "search", "value": int(len(work)), "metric": metric, "query_terms": query_terms}
+    elif plan["intent"] == "count":
         calculation = {"kind": "count", "value": int(len(work)), "metric": metric}
     elif plan["intent"] == "average" and dimension and dimension in work.columns:
         grouped = work.groupby(dimension, dropna=False)[metric_column].mean().reset_index(name="value")
@@ -265,22 +401,29 @@ def _execute_plan(df: pd.DataFrame, plan: dict[str, Any]) -> tuple[dict[str, Any
     else:
         calculation = {"kind": "count", "value": int(len(work)), "metric": metric}
 
-    evidence = _evidence(work, limit)
+    evidence = _evidence(work, limit, sort_column="_query_match_score" if plan["intent"] == "search" else None)
     if plan["intent"] == "summarize":
         calculation = {"kind": "summary", "value": int(len(work)), "metric": metric}
     return calculation, evidence
 
 
-def _evidence(df: pd.DataFrame, limit: int) -> pd.DataFrame:
+def _evidence(df: pd.DataFrame, limit: int, sort_column: str | None = None) -> pd.DataFrame:
     if df.empty:
         return pd.DataFrame(columns=["title", "source", "category", "risk_score", "url"])
-    evidence = df.sort_values("risk_score", ascending=False).head(limit).copy()
+    order_column = sort_column if sort_column in df.columns else "risk_score"
+    evidence = df.sort_values(order_column, ascending=False).head(limit).copy()
     columns = [column for column in ["title", "source", "category", "sentiment", "criticality", "risk_score", "summary", "url"] if column in evidence]
     return evidence[columns]
 
 
 def _render_local_answer(plan: dict[str, Any], calculation: dict[str, Any], evidence: pd.DataFrame) -> str:
     kind = calculation.get("kind")
+    if kind == "search":
+        terms = ", ".join(calculation.get("query_terms", [])) or "la consulta"
+        if not calculation.get("value"):
+            return f"No encontré noticias que mencionen {terms} en este snapshot."
+        titles = "; ".join(clean_text(value)[:110] for value in evidence.get("title", pd.Series(dtype=str)).head(3))
+        return f"Encontré {calculation.get('value', 0)} noticia(s) relacionada(s) con {terms}. Evidencia principal: {titles or 'sin titulares disponibles'}."
     if kind == "count":
         return f"El resultado es de {calculation.get('value', 0)} noticias."
     if kind == "average":
@@ -300,3 +443,16 @@ def _render_local_answer(plan: dict[str, Any], calculation: dict[str, Any], evid
 def _plain(value: object) -> str:
     normalized = unicodedata.normalize("NFD", str(value or ""))
     return "".join(char for char in normalized if unicodedata.category(char) != "Mn").lower()
+
+
+def _extract_query_terms(question: str) -> list[str]:
+    stopwords = {
+        "que", "como", "cuando", "donde", "quien", "por", "para", "con", "sin", "del", "las", "los", "una", "uno", "unos", "unas", "un", "el", "la", "lo", "se", "le", "les", "en", "a", "de", "y", "o", "es", "fue", "paso", "pasar", "sucedio", "ocurrio", "dijo", "hay", "noticia", "noticias"
+    }
+    normalized_stopwords = {_plain(value) for value in stopwords}
+    terms = []
+    for token in re.findall(r"[\wáéíóúüñ]{3,}", str(question), flags=re.IGNORECASE):
+        normalized = _plain(token)
+        if normalized not in normalized_stopwords and normalized not in {_plain(value) for value in terms}:
+            terms.append(token)
+    return terms[:8]

@@ -31,7 +31,7 @@ Permite seleccionar una noticia individual, ver resumen, explicacion del analisi
 
 ## Asistente de datos
 
-Permite preguntar sobre el dataset filtrado en lenguaje natural. Groq propone un plan JSON limitado a dimensiones y metricas autorizadas; Pandas calcula el resultado y la interfaz muestra la evidencia utilizada. Si Groq no tiene clave, se muestra la heuristica local como metodo distinto.
+Permite preguntar sobre el dataset filtrado en lenguaje natural. Groq propone un plan JSON limitado a dimensiones, metricas y terminos autorizados; Ollama es el fallback local para planificar o redactar; Pandas calcula el resultado y la interfaz muestra la evidencia utilizada. Las preguntas sobre personas, lugares o hechos se resuelven mediante busqueda por entidad; si no hay coincidencias, el asistente lo informa en vez de devolver un conteo generico.
 
 ## Estado fuentes
 

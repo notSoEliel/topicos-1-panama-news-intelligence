@@ -15,7 +15,7 @@ El proyecto demuestra un sistema aplicado de ingenieria de datos e inteligencia 
 - El valor de `k` se selecciona mediante silhouette score y queda exportado como evidencia.
 - El modelo estrella separa `FactNews` de dimensiones de fecha, fuente, categoria, sentimiento, criticidad, cluster y metodo.
 - Power BI web consume el mismo snapshot que Streamlit mediante un workbook reproducible.
-- El asistente de datos usa Groq para planificar preguntas y Pandas para calcular resultados verificables.
+- El asistente de datos usa Groq para planificar preguntas, Ollama como fallback local y Pandas para calcular resultados verificables; las preguntas sobre entidades activan busqueda con evidencia.
 - El modo demo/offline es transparente y no oculta fallas.
 - El dashboard esta disenado para monitoreo ejecutivo.
 

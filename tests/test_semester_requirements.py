@@ -68,10 +68,26 @@ class SemesterRequirementsTest(unittest.TestCase):
         self.assertEqual(ApprovedNewsSpider()._jsonld_article(response)["author"], "Gabriela S. Herrera")
 
     def test_assistant_uses_controlled_data_query(self):
-        response = answer_data_question(self.result.df, "¿Cuántas noticias críticas hay?", prefer_groq=False)
+        response = answer_data_question(self.result.df, "¿Cuántas noticias críticas hay?", prefer_groq=False, allow_ollama=False)
         self.assertEqual(response.calculation["kind"], "count")
         self.assertEqual(response.calculation["value"], int(self.result.df["alert_priority"].isin({"P1", "P2"}).sum()))
         self.assertIn("heuristica", response.method)
+
+    def test_assistant_searches_freeform_entity_questions(self):
+        sample = self.result.df.copy()
+        sample.loc[sample.index[0], "title"] = "Que le paso a Messi en Chilibre?"
+        sample.loc[sample.index[0], "summary"] = "Un joven conocido como Messi fue asesinado durante una reunion."
+        response = answer_data_question(sample, "¿Qué le pasó a Messi?", prefer_groq=False, allow_ollama=False)
+        self.assertEqual(response.plan["intent"], "search")
+        self.assertEqual(response.calculation["kind"], "search")
+        self.assertEqual(response.calculation["value"], 1)
+        self.assertIn("Messi", response.evidence.iloc[0]["title"])
+
+    def test_assistant_does_not_turn_unknown_question_into_count(self):
+        response = answer_data_question(self.result.df, "¿Qué le pasó a una persona inexistente?", prefer_groq=False, allow_ollama=False)
+        self.assertEqual(response.plan["intent"], "search")
+        self.assertEqual(response.calculation["value"], 0)
+        self.assertIn("No encontré", response.answer)
 
     def test_powerbi_model_has_valid_star_keys(self):
         with tempfile.TemporaryDirectory() as directory:

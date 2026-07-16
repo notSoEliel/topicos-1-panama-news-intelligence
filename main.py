@@ -318,6 +318,8 @@ with tabs[4]:
             "¿Cuántas noticias críticas hay?",
         ],
     )
+    if suggested != "Selecciona una pregunta..." and not st.session_state.get("assistant_question", ""):
+        st.session_state["assistant_question"] = suggested
     question = st.text_input(
         "Pregunta",
         placeholder="Ej.: ¿Qué fuente tiene mayor riesgo promedio?",
@@ -328,7 +330,12 @@ with tabs[4]:
     ask = st.button("Consultar datos", type="primary", disabled=not bool(question.strip()))
     if ask:
         with st.spinner("Preparando respuesta basada en los datos..."):
-            st.session_state["assistant_response"] = answer_data_question(filtered, question, prefer_groq=use_groq)
+            st.session_state["assistant_response"] = answer_data_question(
+                filtered,
+                question,
+                prefer_groq=use_groq,
+                allow_ollama=allow_ollama,
+            )
     response = st.session_state.get("assistant_response")
     if response:
         st.success(response.answer)
