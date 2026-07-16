@@ -1,4 +1,9 @@
 ﻿cluster_key,articles,average_risk,cluster_label,cluster_keywords,algorithm,selected_k,silhouette_score
-0,2,53.5,Cluster 1: lotería,"lotería, liang, liang zhang, zhang, nacional",KMeans,3,0.048
-1,2,6.5,Cluster 2: argentina,"argentina, inglaterra, final, españa, hacer",KMeans,3,0.048
-2,4,50.0,Cluster 3: vagón,"vagón, casco, residentes, casco antiguo, antiguo",KMeans,3,0.048
+0,2,62.0,Cluster 1: contrato,"contrato, minsa, construcción, nuevo, policentro bosco",KMeans,8,0.0921
+1,9,59.0,Cluster 2: nacional,"nacional, seguridad, gobierno, estados, presidente",KMeans,8,0.0921
+2,4,61.25,Cluster 3: audiencia,"audiencia, detención, mensajes, maradona, delitos",KMeans,8,0.0921
+3,5,76.6,Cluster 4: chilibre,"chilibre, personas, contralor, joven, messi",KMeans,8,0.0921
+4,5,49.8,Cluster 5: estudiantes,"estudiantes, clases, caminos, criaderos, aeronaval",KMeans,8,0.0921
+5,3,66.33,Cluster 6: idaan,"idaan, atalaya, agua, director, planta",KMeans,8,0.0921
+6,6,42.17,Cluster 7: rodríguez,"rodríguez, licitaciones, panamá, energía, almacenamiento",KMeans,8,0.0921
+7,5,26.2,Cluster 8: españa,"españa, francia, mundial, final, bellingham",KMeans,8,0.0921

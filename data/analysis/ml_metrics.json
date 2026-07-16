@@ -1,9 +1,9 @@
 {
   "algorithm": "KMeans",
-  "selected_k": 3,
-  "silhouette_score": 0.048,
-  "inertia": 4.7516,
-  "n_samples": 8,
+  "selected_k": 8,
+  "silhouette_score": 0.0921,
+  "inertia": 27.5275,
+  "n_samples": 39,
   "n_features": 700,
   "candidate_k": [
     2,
@@ -11,17 +11,28 @@
     4,
     5,
     6,
-    7
+    7,
+    8
   ],
   "cluster_sizes": {
     "0": 2,
-    "1": 2,
-    "2": 4
+    "1": 9,
+    "2": 4,
+    "3": 5,
+    "4": 5,
+    "5": 3,
+    "6": 6,
+    "7": 5
   },
   "cluster_keywords": {
-    "0": "lotería, liang, liang zhang, zhang, nacional",
-    "1": "argentina, inglaterra, final, españa, hacer",
-    "2": "vagón, casco, residentes, casco antiguo, antiguo"
+    "0": "contrato, minsa, construcción, nuevo, policentro bosco",
+    "1": "nacional, seguridad, gobierno, estados, presidente",
+    "2": "audiencia, detención, mensajes, maradona, delitos",
+    "3": "chilibre, personas, contralor, joven, messi",
+    "4": "estudiantes, clases, caminos, criaderos, aeronaval",
+    "5": "idaan, atalaya, agua, director, planta",
+    "6": "rodríguez, licitaciones, panamá, energía, almacenamiento",
+    "7": "españa, francia, mundial, final, bellingham"
   },
   "quality_label": "debil; interpretar con revision humana"
 }

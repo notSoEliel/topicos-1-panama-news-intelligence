@@ -1,21 +1,21 @@
 {
-  "headline": "Noticias panameñas con riesgo moderado y temas diversos.",
-  "executive_summary": "La información proveniente de Metro Libre, Panama America y Mi Diario presenta un riesgo promedio relativamente alto. Se reportan casos de fraude empresarial, robos en el Casco Antiguo y operativos policiales. Además, se destaca una iniciativa comunitaria para construir una vivienda para campesinos.",
-  "top_risk_source": "Metro Libre",
-  "top_topic": "Delincuencia y Seguridad Pública",
-  "critical_alerts": 0,
+  "headline": "Monitoreo de Noticias Panameñas - Alerta Crítica",
+  "executive_summary": "El monitoreo revela una alta concentración de noticias negativas, particularmente en fuentes como Panama America, Mi Diario y Metro Libre. Se identifican riesgos significativos relacionados con ataques violentos, problemas hídricos y fraudes fiscales. La Fiscalía está investigando una red de fraude en la DGI a través del análisis de mensajes de Whatsapp.",
+  "top_risk_source": "Panama America",
+  "top_topic": "Crimen y Seguridad",
+  "critical_alerts": 17,
   "recommended_questions": [
-    "¿Cuáles son los factores que contribuyen al alto riesgo de robos en el Casco Antiguo?",
-    "¿Qué medidas se están tomando para investigar el caso de fraude millonario involucrando a Liang Zhang?",
-    "¿Cuál es la situación actual con respecto a los operativos contra la venta clandestina de lotería?"
+    "¿Cuáles son los factores que contribuyen al alto riesgo asociado con las noticias provenientes de Mi Diario?",
+    "¿Qué medidas específicas se están tomando para abordar la problemática de la sequía en Chame?",
+    "¿Cuál es el alcance total de la red de fraude investigada por la Fiscalía y cuántos individuos adicionales podrían estar involucrados?"
   ],
   "provider": "ollama:gemma3:4b",
   "status": "LLM operativo",
   "evidence_article_keys": [
-    "6f9123e940eac4ff",
-    "1c44cdea162f33e7",
-    "48baa3102bc4d1fc",
-    "35474829d5c24319",
-    "87c554117f688e60"
+    "1cb966b1c9fcbf22",
+    "486107f853234e0a",
+    "a97c06ef4be5b4a4",
+    "d910f191b760a668",
+    "0cc772cc0db14907"
   ]
 }
