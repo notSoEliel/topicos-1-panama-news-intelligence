@@ -14,3 +14,8 @@ dependencies = [
     "scrapy>=2.16.0",
     "streamlit>=1.58.0",
 ]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+]
