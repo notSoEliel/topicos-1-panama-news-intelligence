@@ -11,7 +11,7 @@ La aplicación continúa siendo local: Scrapy obtiene noticias, Groq es el prove
 
 El warehouse recomendado para esta etapa es `X-SMALL` con auto-suspend de 60 segundos. El script crea el esquema `PANAMA_NEWS`, el registro de publicaciones y las tablas del paquete estrella sin borrar datos existentes. Para evitar múltiples ventanas de autenticación, la cuenta debe tener `ALLOW_ID_TOKEN = TRUE`; se puede revisar con `SHOW PARAMETERS LIKE 'ALLOW_ID_TOKEN' IN ACCOUNT`.
 
-Si el healthcheck devuelve `390190 ... SAML Identity Provider account parameter`, el problema está en la autenticación externa de la cuenta, no en el modelo ni en el warehouse. En ese caso se debe reautenticar la cuenta desde Snowflake o elegir otro método permitido por la cuenta (por ejemplo OAuth o autenticación Snowflake); nunca se debe guardar una contraseña, token o clave privada en el repositorio.
+Si el healthcheck devuelve `390190 ... SAML Identity Provider account parameter`, el problema está en la autenticación externa de la cuenta, no en el modelo ni en el warehouse. En ese caso se debe reautenticar la cuenta desde Snowflake o elegir otro método permitido por la cuenta. El adaptador también admite `SNOWFLAKE_AUTHENTICATOR=snowflake` con `SNOWFLAKE_PASSWORD` únicamente en el `.env` local; nunca se debe guardar una contraseña, token o clave privada en el repositorio.
 
 ## Publicación
 

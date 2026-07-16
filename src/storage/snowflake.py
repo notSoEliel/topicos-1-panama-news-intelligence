@@ -31,6 +31,7 @@ class SnowflakeConfig:
     schema: str = "PANAMA_NEWS"
     role: str | None = None
     authenticator: str = "externalbrowser"
+    password: str | None = None
 
     @classmethod
     def from_env(cls) -> "SnowflakeConfig":
@@ -46,6 +47,7 @@ class SnowflakeConfig:
             schema=os.getenv("SNOWFLAKE_SCHEMA", "PANAMA_NEWS").strip() or "PANAMA_NEWS",
             role=os.getenv("SNOWFLAKE_ROLE", "").strip() or None,
             authenticator=os.getenv("SNOWFLAKE_AUTHENTICATOR", "externalbrowser").strip() or "externalbrowser",
+            password=os.getenv("SNOWFLAKE_PASSWORD", "").strip() or None,
         )
 
     def connect_kwargs(self) -> dict[str, str]:
@@ -55,6 +57,10 @@ class SnowflakeConfig:
         }
         if self.role:
             values["role"] = self.role
+        if self.authenticator.lower() == "snowflake":
+            if not self.password:
+                raise ValueError("SNOWFLAKE_PASSWORD es obligatorio cuando SNOWFLAKE_AUTHENTICATOR=snowflake")
+            values["password"] = self.password
         return values
 
 
