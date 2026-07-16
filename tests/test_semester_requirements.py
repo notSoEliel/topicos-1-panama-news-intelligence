@@ -44,7 +44,14 @@ class SemesterRequirementsTest(unittest.TestCase):
 
     def test_powerbi_model_has_valid_star_keys(self):
         with tempfile.TemporaryDirectory() as directory:
-            package = build_powerbi_package(self.result.df, mode=self.result.mode, ml_metrics=self.result.ml_metrics, output_dir=directory)
+            package = build_powerbi_package(
+                self.result.df,
+                mode=self.result.mode,
+                ml_metrics=self.result.ml_metrics,
+                llm_insight=self.result.llm_insight,
+                run_id=self.result.run_id,
+                output_dir=directory,
+            )
             fact = pd.read_csv(Path(directory) / "FactNews.csv")
             for dimension, key in {
                 "DimDate": "date_key",
@@ -70,6 +77,8 @@ class SemesterRequirementsTest(unittest.TestCase):
             self.assertTrue(fact["observation_key"].is_unique)
             self.assertIn("negative_sentiment_value", fact.columns)
             self.assertEqual(package.row_counts["FactNews"], len(self.result.df))
+            insights = pd.read_csv(Path(directory) / "LLMInsights.csv")
+            self.assertTrue((insights["evidence_count"] <= len(self.result.df)).all())
 
     def test_source_audit_records_manual_final_selection(self):
         audit = pd.read_csv(Path("data/audit/source_scores.csv"))

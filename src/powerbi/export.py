@@ -335,6 +335,7 @@ def _ml_metrics_table(metrics: dict) -> pd.DataFrame:
 def _llm_insights_table(insight: dict, mode: str, generated_at: str, article_count: int) -> pd.DataFrame:
     provider = str(insight.get("provider", "sin proveedor"))
     status = str(insight.get("status", "sin generar"))
+    evidence_keys = [str(value) for value in insight.get("evidence_article_keys", []) if str(value).strip()]
     rows = [
         {
             "insight_type": "Resumen ejecutivo",
@@ -374,8 +375,8 @@ def _llm_insights_table(insight: dict, mode: str, generated_at: str, article_cou
         [
             {
                 **row,
-                "evidence_count": article_count,
-                "evidence_article_keys": ", ".join(map(str, insight.get("evidence_article_keys", []))),
+                "evidence_count": len(evidence_keys),
+                "evidence_article_keys": ", ".join(evidence_keys),
                 "provider": provider,
                 "status": status,
                 "snapshot_mode": mode,
