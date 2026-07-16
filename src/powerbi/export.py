@@ -51,6 +51,7 @@ def build_powerbi_package(
     run_id: str = "legacy",
     window_hours: int = 72,
     source_coverage: pd.DataFrame | None = None,
+    run_history: list[dict] | None = None,
     output_dir: str | Path | None = None,
     snapshot_at: str | None = None,
 ) -> PowerBIPackageResult:
@@ -63,13 +64,16 @@ def build_powerbi_package(
     llm_insight = llm_insight or {}
 
     fact = _fact_news(df)
-    dimensions = _dimensions(fact, mode, generated_at, ml_metrics)
+    latest_fact = fact[fact["pipeline_run_id"].eq(run_id)].copy() if not fact.empty else fact
+    if latest_fact.empty and run_id == "legacy":
+        latest_fact = fact
+    dimensions = _dimensions(latest_fact, mode, generated_at, ml_metrics)
     tables = {"FactNews": fact, **dimensions}
     tables["MLModelMetrics"] = _ml_metrics_table(ml_metrics)
-    tables["DimRun"] = _run_table(run_id, mode, generated_at, window_hours)
+    tables["DimRun"] = _run_table(run_id, mode, generated_at, window_hours, run_history)
     tables["FactSourceRun"] = _source_run_table(source_coverage, run_id, generated_at)
-    tables["SnapshotInfo"] = _snapshot_table(fact, mode, generated_at, run_id, window_hours)
-    tables["LLMInsights"] = _llm_insights_table(llm_insight, mode, generated_at, len(fact))
+    tables["SnapshotInfo"] = _snapshot_table(latest_fact, mode, generated_at, run_id, window_hours)
+    tables["LLMInsights"] = _llm_insights_table(llm_insight, mode, generated_at, len(latest_fact))
 
     files = []
     row_counts = {}
@@ -393,16 +397,16 @@ def _snapshot_table(fact: pd.DataFrame, mode: str, generated_at: str, run_id: st
     )
 
 
-def _run_table(run_id: str, mode: str, generated_at: str, window_hours: int) -> pd.DataFrame:
-    return pd.DataFrame(
-        [{
-            "pipeline_run_id": run_id,
-            "run_mode": mode,
-            "generated_at_utc": generated_at,
-            "window_hours": window_hours,
-            "is_latest_published": True,
-        }]
-    )
+def _run_table(run_id: str, mode: str, generated_at: str, window_hours: int, history: list[dict] | None = None) -> pd.DataFrame:
+    rows = list(history or [])
+    if not any(row.get("pipeline_run_id") == run_id for row in rows):
+        rows.append({"pipeline_run_id": run_id, "run_mode": mode, "generated_at_utc": generated_at, "window_hours": window_hours})
+    frame = pd.DataFrame(rows)
+    for column, default in [("pipeline_run_id", run_id), ("run_mode", mode), ("generated_at_utc", generated_at), ("window_hours", window_hours)]:
+        if column not in frame:
+            frame[column] = default
+    frame["is_latest_published"] = frame["pipeline_run_id"].eq(run_id)
+    return frame[["pipeline_run_id", "run_mode", "generated_at_utc", "window_hours", "is_latest_published"]].drop_duplicates("pipeline_run_id")
 
 
 def _source_run_table(coverage: pd.DataFrame | None, run_id: str, generated_at: str) -> pd.DataFrame:

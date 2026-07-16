@@ -50,17 +50,69 @@ def publish_run(result: Any) -> dict[str, Any]:
     if not result.validation.get("publishable", False):
         raise ValueError("La corrida no supera los gates de publicación.")
     run_dir = archive_run(result)
+    history = _collect_history(result)
+    historical_articles = pd.concat([item["articles"] for item in history], ignore_index=True) if history else result.df
+    historical_coverage = pd.concat([item["coverage"] for item in history], ignore_index=True) if history else result.source_coverage
     package = build_powerbi_package(
-        result.df,
+        historical_articles,
         mode=result.mode,
         ml_metrics=result.ml_metrics,
         llm_insight=result.llm_insight,
         run_id=result.run_id,
         window_hours=int(result.source_coverage.get("window_hours", pd.Series([72])).iloc[0]) if not result.source_coverage.empty else 72,
-        source_coverage=result.source_coverage,
+        source_coverage=historical_coverage,
+        run_history=[item["run"] for item in history],
     )
     manifest_path = run_dir / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     manifest.update({"status": "published", "powerbi_workbook": package.workbook_path})
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     return package.to_dict()
+
+
+def _collect_history(current: Any) -> list[dict[str, Any]]:
+    """Reconstruye la historia publicada y reemplaza la misma corrida si se re-publica."""
+
+    records: list[dict[str, Any]] = []
+    runs_root = ROOT / "data" / "runs"
+    if runs_root.exists():
+        for manifest_path in sorted(runs_root.glob("*/manifest.json")):
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            if manifest.get("status") != "published" or manifest.get("pipeline_run_id") == current.run_id:
+                continue
+            run_dir = manifest_path.parent
+            articles_path = run_dir / "analysis" / "articles.csv"
+            coverage_path = run_dir / "coverage" / "source_coverage.csv"
+            if not articles_path.exists() or not coverage_path.exists():
+                continue
+            records.append({
+                "run": {
+                    "pipeline_run_id": manifest["pipeline_run_id"],
+                    "run_mode": manifest.get("mode", "desconocido"),
+                    "generated_at_utc": manifest.get("created_at_utc", ""),
+                    "window_hours": _manifest_window(pd.read_csv(coverage_path)),
+                },
+                "articles": pd.read_csv(articles_path),
+                "coverage": pd.read_csv(coverage_path),
+            })
+    current_articles = current.df.copy()
+    current_articles["pipeline_run_id"] = current.run_id
+    current_coverage = current.source_coverage.copy()
+    records.append({
+        "run": {
+            "pipeline_run_id": current.run_id,
+            "run_mode": current.mode,
+            "generated_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "window_hours": _manifest_window(current_coverage),
+        },
+        "articles": current_articles,
+        "coverage": current_coverage,
+    })
+    return records
+
+
+def _manifest_window(coverage: pd.DataFrame) -> int:
+    if "window_hours" not in coverage or coverage.empty:
+        return 72
+    value = pd.to_numeric(coverage["window_hours"], errors="coerce").dropna()
+    return int(value.iloc[0]) if not value.empty else 72

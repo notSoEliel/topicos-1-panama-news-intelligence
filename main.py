@@ -108,11 +108,12 @@ if "result" not in st.session_state:
     fallback_label = "Ollama fallback activo" if allow_ollama else "Ollama desactivado"
     selected_names = [APPROVED_SOURCES[key].name for key in selected_sources]
 
-    summary_cols = st.columns(4)
+    summary_cols = st.columns(5)
     summary_cols[0].metric("Modo", mode_label)
     summary_cols[1].metric("Fuentes", len(selected_sources))
     summary_cols[2].metric("URLs/fuente", limit_per_source)
     summary_cols[3].metric("Ventana live", f"{window_hours}h")
+    summary_cols[4].metric("Análisis", provider_label)
 
     st.subheader("Fuentes seleccionadas")
     if selected_names:
@@ -175,6 +176,7 @@ with st.sidebar:
             with st.spinner("Publicando workbook y tablas del modelo..."):
                 result.powerbi_manifest = publish_run(result)
             st.success("Snapshot publicado en data/powerbi/")
+            st.rerun()
     else:
         st.warning("La corrida tiene gates pendientes; no se publica automaticamente.")
 
@@ -199,7 +201,7 @@ if clusters:
     filtered = filtered[filtered["cluster_label"].isin(clusters)]
 
 alerts = build_alerts(filtered)
-filtered["has_critical_alert"] = filtered["criticality"].eq("alta") | filtered["risk_score"].ge(65)
+filtered["has_critical_alert"] = filtered.get("has_priority_alert", pd.Series(False, index=filtered.index)).fillna(False).astype(bool)
 negative_rate = filtered["sentiment"].eq("negativo").mean() * 100 if not filtered.empty else 0
 high_risk_count = int(filtered["risk_score"].ge(65).sum())
 completeness = source_status(filtered)["completitud_extraccion"].mean() if not filtered.empty else 0
@@ -306,4 +308,5 @@ with tabs[5]:
     st.dataframe(filtered[["source", "extraction_method", "analysis_method", "category", "sentiment", "criticality", "risk_score"]], width="stretch", hide_index=True)
 
 with tabs[6]:
+    st.caption(f"Run ID: {result.run_id} · modo: {result.mode} · estado: {'publicable' if result.validation.get('publishable') else 'requiere revisión'}")
     render_trace(result.trace)
