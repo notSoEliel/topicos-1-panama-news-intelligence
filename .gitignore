@@ -18,4 +18,6 @@ data/processed/
 data/cache/
 data/runs/
 data/reviews/
+data/powerbi/*
+!data/powerbi/panama_news_theme.json
 *.log
