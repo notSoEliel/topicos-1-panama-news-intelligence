@@ -32,4 +32,4 @@ Muestro la pantalla previa, ejecucion manual, progreso real, metricas, resumen, 
 
 ## 6:20 - 7:00 Cierre y limitaciones
 
-El sistema es defendible porque combina datos vivos, fallback transparente, modelo estrella, KPIs observables, trazabilidad y explicabilidad. Las limitaciones principales son cambios en sitios web, dependencia opcional de la clave Groq, snapshot manual de Power BI y agrupaciones semanticas aproximadas.
+El sistema es defendible porque combina datos vivos, modo demo/offline explicito, modelo estrella, KPIs observables, trazabilidad y explicabilidad. Las limitaciones principales son cambios en sitios web, dependencia opcional de la clave Groq, snapshot manual de Power BI y agrupaciones semanticas aproximadas.
