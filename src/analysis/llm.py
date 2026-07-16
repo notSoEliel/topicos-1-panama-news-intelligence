@@ -65,6 +65,9 @@ def enrich_articles(
             analysis = analyze_article(article, prefer_groq=prefer_groq, allow_ollama=allow_ollama)
             if str(analysis.get("analysis_method", "")).startswith(("groq:", "ollama:")):
                 _write_cached_analysis(article, analysis, prefer_groq=prefer_groq, allow_ollama=allow_ollama)
+        if progress:
+            method = str(analysis.get("analysis_method", "desconocido"))
+            progress(f"Resultado noticia {index}/{total}: {method}")
         topics = analysis.get("topics", [])
         enriched.append({**article, **analysis, "topics_text": ", ".join(topics if isinstance(topics, list) else [str(topics)])})
     return enriched

@@ -105,7 +105,7 @@ def run_pipeline(
     if use_groq and not os.getenv("GROQ_API_KEY"):
         report("Groq: GROQ_API_KEY no configurada; se documentara el fallback utilizado en cada noticia.")
     records = df.to_dict("records")
-    enriched = enrich_articles(records, prefer_groq=use_groq, allow_ollama=allow_ollama, progress=progress)
+    enriched = enrich_articles(records, prefer_groq=use_groq, allow_ollama=allow_ollama, progress=report)
     report("ML: calculando TF-IDF, similitud coseno y clusters candidatos.")
     analyzed, ml_metrics = analyze_semantics(pd.DataFrame(enriched))
     analyzed["article_key"] = [
