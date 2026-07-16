@@ -1,2 +1,2 @@
 ﻿snapshot_mode,pipeline_run_id,generated_at,window_hours,article_count,source_count,published_from,published_to,data_label
-demo/offline,RUN-20260716T040119Z-59d3caa9,2026-07-16T04:01:19+00:00,72,10,5,2026-07-03,2026-07-03,demo/offline explicito
+live scraping,RUN-20260716T041824Z-ff2cf08a,2026-07-16T04:18:30+00:00,72,8,4,2026-07-14,2026-07-15,snapshot live scraping

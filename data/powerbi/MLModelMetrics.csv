@@ -1,2 +1,2 @@
 ﻿algorithm,selected_k,silhouette_score,inertia,n_samples,n_features,candidate_k,quality_label
-KMeans,6,0.0162,3.8945,10,402,"2, 3, 4, 5, 6, 7, 8",debil; interpretar con revision humana
+KMeans,3,0.048,4.7516,8,700,"2, 3, 4, 5, 6, 7",debil; interpretar con revision humana

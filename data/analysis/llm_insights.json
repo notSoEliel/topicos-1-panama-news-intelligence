@@ -1,15 +1,15 @@
 {
-  "headline": "Vigilar Panama America: riesgo promedio 61.5/100",
-  "executive_summary": "Se analizaron 10 noticias de 5 fuentes. Panama America presenta el mayor riesgo promedio (61.5/100). El tema más repetido es reporta; hay 1 señales críticas y 4 noticias negativas.",
-  "top_risk_source": "Panama America",
-  "top_topic": "reporta",
+  "headline": "Monitoreo de Noticias Panameñas - Resumen del Corte",
+  "executive_summary": "El monitoreo revela un aumento en la cobertura de noticias por parte de varios medios panameños, incluyendo Metro Libre, Panama America, Mi Diario y La Prensa. Se identifican temas relacionados con el fraude empresarial, delitos menores en el Casco Antiguo y operativos policiales. El riesgo promedio asociado a las noticias es relativamente alto, con una concentración significativa en fuentes como Metro Libre y Panama America.",
+  "top_risk_source": "Metro Libre",
+  "top_topic": "Delitos y Fraude",
   "critical_alerts": 1,
   "recommended_questions": [
-    "¿Qué fuente concentra el mayor riesgo promedio?",
-    "¿Qué temas emergen entre las fuentes?",
-    "¿Qué noticias requieren revisión ejecutiva inmediata?"
+    "¿Cuáles son los factores que contribuyen al alto riesgo promedio reportado por Metro Libre?",
+    "¿Qué medidas específicas se están tomando para abordar los casos de robos y hurtos en el Casco Antiguo?",
+    "¿Cómo está impactando la investigación del fraude millonario a nivel empresarial?"
   ],
-  "provider": "heuristica_local",
-  "status": "fallback local explicable",
+  "provider": "ollama:gemma3:4b",
+  "status": "LLM operativo",
   "evidence_article_keys": []
 }

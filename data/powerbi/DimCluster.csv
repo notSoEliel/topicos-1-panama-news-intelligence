@@ -1,7 +1,4 @@
 ﻿cluster_key,articles,average_risk,cluster_label,cluster_keywords,algorithm,selected_k,silhouette_score
-0,2,33.0,Cluster 1: salud,"salud, feria salud, feria, preventiva, salud preventiva",KMeans,6,0.0162
-1,2,52.5,Cluster 2: contrataciones,"contrataciones, denuncias, contrataciones municipales, denuncias contrataciones, municipales",KMeans,6,0.0162
-2,2,33.0,Cluster 3: seleccion,"seleccion, juvenil, precio canasta, precio, basica",KMeans,6,0.0162
-3,2,51.0,Cluster 4: representante,"representante, terminal, robo terminal, robo, economicos",KMeans,6,0.0162
-4,1,72.0,Cluster 5: agua,"agua, protesta falta, protesta, falta agua, falta",KMeans,6,0.0162
-5,1,33.0,Cluster 6: acuerdo,"acuerdo, publicas, escuelas publicas, escuelas, acuerdo modernizar",KMeans,6,0.0162
+0,2,53.5,Cluster 1: lotería,"lotería, liang, liang zhang, zhang, nacional",KMeans,3,0.048
+1,2,6.5,Cluster 2: argentina,"argentina, inglaterra, final, españa, hacer",KMeans,3,0.048
+2,4,50.0,Cluster 3: vagón,"vagón, casco, residentes, casco antiguo, antiguo",KMeans,3,0.048

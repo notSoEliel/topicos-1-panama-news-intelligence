@@ -1,2 +1,4 @@
 ﻿pipeline_run_id,run_mode,generated_at_utc,window_hours,is_latest_published
-RUN-20260716T040119Z-59d3caa9,demo/offline,2026-07-16T04:01:19+00:00,72,True
+RUN-20260716T040119Z-59d3caa9,demo/offline,2026-07-16T04:01:19+00:00,72,False
+RUN-20260716T041516Z-792046c4,live scraping,2026-07-16T04:16:45+00:00,72,False
+RUN-20260716T041824Z-ff2cf08a,live scraping,2026-07-16T04:18:30+00:00,72,True

@@ -1,8 +1,8 @@
 ﻿insight_type,insight_title,insight_text,metric_value,evidence_count,evidence_article_keys,provider,status,snapshot_mode,generated_at
-Resumen ejecutivo,Vigilar Panama America: riesgo promedio 61.5/100,Se analizaron 10 noticias de 5 fuentes. Panama America presenta el mayor riesgo promedio (61.5/100). El tema más repetido es reporta; hay 1 señales críticas y 4 noticias negativas.,,10,,heuristica_local,fallback local explicable,demo/offline,2026-07-16T04:01:19+00:00
-Indicador,Fuente con mayor riesgo promedio,Panama America,,10,,heuristica_local,fallback local explicable,demo/offline,2026-07-16T04:01:19+00:00
-Indicador,Tema dominante,reporta,,10,,heuristica_local,fallback local explicable,demo/offline,2026-07-16T04:01:19+00:00
-Indicador,Alertas críticas detectadas,,1,10,,heuristica_local,fallback local explicable,demo/offline,2026-07-16T04:01:19+00:00
-Pregunta sugerida,Pregunta 1,¿Qué fuente concentra el mayor riesgo promedio?,,10,,heuristica_local,fallback local explicable,demo/offline,2026-07-16T04:01:19+00:00
-Pregunta sugerida,Pregunta 2,¿Qué temas emergen entre las fuentes?,,10,,heuristica_local,fallback local explicable,demo/offline,2026-07-16T04:01:19+00:00
-Pregunta sugerida,Pregunta 3,¿Qué noticias requieren revisión ejecutiva inmediata?,,10,,heuristica_local,fallback local explicable,demo/offline,2026-07-16T04:01:19+00:00
+Resumen ejecutivo,Monitoreo de Noticias Panameñas - Resumen del Corte,"El monitoreo revela un aumento en la cobertura de noticias por parte de varios medios panameños, incluyendo Metro Libre, Panama America, Mi Diario y La Prensa. Se identifican temas relacionados con el fraude empresarial, delitos menores en el Casco Antiguo y operativos policiales. El riesgo promedio asociado a las noticias es relativamente alto, con una concentración significativa en fuentes como Metro Libre y Panama America.",,8,,ollama:gemma3:4b,LLM operativo,live scraping,2026-07-16T04:18:30+00:00
+Indicador,Fuente con mayor riesgo promedio,Metro Libre,,8,,ollama:gemma3:4b,LLM operativo,live scraping,2026-07-16T04:18:30+00:00
+Indicador,Tema dominante,Delitos y Fraude,,8,,ollama:gemma3:4b,LLM operativo,live scraping,2026-07-16T04:18:30+00:00
+Indicador,Alertas críticas detectadas,,1,8,,ollama:gemma3:4b,LLM operativo,live scraping,2026-07-16T04:18:30+00:00
+Pregunta sugerida,Pregunta 1,¿Cuáles son los factores que contribuyen al alto riesgo promedio reportado por Metro Libre?,,8,,ollama:gemma3:4b,LLM operativo,live scraping,2026-07-16T04:18:30+00:00
+Pregunta sugerida,Pregunta 2,¿Qué medidas específicas se están tomando para abordar los casos de robos y hurtos en el Casco Antiguo?,,8,,ollama:gemma3:4b,LLM operativo,live scraping,2026-07-16T04:18:30+00:00
+Pregunta sugerida,Pregunta 3,¿Cómo está impactando la investigación del fraude millonario a nivel empresarial?,,8,,ollama:gemma3:4b,LLM operativo,live scraping,2026-07-16T04:18:30+00:00
