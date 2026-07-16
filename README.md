@@ -50,11 +50,14 @@ RSS no es fallback automatico. El dataset local solo se usa cuando el usuario ac
 ## Pruebas basicas
 
 ```bash
+uv run python -m pytest -q
 uv run python -m compileall src main.py
 uv run python -m src.audit.run_source_audit
 uv run python -m src.ingestion.run_scrapy
 uv run python scripts/validate_deliverable.py
 ```
+
+`pytest` pertenece al grupo de dependencias de desarrollo y se instala con `uv sync --dev`.
 
 ## Variables
 
