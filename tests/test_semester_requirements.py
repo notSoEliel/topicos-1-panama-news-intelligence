@@ -66,8 +66,17 @@ class SemesterRequirementsTest(unittest.TestCase):
             self.assertIn("FactSourceRun", workbook.sheetnames)
             self.assertIn("critical_alert_value", fact.columns)
             self.assertIn("alert_priority", fact.columns)
+            self.assertIn("observation_key", fact.columns)
+            self.assertTrue(fact["observation_key"].is_unique)
             self.assertIn("negative_sentiment_value", fact.columns)
             self.assertEqual(package.row_counts["FactNews"], len(self.result.df))
+
+    def test_source_audit_records_manual_final_selection(self):
+        audit = pd.read_csv(Path("data/audit/source_scores.csv"))
+        selected = audit.loc[audit["final_selection"].astype(str).str.lower().eq("true")]
+        self.assertEqual(len(selected), 5)
+        self.assertTrue(selected["final_selection_reason"].astype(str).str.len().gt(20).all())
+        self.assertTrue({"html_stability", "content_quality", "structured_metadata"}.issubset(audit.columns))
 
 
 if __name__ == "__main__":

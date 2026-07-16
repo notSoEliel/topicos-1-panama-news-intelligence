@@ -8,7 +8,11 @@
 - Sitemap elegido: https://elsiglo.com.pa/sitemapforgoogle.xml
 - Tipo de sitemap revisado: urlset
 - Puntaje: 100
-- Recomendacion: reserva tecnica
+- Recomendacion: incluir
+- Seleccion final para spiders: no
+- Justificacion de seleccion: Reserva tecnica o exclusion para esta implementacion.
+- Estabilidad HTML observada: alta (100% de muestras con respuesta util)
+- Calidad de contenido observada: alta
 
 ## Sitemaps
 - https://elsiglo.com.pa/sitemap.xml
@@ -16,15 +20,11 @@
 - https://elsiglo.com.pa/megasitemap.xml
 
 ## Patrones de articulos
-- /cronica-roja/{slug-or-article}
-- /deportes/{slug-or-article}
-- /internacional/{slug-or-article}
+- /opinion/{slug-or-article}
 - /panama/{slug-or-article}
 
 ## Secciones validas observadas
-- cronica-roja
-- deportes
-- internacional
+- opinion
 - panama
 
 ## Secciones excluidas
@@ -48,14 +48,14 @@
 - schema.org NewsArticle/Article
 
 ## Muestras de articulos
-- https://elsiglo.com.pa/panama/nacionales/ifarhu-pone-fecha-limite-para-entregar-el-boletin-KD23755285
-- https://elsiglo.com.pa/cronica-roja/rio-abajo-amordazaron-y-dispararon-a-sus-victimas-una-murio-KA23763229
-- https://elsiglo.com.pa/internacional/america/rescatistas-panamenos-han-trabajado-en-170-estructuras-en-venezuela-DA23767051
-- https://elsiglo.com.pa/deportes/futbol/mundial-2026-harry-kane-el-gran-heroe-de-inglaterra-CA23767360
-- https://elsiglo.com.pa/deportes/futbol/mundial-2026-belgica-firma-una-remontada-epica-EA23767672
-- https://elsiglo.com.pa/cronica-roja/otro-incendio-en-el-casco-antiguo-LB23770128
-- https://elsiglo.com.pa/panama/nacionales/emilio-moreno-es-el-nuevo-rector-de-la-universidad-de-panama-OB23770680
-- https://elsiglo.com.pa/cronica-roja/especial-el-siglo-crimenes-atroces-que-sacudieron-junio-AA23764598
+- https://elsiglo.com.pa/opinion/columnas/oscar-wilde-la-solidaridad-la-verdadera-riqueza-GB24074013
+- https://elsiglo.com.pa/opinion/columnas/la-corrupcion-y-las-agendas-gubernamentales-FB24073886
+- https://elsiglo.com.pa/opinion/columnas/observaciones-de-la-cidh-a-panama-en-materia-de-derechos-humanos-KB24073845
+- https://elsiglo.com.pa/opinion/infidencias-y-confidencias/infidencias-y-confidencias-del-14-de-julio-de-2026-KB24073823
+- https://elsiglo.com.pa/panama/nacionales/hasta-bachilleratos-brujos-crece-el-escandalo-en-el-meduca-PB24074218
+- https://elsiglo.com.pa/opinion/caricaturas/caricatura-del-14-de-julio-de-2026-OB24078170
+- https://elsiglo.com.pa/edicion-impresa/portada-del-impreso-del-14-de-julio-de-2026-CO24083230
+- https://elsiglo.com.pa/farandula/senorita-blg-2026-se-inspira-en-tambores-de-africa-BO24083345
 
 ## Limites de crawling propuestos
 - Maximo 10 a 25 URLs por fuente durante demo.

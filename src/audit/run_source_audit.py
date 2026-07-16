@@ -33,6 +33,13 @@ TIMEOUT = 12
 MAX_SITEMAPS_TO_FETCH = 4
 MAX_ARTICLE_SAMPLES = 8
 REQUEST_DELAY = 0.5
+FINAL_SELECTION_REASONS = {
+    "telemetro": "Incluida por cobertura nacional y actualidad, metadatos estructurados y un sitemap de noticias util.",
+    "la_prensa": "Incluida por cobertura politica, judicial y economica, con estructura editorial consistente.",
+    "panama_america": "Incluida por cobertura social, sucesos y provincias, que amplia el contraste tematico.",
+    "mi_diario": "Incluida por cobertura policial y nacional, valiosa para alertas y monitoreo ejecutivo.",
+    "metro_libre": "Incluida por cobertura nacional, politica y economica, con buena estabilidad observada.",
+}
 
 
 @dataclass
@@ -50,10 +57,14 @@ class AuditResult:
     excluded_sections: list[str] = field(default_factory=list)
     extractable_fields: list[str] = field(default_factory=list)
     structured_metadata: list[str] = field(default_factory=list)
+    html_stability: str = "no evaluada"
+    content_quality: str = "no evaluada"
+    sample_success_rate: float = 0.0
     risks: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
     score: int = 0
     recommendation: str = "reserva"
+    final_selection: bool = False
 
 
 def ensure_dirs() -> None:
@@ -203,6 +214,8 @@ def inspect_article_samples(result: AuditResult) -> None:
     metadata: set[str] = set()
     fields: set[str] = set()
     extraction_failures = 0
+    successful_samples = 0
+    content_word_counts: list[int] = []
 
     for url in result.article_samples[:5]:
         status, content_type, body = fetch_url(url, limit=900_000)
@@ -210,6 +223,7 @@ def inspect_article_samples(result: AuditResult) -> None:
         if status != 200 or not html:
             extraction_failures += 1
             continue
+        successful_samples += 1
         selector = Selector(text=html)
         path_parts = [part for part in urlparse(url).path.split("/") if part]
         if path_parts:
@@ -235,8 +249,10 @@ def inspect_article_samples(result: AuditResult) -> None:
             fields.add("published_at")
         if selector.css("meta[name='author']::attr(content), [rel='author']::text").get():
             fields.add("author")
-        if selector.css("article p::text, p::text").getall():
+        paragraphs = selector.css("article p::text, p::text").getall()
+        if paragraphs:
             fields.add("text")
+            content_word_counts.append(len(" ".join(paragraphs).split()))
         if selector.css("meta[property='og:image']::attr(content)").get():
             fields.add("image")
         if selector.css("link[rel='canonical']::attr(href)").get():
@@ -247,6 +263,20 @@ def inspect_article_samples(result: AuditResult) -> None:
     result.structured_metadata = sorted(metadata)
     result.extractable_fields = sorted(fields)
     result.excluded_sections = ["autor", "tag", "tema", "login", "rss", "secciones sin patron de articulo"]
+    result.sample_success_rate = round(successful_samples / max(len(result.article_samples[:5]), 1), 2)
+    if result.sample_success_rate >= 0.8:
+        result.html_stability = "alta"
+    elif result.sample_success_rate >= 0.5:
+        result.html_stability = "media"
+    else:
+        result.html_stability = "baja"
+    average_words = sum(content_word_counts) / max(len(content_word_counts), 1)
+    if average_words >= 120:
+        result.content_quality = "alta"
+    elif average_words >= 50:
+        result.content_quality = "media"
+    else:
+        result.content_quality = "baja"
     if extraction_failures:
         result.risks.append(f"{extraction_failures} muestras no descargables durante inspeccion")
 
@@ -282,8 +312,16 @@ def score_result(result: AuditResult) -> None:
         score += 8
     if len(result.valid_sections) >= 2:
         score += 7
-    if len(result.risks) <= 1:
-        score += 5
+    if result.html_stability == "alta":
+        score += 3
+    elif result.html_stability == "media":
+        score += 1
+    if result.content_quality == "alta":
+        score += 2
+    elif result.content_quality == "media":
+        score += 1
+    score -= min(20, len(result.risks) * 5)
+    score = max(0, min(100, score))
     result.score = score
 
     if score >= 75:
@@ -307,6 +345,10 @@ def write_source_doc(result: AuditResult) -> None:
 - Tipo de sitemap revisado: {result.sitemap_kind or 'no determinado'}
 - Puntaje: {result.score}
 - Recomendacion: {result.recommendation}
+- Seleccion final para spiders: {'si' if result.final_selection else 'no'}
+- Justificacion de seleccion: {FINAL_SELECTION_REASONS.get(result.candidate.key, 'Reserva tecnica o exclusion para esta implementacion.')}
+- Estabilidad HTML observada: {result.html_stability} ({result.sample_success_rate:.0%} de muestras con respuesta util)
+- Calidad de contenido observada: {result.content_quality}
 
 ## Sitemaps
 {bullet_list(result.sitemaps_found)}
@@ -353,9 +395,9 @@ def bullet_list(items: list[str]) -> str:
 
 def write_summary(results: list[AuditResult]) -> None:
     sorted_results = sorted(results, key=lambda item: item.score, reverse=True)
-    recommended = [item for item in sorted_results if item.recommendation == "incluir"][:5]
-    if len(recommended) < 3:
-        recommended = sorted_results[:3]
+    recommended = [item for item in sorted_results if item.candidate.key in FINAL_SELECTION_REASONS]
+    for result in results:
+        result.final_selection = result.candidate.key in FINAL_SELECTION_REASONS
 
     summary = [
         "# Auditoria de Fuentes Panamenas",
@@ -364,18 +406,19 @@ def write_summary(results: list[AuditResult]) -> None:
         "",
         "Esta auditoria guarda evidencia local antes de implementar spiders. La recomendacion no es ciega: combina puntaje tecnico con cobertura tematica y riesgos de demo.",
         "",
-        "## Recomendacion final preliminar",
+        "## Recomendacion final para implementacion",
+        "La viabilidad tecnica se evalua con puntaje; la selección final agrega cobertura tematica, diversidad editorial y conveniencia para el alcance del proyecto.",
     ]
     for result in recommended:
         summary.append(
-            f"- **{result.candidate.name}** ({result.score}/100): {selection_reason(result)}"
+            f"- **{result.candidate.name}** ({result.score}/100): {FINAL_SELECTION_REASONS[result.candidate.key]}"
         )
     summary.extend(["", "## Puntajes", ""])
-    summary.append("| Medio | Puntaje | Recomendacion | Sitemap elegido | Muestras | Riesgos |")
-    summary.append("|---|---:|---|---|---:|---|")
+    summary.append("| Medio | Puntaje | Recomendacion | Sitemap elegido | Muestras | HTML | Contenido | Riesgos |")
+    summary.append("|---|---:|---|---|---:|---|---|---|")
     for result in sorted_results:
         summary.append(
-            f"| {result.candidate.name} | {result.score} | {result.recommendation} | {result.sitemap_chosen or '-'} | {len(result.article_samples)} | {'; '.join(result.risks) or 'bajo'} |"
+            f"| {result.candidate.name} | {result.score} | {result.recommendation} | {result.sitemap_chosen or '-'} | {len(result.article_samples)} | {result.html_stability} | {result.content_quality} | {'; '.join(result.risks) or 'bajo'} |"
         )
     summary.extend(
         [
@@ -400,11 +443,18 @@ def write_summary(results: list[AuditResult]) -> None:
                 "base_url",
                 "score",
                 "recommendation",
+                "final_selection",
+                "final_selection_reason",
                 "robots_url",
                 "robots_allowed",
                 "sitemap_chosen",
                 "article_samples",
                 "valid_sections",
+                "html_stability",
+                "content_quality",
+                "sample_success_rate",
+                "structured_metadata",
+                "extractable_fields",
                 "risks",
             ],
         )
@@ -417,12 +467,19 @@ def write_summary(results: list[AuditResult]) -> None:
                     "base_url": result.candidate.base_url,
                     "score": result.score,
                     "recommendation": result.recommendation,
+                    "final_selection": result.final_selection,
+                    "final_selection_reason": FINAL_SELECTION_REASONS.get(result.candidate.key, "Evaluada como reserva tecnica o excluida para esta implementacion."),
                     "robots_url": result.robots_url,
                     "robots_allowed": result.robots_allowed,
                     "sitemap_chosen": result.sitemap_chosen,
                     "article_samples": len(result.article_samples),
                     "valid_sections": ",".join(result.valid_sections),
-                    "risks": "; ".join(result.risks),
+                    "html_stability": result.html_stability,
+                    "content_quality": result.content_quality,
+                    "sample_success_rate": result.sample_success_rate,
+                    "structured_metadata": ",".join(result.structured_metadata),
+                    "extractable_fields": ",".join(result.extractable_fields),
+                    "risks": "; ".join(result.risks) or "ninguno",
                 }
             )
 

@@ -7,22 +7,24 @@
 - Sitemaps encontrados: 2
 - Sitemap elegido: https://www.midiario.com/arc/outboundfeeds/news-sitemap/?outputType=xml
 - Tipo de sitemap revisado: urlset
-- Puntaje: 100
+- Puntaje: 95
 - Recomendacion: incluir
+- Seleccion final para spiders: no
+- Justificacion de seleccion: Incluida por cobertura policial y nacional, valiosa para alertas y monitoreo ejecutivo.
+- Estabilidad HTML observada: alta (100% de muestras con respuesta util)
+- Calidad de contenido observada: alta
 
 ## Sitemaps
 - https://www.midiario.com/arc/outboundfeeds/sitemap?outputType=xml
 - https://www.midiario.com/arc/outboundfeeds/news-sitemap/?outputType=xml
 
 ## Patrones de articulos
-- /loterias/{slug-or-article}
-- /nacionales/{slug-or-article}
-- /policiales/{slug-or-article}
+- /deportivas/{slug-or-article}
+- /farandula/{slug-or-article}
 
 ## Secciones validas observadas
-- loterias
-- nacionales
-- policiales
+- deportivas
+- farandula
 
 ## Secciones excluidas
 - autor
@@ -48,14 +50,14 @@
 - schema.org NewsArticle/Article
 
 ## Muestras de articulos
-- https://www.midiario.com/nacionales/quien-era-hector-sambrano-el-representante-que-cubrio-las-vacaciones-de-nando-menes-en-el-ifarhu/
-- https://www.midiario.com/policiales/ultima-hora-hallan-sin-vida-al-representante-de-barrio-colon-hector-zambrano-en-un-apartamento-de-la-capital/
-- https://www.midiario.com/loterias/gordito-del-zodiaco-del-3-de-julio-de-2026/
-- https://www.midiario.com/nacionales/solo-habra-700-cupos-minsa-realizara-feria-de-carnes-este-domingo/
-- https://www.midiario.com/nacionales/mulino-habla-de-soberania-del-canal-en-fiesta-de-independencia-de-eeuu/
-- https://www.midiario.com/policiales/video-robo-en-local-de-buhoneria-en-terminal-de-puerto-armuelles-deja-dos-aprehendidos/
-- https://www.midiario.com/nacionales/quieres-cambiar-tu-vida-inadeh-lanza-preinscripcion-de-cursos-y-asi-puedes-aplicar/
-- https://www.midiario.com/farandula/saludos-a-mi-suegra-jossie-jimenez-vacila-al-futbolista-fulo-martinez-y-las-redes-estallan/
+- https://www.midiario.com/deportivas/curry-intensifica-el-reclutamiento-de-lebron-james-en-los-warriors/
+- https://www.midiario.com/deportivas/tuchel-no-se-arrepiente-tras-caer-ante-argentina/
+- https://www.midiario.com/deportivas/francia-busca-renacer-tras-el-adios-de-deschamps/
+- https://www.midiario.com/deportivas/estados-unidos-analiza-el-futuro-de-pochettino/
+- https://www.midiario.com/farandula/ocho-anos-tras-las-rejas-anyuri-rompe-el-silencio-tras-condena-por-robo-en-su-residencia/
+- https://www.midiario.com/deportivas/los-tres-leones-pa-la-casa-argentina-gana-2-1-y-entran-en-la-final-del-mundial/
+- https://www.midiario.com/loterias/sorteo-miercolito-del-15-de-julio-del-2026/
+- https://www.midiario.com/deportivas/panama-dejo-de-sobrevivir-y-construyo-una-identidad-propia/
 
 ## Limites de crawling propuestos
 - Maximo 10 a 25 URLs por fuente durante demo.

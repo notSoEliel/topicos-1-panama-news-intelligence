@@ -128,7 +128,7 @@ def _fact_news(df: pd.DataFrame) -> pd.DataFrame:
     if df.empty:
         return pd.DataFrame(
             columns=[
-                "article_key", "pipeline_run_id", "date_key", "source_key", "category_key", "sentiment_key",
+                "article_key", "observation_key", "pipeline_run_id", "date_key", "source_key", "category_key", "sentiment_key",
                 "criticality_key", "cluster_key", "analysis_method_key", "title", "url",
                 "canonical_url", "published_at", "published_at_utc", "published_at_panama", "author", "section", "summary", "topics",
                 "cluster_label", "cluster_keywords", "severity_score", "urgency_score", "panama_relevance_score",
@@ -160,9 +160,13 @@ def _fact_news(df: pd.DataFrame) -> pd.DataFrame:
     fact["url"] = fact.get("url", "").fillna("").map(clean_text)
     fact["canonical_url"] = _text_series(fact, "canonical_url", fact["url"]).map(clean_text)
     fact["article_key"] = [
-        _stable_key(value or f"{row.source_key}-{row.title}", index)
+        _stable_key(value or f"{row.source_key}-{row.title}", 0)
         for index, row in fact.iterrows()
         for value in [row.canonical_url or row.url]
+    ]
+    fact["observation_key"] = [
+        _stable_key(f"{row.pipeline_run_id}|{row.article_key}", index)
+        for index, row in fact.iterrows()
     ]
     fact["published_at"] = fact["published_at"].dt.strftime("%Y-%m-%dT%H:%M:%S%z")
     fact["published_at_utc"] = fact["published_at_utc"].dt.strftime("%Y-%m-%dT%H:%M:%S%z")
@@ -211,7 +215,7 @@ def _fact_news(df: pd.DataFrame) -> pd.DataFrame:
     fact["negative_sentiment_value"] = fact["negative_sentiment"].astype(int)
     fact["extraction_quality"] = fact["extraction_completeness"]
     columns = [
-        "article_key", "pipeline_run_id", "date_key", "source_key", "category_key", "sentiment_key",
+        "article_key", "observation_key", "pipeline_run_id", "date_key", "source_key", "category_key", "sentiment_key",
         "criticality_key", "cluster_key", "analysis_method_key", "title", "url",
         "canonical_url", "published_at", "published_at_utc", "published_at_panama", "author", "section", "summary", "topics",
         "cluster_label", "cluster_keywords", "severity_score", "urgency_score", "panama_relevance_score",

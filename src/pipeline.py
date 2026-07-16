@@ -78,7 +78,20 @@ def run_pipeline(
 
     if df.empty:
         report("Pipeline: sin datos disponibles para analizar.")
-        return PipelineResult(df=df, trace=trace, mode=mode, analysis_mode="sin datos", run_id=run_id)
+        source_coverage = _coverage_from_frame(df, source_keys=source_keys, window_hours=window_hours, mode=mode)
+        validation = _validate_result(df, source_coverage)
+        report(f"Validacion: publicacion bloqueada ({_failed_checks(validation)}).")
+        result = PipelineResult(
+            df=df,
+            trace=trace,
+            mode=mode,
+            analysis_mode="sin datos",
+            run_id=run_id,
+            source_coverage=source_coverage,
+            validation=validation,
+        )
+        archive_run(result)
+        return result
 
     df = df.copy()
     df["pipeline_run_id"] = run_id
@@ -188,6 +201,11 @@ def _validate_result(df: pd.DataFrame, coverage: pd.DataFrame) -> dict:
         "analysis_method_recorded": bool(methods.str.len().gt(0).all()) if len(df) else False,
     }
     return {"checks": checks, "publishable": all(checks.values())}
+
+
+def _failed_checks(validation: dict) -> str:
+    failed = [name for name, passed in validation.get("checks", {}).items() if not passed]
+    return ", ".join(failed) or "ninguno"
 
 
 def _write_ml_evidence(df: pd.DataFrame, metrics: dict) -> None:

@@ -5,10 +5,14 @@
 - Estado robots: 200
 - Permitido por robots para user-agent academico: si
 - Sitemaps encontrados: 5
-- Sitemap elegido: https://www.telemetro.com/sitemap/news-full/sitemap-index.xml
+- Sitemap elegido: https://www.telemetro.com/sitemap-news.xml
 - Tipo de sitemap revisado: sitemapindex
-- Puntaje: 100
+- Puntaje: 99
 - Recomendacion: incluir
+- Seleccion final para spiders: no
+- Justificacion de seleccion: Incluida por cobertura nacional y actualidad, metadatos estructurados y un sitemap de noticias util.
+- Estabilidad HTML observada: alta (100% de muestras con respuesta util)
+- Calidad de contenido observada: media
 
 ## Sitemaps
 - https://www.telemetro.com/sitemap/images-full/sitemap-index.xml
@@ -18,14 +22,12 @@
 - https://www.telemetro.com/sitemap-news.xml
 
 ## Patrones de articulos
-- /internacionales/{slug-or-article}
-- /mundial-2026/{slug-or-article}
 - /nacionales/{slug-or-article}
+- /reportajes/{slug-or-article}
 
 ## Secciones validas observadas
-- internacionales
-- mundial-2026
 - nacionales
+- reportajes
 
 ## Secciones excluidas
 - autor
@@ -50,14 +52,14 @@
 - schema.org NewsArticle/Article
 
 ## Muestras de articulos
-- https://www.telemetro.com/internacionales/mundial-2026-piden-responsabilidad-la-aficion-cuatro-muertes-los-festejos-mexico-n6084159
-- https://www.telemetro.com/nacionales/loteria-fiscal-del-mef-2026-conoce-las-fechas-y-lugares-donde-se-realizaran-los-sorteos-region-n6084156
-- https://www.telemetro.com/mundial-2026/mundial-2026-partidos-octavos-final-este-sabado-4-julio-n6084155
-- https://www.telemetro.com/nacionales/hieren-arma-blanca-estudiante-del-colegio-jose-guardia-vega-colon-n6084153
-- https://www.telemetro.com/nacionales/lanzan-una-arepa-venezuela-apoyar-los-afectados-los-terremotos-n6084151
-- https://www.telemetro.com/nacionales/unachi-elimina-sobresueldos-y-anuncia-recorte-gastos-medidas-austeridad-n6084150
-- https://www.telemetro.com/nacionales/meduca-abre-inscripciones-docentes-laborar-areas-comarcales-2026-n6084149
-- https://www.telemetro.com/nacionales/iglesia-panamena-donara-ofrendas-damnificados-venezuela-n6084147
+- https://www.telemetro.com/nacionales/mariano-rivera-lanza-mos-heat-su-linea-salsas-picantes-n6085342
+- https://www.telemetro.com/nacionales/mas-260-hidrantes-la-chorrera-presentan-fallas-n6085341
+- https://www.telemetro.com/nacionales/panama-presentara-su-estrategia-nacional-inteligencia-artificial-n6085340
+- https://www.telemetro.com/nacionales/anuncian-apertura-del-mariposario-del-parque-natural-metropolitano-n6085339
+- https://www.telemetro.com/reportajes/nacionales/mentes-brillantes-leo-cerrud-medico-panameno-reconocido-la-revista-forbes-n6085338
+- https://www.telemetro.com/internacionales/las-huellas-la-tragedia-n6085337
+- https://www.telemetro.com/nacionales/embajador-ee-uu-kevin-marino-cabrera-responde-denuncia-la-diputada-patsy-lee-n6085335
+- https://www.telemetro.com/nacionales/escuela-jose-santos-puga-adopta-medidas-denuncias-venta-drogas-n6085333
 
 ## Limites de crawling propuestos
 - Maximo 10 a 25 URLs por fuente durante demo.

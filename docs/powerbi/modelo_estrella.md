@@ -33,6 +33,6 @@ Relaciones, todas de uno a muchos desde la dimension hacia la fact:
 
 ## Granularidad
 
-`FactNews` tiene granularidad de noticia. `article_count` siempre vale 1 y permite calcular volumen con una medida estable.
+`FactNews` tiene granularidad de observación de noticia por corrida. `article_key` identifica la URL canónica y `observation_key` identifica esa noticia dentro de un `pipeline_run_id`; esto permite conservar historia sin perder la comparación entre snapshots. `article_count` siempre vale 1 y permite calcular volumen con una medida estable.
 
 Los campos `risk_score`, sus componentes, `sentiment_score`, `semantic_score` y `extraction_completeness` son señales analiticas, no mediciones oficiales de impacto social ni probabilidades.
