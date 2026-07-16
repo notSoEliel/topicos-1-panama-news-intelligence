@@ -95,14 +95,17 @@ if "last_config" in st.session_state and "result" not in st.session_state:
             progress=update_execution_status,
         )
     except Exception as exc:
+        detail = str(exc).strip() or repr(exc)
+        error_label = f"{type(exc).__name__}: {detail}"
         status_box.update(label="La corrida fallo", state="error", expanded=True)
         st.session_state["run_error"] = {
             "type": type(exc).__name__,
-            "message": str(exc),
+            "message": detail,
         }
-        st.error("No se pudo completar el monitoreo.")
+        st.error(f"No se pudo completar el monitoreo. {error_label}")
         st.caption("Revisa el detalle tecnico y ajusta la configuracion antes de volver a ejecutar.")
-        st.code(str(exc), language="text")
+        with st.expander("Detalle tecnico", expanded=True):
+            st.code(error_label, language="text")
         st.info("El modo demo/offline sigue disponible para validar el dashboard sin internet.")
         st.stop()
     else:
