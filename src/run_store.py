@@ -85,6 +85,9 @@ def _collect_history(current: Any) -> list[dict[str, Any]]:
             coverage_path = run_dir / "coverage" / "source_coverage.csv"
             if not articles_path.exists() or not coverage_path.exists():
                 continue
+            coverage = pd.read_csv(coverage_path)
+            coverage["pipeline_run_id"] = manifest["pipeline_run_id"]
+            coverage["generated_at_utc"] = manifest.get("created_at_utc", "")
             records.append({
                 "run": {
                     "pipeline_run_id": manifest["pipeline_run_id"],
@@ -93,11 +96,13 @@ def _collect_history(current: Any) -> list[dict[str, Any]]:
                     "window_hours": _manifest_window(pd.read_csv(coverage_path)),
                 },
                 "articles": pd.read_csv(articles_path),
-                "coverage": pd.read_csv(coverage_path),
+                "coverage": coverage,
             })
     current_articles = current.df.copy()
     current_articles["pipeline_run_id"] = current.run_id
     current_coverage = current.source_coverage.copy()
+    current_coverage["pipeline_run_id"] = current.run_id
+    current_coverage["generated_at_utc"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     records.append({
         "run": {
             "pipeline_run_id": current.run_id,

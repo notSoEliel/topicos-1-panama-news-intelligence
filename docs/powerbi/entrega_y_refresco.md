@@ -9,6 +9,8 @@ El entregable reproducible es `data/powerbi/panama_news_powerbi.xlsx`. Contiene:
 - `MLModelMetrics`: evidencia del clustering TF-IDF + K-Means y su silhouette score.
 - `LLMInsights`: resumen ejecutivo, tema principal, fuente de mayor riesgo y alertas generadas por LLM.
 - `SnapshotInfo`: fecha, modo de ejecucion, fuentes y limite del corte.
+- `DimRun`: historial de corridas publicadas y corrida actual.
+- `FactSourceRun`: frescura, articulos extraidos y estado de cada fuente por corrida.
 
 El archivo es un snapshot de una corrida. Power BI no ejecuta Scrapy ni Ollama por si solo.
 
@@ -33,7 +35,7 @@ La corrida respeta robots.txt, usa cache, espera entre solicitudes, limita retri
 Regenerar el archivo local no cambia automaticamente un modelo que ya fue importado en Power BI web. Despues de regenerar:
 
 1. Cargar el nuevo `panama_news_powerbi.xlsx` en el workspace, o reemplazar/refrescar el origen del modelo existente.
-2. Confirmar que aparezca la tabla `LLMInsights` y que `FactNews` incluya `critical_alert_value`, `negative_sentiment_value` y `analysis_provider`.
+2. Confirmar que aparezcan `LLMInsights`, `DimRun` y `FactSourceRun`, y que `FactNews` incluya `critical_alert_value`, `negative_sentiment_value`, `analysis_provider`, `alert_priority` y `observation_key`.
 3. Aplicar las medidas de `medidas.dax`.
 4. Revisar las interacciones y visuales usando `reporte_layout.md`.
 

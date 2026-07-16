@@ -263,6 +263,8 @@ def _dimensions(fact: pd.DataFrame, mode: str, generated_at: str, ml_metrics: di
                 "audit_score": float(audit_row.get("score", 0) or 0),
                 "robots_allowed": bool(audit_row.get("robots_allowed", False)),
                 "recommendation": audit_row.get("recommendation", "incluir"),
+                "final_selection": str(audit_row.get("final_selection", False)).strip().lower() in {"true", "1", "yes", "si", "sí"},
+                "final_selection_reason": audit_row.get("final_selection_reason", ""),
                 "selected_in_snapshot": key in counts,
                 "articles_in_snapshot": int(counts.get(key, 0)),
                 "source_status": "con datos" if key in counts else "sin datos en snapshot",
@@ -419,8 +421,10 @@ def _source_run_table(coverage: pd.DataFrame | None, run_id: str, generated_at: 
     if coverage is None or coverage.empty:
         return pd.DataFrame(columns=["pipeline_run_id", "source_key", "articles_extracted", "latest_article_at_utc", "oldest_article_at_utc", "freshness_hours", "window_hours", "is_stale", "scraping_status", "generated_at_utc"])
     result = coverage.copy()
-    result.insert(0, "pipeline_run_id", run_id)
-    result["generated_at_utc"] = generated_at
+    if "pipeline_run_id" not in result:
+        result.insert(0, "pipeline_run_id", run_id)
+    if "generated_at_utc" not in result:
+        result["generated_at_utc"] = generated_at
     return result
 
 

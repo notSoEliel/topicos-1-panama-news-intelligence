@@ -203,7 +203,7 @@ if clusters:
 alerts = build_alerts(filtered)
 filtered["has_critical_alert"] = filtered.get("has_priority_alert", pd.Series(False, index=filtered.index)).fillna(False).astype(bool)
 negative_rate = filtered["sentiment"].eq("negativo").mean() * 100 if not filtered.empty else 0
-high_risk_count = int(filtered["risk_score"].ge(65).sum())
+high_risk_count = int(filtered["risk_score"].ge(60).sum())
 completeness = source_status(filtered)["completitud_extraccion"].mean() if not filtered.empty else 0
 cols = st.columns(4)
 cols[0].metric("Noticias", len(filtered))
