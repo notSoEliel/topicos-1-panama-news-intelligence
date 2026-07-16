@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pandas as pd
 from openpyxl import load_workbook
+from streamlit.testing.v1 import AppTest
 
 from src.analysis.data_assistant import answer_data_question
 from src.normalize import normalize_article, parse_date
@@ -94,6 +95,12 @@ class SemesterRequirementsTest(unittest.TestCase):
         self.assertEqual(len(selected), 5)
         self.assertTrue(selected["final_selection_reason"].astype(str).str.len().gt(20).all())
         self.assertTrue({"html_stability", "content_quality", "structured_metadata"}.issubset(audit.columns))
+
+    def test_streamlit_opens_in_preparation_state(self):
+        app = AppTest.from_file("main.py").run(timeout=30)
+        self.assertFalse(app.exception)
+        self.assertEqual([button.label for button in app.button[:2]], ["Ejecutar monitoreo", "Limpiar resultado"])
+        self.assertTrue(any("no corre automaticamente" in item.value.lower() for item in app.markdown))
 
 
 if __name__ == "__main__":
