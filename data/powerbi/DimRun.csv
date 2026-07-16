@@ -1,0 +1,2 @@
+﻿pipeline_run_id,run_mode,generated_at_utc,window_hours,is_latest_published
+RUN-20260716T034717Z-bcf7217a,demo/offline,2026-07-16T03:47:17+00:00,72,True

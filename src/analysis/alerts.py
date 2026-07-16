@@ -11,13 +11,15 @@ def build_alerts(df: pd.DataFrame) -> list[dict]:
     ranked = df.sort_values(["risk_score", "semantic_score"], ascending=False)
     alerts = []
     for _, row in ranked.head(8).iterrows():
-        if row.get("criticality") == "alta" or row.get("risk_score", 0) >= 65:
+        if row.get("alert_priority") in {"P1", "P2"}:
             alerts.append(
                 {
                     "title": row.get("title", "Noticia critica"),
                     "source": row.get("source", ""),
                     "category": row.get("category", ""),
                     "risk_score": row.get("risk_score", 0),
+                    "alert_priority": row.get("alert_priority", "informativa"),
+                    "requires_human_review": bool(row.get("requires_human_review", False)),
                     "reason": row.get("alert_reason") or row.get("analysis_reason", ""),
                     "url": row.get("url", ""),
                 }
@@ -29,7 +31,7 @@ def source_status(df: pd.DataFrame) -> pd.DataFrame:
     if df.empty:
         return pd.DataFrame(columns=["source", "noticias", "riesgo_promedio", "alertas", "completitud_extraccion"])
     source_frame = df.copy()
-    source_frame["alerta"] = source_frame["criticality"].eq("alta") | source_frame["risk_score"].ge(65)
+    source_frame["alerta"] = source_frame.get("alert_priority", pd.Series(index=source_frame.index, dtype=str)).isin({"P1", "P2"})
     source_frame["completitud_extraccion"] = source_frame.apply(
         lambda row: round(
             sum(_has_value(row.get(field, "")) for field in ("title", "published_at", "canonical_url", "description", "text"))

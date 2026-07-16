@@ -48,6 +48,9 @@ def build_powerbi_package(
     mode: str = "live scraping",
     ml_metrics: dict | None = None,
     llm_insight: dict | None = None,
+    run_id: str = "legacy",
+    window_hours: int = 72,
+    source_coverage: pd.DataFrame | None = None,
     output_dir: str | Path | None = None,
     snapshot_at: str | None = None,
 ) -> PowerBIPackageResult:
@@ -63,7 +66,9 @@ def build_powerbi_package(
     dimensions = _dimensions(fact, mode, generated_at, ml_metrics)
     tables = {"FactNews": fact, **dimensions}
     tables["MLModelMetrics"] = _ml_metrics_table(ml_metrics)
-    tables["SnapshotInfo"] = _snapshot_table(fact, mode, generated_at)
+    tables["DimRun"] = _run_table(run_id, mode, generated_at, window_hours)
+    tables["FactSourceRun"] = _source_run_table(source_coverage, run_id, generated_at)
+    tables["SnapshotInfo"] = _snapshot_table(fact, mode, generated_at, run_id, window_hours)
     tables["LLMInsights"] = _llm_insights_table(llm_insight, mode, generated_at, len(fact))
 
     files = []
@@ -105,14 +110,26 @@ def build_powerbi_package(
     )
 
 
+def _text_series(frame: pd.DataFrame, column: str, fallback: object = "", default: str | None = None) -> pd.Series:
+    values = frame[column] if column in frame else fallback
+    if not isinstance(values, pd.Series):
+        values = pd.Series(values, index=frame.index)
+    values = values.reindex(frame.index).fillna("")
+    if default is not None:
+        values = values.mask(values.astype(str).str.strip().eq(""), default)
+    return values.astype(str)
+
+
 def _fact_news(df: pd.DataFrame) -> pd.DataFrame:
     if df.empty:
         return pd.DataFrame(
             columns=[
-                "article_key", "date_key", "source_key", "category_key", "sentiment_key",
+                "article_key", "pipeline_run_id", "date_key", "source_key", "category_key", "sentiment_key",
                 "criticality_key", "cluster_key", "analysis_method_key", "title", "url",
-                "canonical_url", "published_at", "author", "section", "summary", "topics",
-                "cluster_label", "cluster_keywords",
+                "canonical_url", "published_at", "published_at_utc", "published_at_panama", "author", "section", "summary", "topics",
+                "cluster_label", "cluster_keywords", "severity_score", "urgency_score", "panama_relevance_score",
+                "affected_scope_score", "novelty_score", "max_duplicate_similarity", "alert_priority",
+                "has_priority_alert", "requires_human_review",
                 "extraction_method", "analysis_method", "analysis_reason", "alert_reason",
                 "article_count", "risk_score", "sentiment_score",
                 "semantic_score", "word_count", "is_possible_duplicate", "has_critical_alert",
@@ -124,24 +141,28 @@ def _fact_news(df: pd.DataFrame) -> pd.DataFrame:
         )
 
     fact = df.copy().reset_index(drop=True)
-    fact["published_at"] = pd.to_datetime(fact.get("published_at"), errors="coerce")
-    fact["published_at"] = fact["published_at"].fillna(pd.Timestamp("1970-01-01"))
-    fact["date_key"] = fact["published_at"].dt.strftime("%Y%m%d").astype(int)
-    fact["source_key"] = fact.get("source_key", fact.get("source", "")).fillna("").astype(str)
-    fact["category_key"] = fact.get("category", fact.get("category_original", "General")).fillna("General").astype(str)
-    fact["sentiment_key"] = fact.get("sentiment", "neutral").fillna("neutral").astype(str).str.lower()
-    fact["criticality_key"] = fact.get("criticality", "baja").fillna("baja").astype(str).str.lower()
+    fact["published_at"] = pd.to_datetime(fact.get("published_at"), errors="coerce", utc=True)
+    fact["published_at_utc"] = pd.to_datetime(fact.get("published_at_utc", fact["published_at"]), errors="coerce", utc=True)
+    fact["published_at_panama"] = pd.to_datetime(fact.get("published_at_panama", fact["published_at"]), errors="coerce", utc=True)
+    fact["date_key"] = pd.to_numeric(fact["published_at_panama"].dt.strftime("%Y%m%d"), errors="coerce").astype("Int64")
+    fact["pipeline_run_id"] = _text_series(fact, "pipeline_run_id", "legacy", default="legacy")
+    fact["source_key"] = _text_series(fact, "source_key", fact.get("source", ""))
+    fact["category_key"] = _text_series(fact, "category", fact.get("category_original", "General"), default="General")
+    fact["sentiment_key"] = _text_series(fact, "sentiment", "neutral", default="neutral").str.lower()
+    fact["criticality_key"] = _text_series(fact, "criticality", "bajo", default="bajo").str.lower()
     fact["cluster_key"] = pd.to_numeric(fact.get("cluster_id", 0), errors="coerce").fillna(0).astype(int)
     fact["analysis_method_key"] = fact.get("analysis_method", "heuristic_fallback").map(_analysis_group)
     fact["title"] = fact.get("title", "").fillna("").map(clean_text)
     fact["url"] = fact.get("url", "").fillna("").map(clean_text)
-    fact["canonical_url"] = fact.get("canonical_url", fact["url"]).fillna(fact["url"]).map(clean_text)
+    fact["canonical_url"] = _text_series(fact, "canonical_url", fact["url"]).map(clean_text)
     fact["article_key"] = [
         _stable_key(value or f"{row.source_key}-{row.title}", index)
         for index, row in fact.iterrows()
         for value in [row.canonical_url or row.url]
     ]
-    fact["published_at"] = fact["published_at"].dt.strftime("%Y-%m-%d %H:%M:%S")
+    fact["published_at"] = fact["published_at"].dt.strftime("%Y-%m-%dT%H:%M:%S%z")
+    fact["published_at_utc"] = fact["published_at_utc"].dt.strftime("%Y-%m-%dT%H:%M:%S%z")
+    fact["published_at_panama"] = fact["published_at_panama"].dt.strftime("%Y-%m-%dT%H:%M:%S%z")
     fact["author"] = fact.get("author", "Redaccion").fillna("Redaccion").map(clean_text)
     fact["section"] = fact.get("category_original", "General").fillna("General").map(clean_text)
     fact["summary"] = fact.get("summary", fact.get("description", "")).fillna("").map(clean_text)
@@ -152,13 +173,18 @@ def _fact_news(df: pd.DataFrame) -> pd.DataFrame:
     fact["analysis_method"] = fact.get("analysis_method", "").fillna("").map(clean_text)
     fact["analysis_reason"] = fact.get("analysis_reason", "").fillna("").map(clean_text)
     fact["alert_reason"] = fact.get("alert_reason", "").fillna("").map(clean_text)
+    for field in ["severity_score", "urgency_score", "panama_relevance_score", "affected_scope_score", "novelty_score", "max_duplicate_similarity"]:
+        fact[field] = pd.to_numeric(fact.get(field, 0), errors="coerce").fillna(0)
+    fact["alert_priority"] = _text_series(fact, "alert_priority", "informativa", default="informativa")
+    fact["has_priority_alert"] = fact.get("has_priority_alert", fact["alert_priority"].isin({"P1", "P2"})).fillna(False).astype(bool)
+    fact["requires_human_review"] = fact.get("requires_human_review", fact["has_priority_alert"]).fillna(False).astype(bool)
     fact["article_count"] = 1
     fact["risk_score"] = pd.to_numeric(fact.get("risk_score", 0), errors="coerce").fillna(0).clip(0, 100)
     fact["sentiment_score"] = pd.to_numeric(fact.get("sentiment_score", 0), errors="coerce").fillna(0).clip(-1, 1)
     fact["semantic_score"] = pd.to_numeric(fact.get("semantic_score", 0), errors="coerce").fillna(0).clip(0, 1)
     fact["word_count"] = pd.to_numeric(fact.get("word_count", 0), errors="coerce").fillna(0).astype(int)
     fact["is_possible_duplicate"] = fact.get("is_possible_duplicate", False).fillna(False).astype(bool)
-    fact["has_critical_alert"] = fact["criticality_key"].eq("alta") | fact["risk_score"].ge(65)
+    fact["has_critical_alert"] = fact["has_priority_alert"]
     completeness_fields = ["title", "published_at", "canonical_url", "description", "text"]
     present = pd.DataFrame(
         {
@@ -181,10 +207,12 @@ def _fact_news(df: pd.DataFrame) -> pd.DataFrame:
     fact["negative_sentiment_value"] = fact["negative_sentiment"].astype(int)
     fact["extraction_quality"] = fact["extraction_completeness"]
     columns = [
-        "article_key", "date_key", "source_key", "category_key", "sentiment_key",
+        "article_key", "pipeline_run_id", "date_key", "source_key", "category_key", "sentiment_key",
         "criticality_key", "cluster_key", "analysis_method_key", "title", "url",
-        "canonical_url", "published_at", "author", "section", "summary", "topics",
-        "cluster_label", "cluster_keywords",
+        "canonical_url", "published_at", "published_at_utc", "published_at_panama", "author", "section", "summary", "topics",
+        "cluster_label", "cluster_keywords", "severity_score", "urgency_score", "panama_relevance_score",
+        "affected_scope_score", "novelty_score", "max_duplicate_similarity", "alert_priority",
+        "has_priority_alert", "requires_human_review",
         "extraction_method", "analysis_method", "analysis_reason", "alert_reason",
         "article_count", "risk_score", "sentiment_score",
         "semantic_score", "word_count", "is_possible_duplicate", "has_critical_alert",
@@ -196,7 +224,7 @@ def _fact_news(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def _dimensions(fact: pd.DataFrame, mode: str, generated_at: str, ml_metrics: dict) -> dict[str, pd.DataFrame]:
-    dates = pd.to_datetime(fact.get("published_at", pd.Series(dtype=str)), errors="coerce").dropna()
+    dates = pd.to_datetime(fact.get("published_at_panama", pd.Series(dtype=str)), errors="coerce", utc=True).dropna()
     if len(dates):
         date_range = pd.date_range(dates.min().normalize(), dates.max().normalize(), freq="D")
         date_dim = pd.DataFrame({"date": date_range})
@@ -237,7 +265,7 @@ def _dimensions(fact: pd.DataFrame, mode: str, generated_at: str, ml_metrics: di
     category_dim = pd.DataFrame({"category_key": categories, "category": categories})
     sentiments = ["positivo", "neutral", "negativo"]
     sentiment_dim = pd.DataFrame({"sentiment_key": sentiments, "sentiment": sentiments})
-    criticalities = ["baja", "media", "alta"]
+    criticalities = ["bajo", "moderado", "alto", "critico"]
     criticality_dim = pd.DataFrame({"criticality_key": criticalities, "criticality": criticalities})
     methods = ["Groq", "Ollama", "Heuristica"]
     method_dim = pd.DataFrame({"analysis_method_key": methods, "analysis_method": methods})
@@ -346,13 +374,15 @@ def _llm_insights_table(insight: dict, mode: str, generated_at: str, article_cou
     )
 
 
-def _snapshot_table(fact: pd.DataFrame, mode: str, generated_at: str) -> pd.DataFrame:
-    dates = pd.to_datetime(fact.get("published_at", pd.Series(dtype=str)), errors="coerce")
+def _snapshot_table(fact: pd.DataFrame, mode: str, generated_at: str, run_id: str, window_hours: int) -> pd.DataFrame:
+    dates = pd.to_datetime(fact.get("published_at_panama", pd.Series(dtype=str)), errors="coerce", utc=True)
     return pd.DataFrame(
         [
             {
                 "snapshot_mode": mode,
+                "pipeline_run_id": run_id,
                 "generated_at": generated_at,
+                "window_hours": window_hours,
                 "article_count": int(len(fact)),
                 "source_count": int(fact["source_key"].nunique()) if not fact.empty else 0,
                 "published_from": dates.min().strftime("%Y-%m-%d") if dates.notna().any() else "",
@@ -361,6 +391,27 @@ def _snapshot_table(fact: pd.DataFrame, mode: str, generated_at: str) -> pd.Data
             }
         ]
     )
+
+
+def _run_table(run_id: str, mode: str, generated_at: str, window_hours: int) -> pd.DataFrame:
+    return pd.DataFrame(
+        [{
+            "pipeline_run_id": run_id,
+            "run_mode": mode,
+            "generated_at_utc": generated_at,
+            "window_hours": window_hours,
+            "is_latest_published": True,
+        }]
+    )
+
+
+def _source_run_table(coverage: pd.DataFrame | None, run_id: str, generated_at: str) -> pd.DataFrame:
+    if coverage is None or coverage.empty:
+        return pd.DataFrame(columns=["pipeline_run_id", "source_key", "articles_extracted", "latest_article_at_utc", "oldest_article_at_utc", "freshness_hours", "window_hours", "is_stale", "scraping_status", "generated_at_utc"])
+    result = coverage.copy()
+    result.insert(0, "pipeline_run_id", run_id)
+    result["generated_at_utc"] = generated_at
+    return result
 
 
 def _load_audit() -> pd.DataFrame:

@@ -30,7 +30,7 @@ class SemesterRequirementsTest(unittest.TestCase):
     def test_assistant_uses_controlled_data_query(self):
         response = answer_data_question(self.result.df, "¿Cuántas noticias críticas hay?", prefer_groq=False)
         self.assertEqual(response.calculation["kind"], "count")
-        self.assertEqual(response.calculation["value"], int(self.result.df["criticality"].eq("alta").sum()))
+        self.assertEqual(response.calculation["value"], int(self.result.df["alert_priority"].isin({"P1", "P2"}).sum()))
         self.assertIn("heuristica", response.method)
 
     def test_powerbi_model_has_valid_star_keys(self):
@@ -53,7 +53,10 @@ class SemesterRequirementsTest(unittest.TestCase):
             self.assertIn("FactNews", workbook.sheetnames)
             self.assertIn("DimSource", workbook.sheetnames)
             self.assertIn("LLMInsights", workbook.sheetnames)
+            self.assertIn("DimRun", workbook.sheetnames)
+            self.assertIn("FactSourceRun", workbook.sheetnames)
             self.assertIn("critical_alert_value", fact.columns)
+            self.assertIn("alert_priority", fact.columns)
             self.assertIn("negative_sentiment_value", fact.columns)
             self.assertEqual(package.row_counts["FactNews"], len(self.result.df))
 

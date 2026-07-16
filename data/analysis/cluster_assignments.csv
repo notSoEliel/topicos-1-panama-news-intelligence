@@ -1,51 +1,11 @@
 ﻿title,source,cluster_id,cluster_label,cluster_keywords,semantic_score,is_possible_duplicate
-Arte moderno explicado: de Duchamp a la ruptura de las reglas tradicionales,La Prensa,0,Cluster 1: arte,"arte, veraguas, miguelito, pacientes, peculado",0.181,False
-Banco Nacional lanza los Concursos de Arte Banconal 2026 e incorpora premio de fotografía de prensa,La Prensa,1,Cluster 2: puede,"puede, publicidad, diputada, especies, visita",0.181,False
-El sindicato de guionistas de Hollywood demanda a Paramount para evitar fusión con Warner,La Prensa,1,Cluster 2: puede,"puede, publicidad, diputada, especies, visita",0.06,False
-Especialista señala que el deporte de élite puede afectar temporalmente a la calidad seminal,La Prensa,1,Cluster 2: puede,"puede, publicidad, diputada, especies, visita",0.085,False
-Presidente Mulino se reunió con la Asociación de Navieros de Japón,Metro Libre,3,Cluster 4: panamá,"panamá, semana, santo, viernes, viernes santo",0.473,False
-Diez balazos en El Bambú Lane y otro menor herido en Altos de Los Lagos,Mi Diario,2,Cluster 3: colón,"colón, hombre, años, noche, provincia",0.416,False
-Nuevo Caipi en Bocas del Toro evitará el abandono escolar de madres universitarias,Panama America,2,Cluster 3: colón,"colón, hombre, años, noche, provincia",0.184,False
-"Jakly Bejarano: la actriz que se rapó, desafió serpientes y escuchó ‘voces de fallecidos’ durante el rodaje de Broken Land",La Prensa,1,Cluster 2: puede,"puede, publicidad, diputada, especies, visita",0.063,False
-Presidente Mulino viajará mañana a México,Metro Libre,1,Cluster 2: puede,"puede, publicidad, diputada, especies, visita",0.473,False
-Jaime salió a cenar con amistades y terminó siendo la víctima 52 de la violencia en Colón,Mi Diario,2,Cluster 3: colón,"colón, hombre, años, noche, provincia",0.416,False
-"Operación ""Fondo Claro"": Juez libera a cinco investigados en Veraguas pero les imputa cargos por peculado",Panama America,0,Cluster 1: arte,"arte, veraguas, miguelito, pacientes, peculado",0.37,False
-"La actualización de la Lista Roja eleva a más de 49,500 las especies amenazadas",La Prensa,1,Cluster 2: puede,"puede, publicidad, diputada, especies, visita",0.032,False
-Pronostican lluvias de variada intensidad para este miércoles,Metro Libre,2,Cluster 3: colón,"colón, hombre, años, noche, provincia",0.171,False
-JUSTICIA. Asesinos de la turista española en Bocas del Toro deberán cumplir 48 años de prisión,Mi Diario,2,Cluster 3: colón,"colón, hombre, años, noche, provincia",0.184,False
-Pasajeros de La Chorrera podrán denunciar por WhatsApp a conductores que usen el celular,Panama America,3,Cluster 4: panamá,"panamá, semana, santo, viernes, viernes santo",0.078,False
-"‘Magnifica Humanitas’, una encíclica sobre la dignidad humana como centro del avance tecnológico",La Prensa,1,Cluster 2: puede,"puede, publicidad, diputada, especies, visita",0.386,False
-Quieren regular la venta de autos y castigar la lotería clandestina,Metro Libre,1,Cluster 2: puede,"puede, publicidad, diputada, especies, visita",0.484,False
-"Ley del silencio rodea crimen: hombre es asesinado en una vereda de La Fula, en San Miguelito",Mi Diario,2,Cluster 3: colón,"colón, hombre, años, noche, provincia",0.282,False
-Sinaproc declara alerta verde en Veraguas: Fuertes oleajes y lluvias amenazan a comunidades de Calovébora,Panama America,0,Cluster 1: arte,"arte, veraguas, miguelito, pacientes, peculado",0.157,False
-Marie Claire: Muerte de influencer panameña da la vuelta al mundo y ocupa titulares en medios internacionales,La Prensa,4,Cluster 5: marie,"marie, marie claire, claire, muerte, empresaria",0.421,False
-Anuncian nuevo partido político,Metro Libre,2,Cluster 3: colón,"colón, hombre, años, noche, provincia",0.112,False
-Lo que escondía esta embarcación frente a Isla Grande terminó en un gran decomiso,Mi Diario,2,Cluster 3: colón,"colón, hombre, años, noche, provincia",0.135,False
-Transportistas de Colón exigen al gobernador regular los retenes policiales tras recolectar miles de firmas,Panama America,2,Cluster 3: colón,"colón, hombre, años, noche, provincia",0.127,False
-Panamá será sede del Foro Internacional Magnifica Humanitas sobre inteligencia artificial y dignidad humana,La Prensa,1,Cluster 2: puede,"puede, publicidad, diputada, especies, visita",0.386,False
-Chandler asegura que propuesta no restringe a creadores de contenido y solo exige identificar la publicidad,Metro Libre,1,Cluster 2: puede,"puede, publicidad, diputada, especies, visita",0.176,False
-Lo verificaron y encontraron que portaba una Glock 19 en una zona comercial,Mi Diario,2,Cluster 3: colón,"colón, hombre, años, noche, provincia",0.099,False
-Director de la AAUD defiende recolección de basura en San Miguelito ante ola de quejas de residentes,Panama America,0,Cluster 1: arte,"arte, veraguas, miguelito, pacientes, peculado",0.189,False
-‘Perdónenme’: Muerte de influencer conferencista Marie Claire reabre el debate sobre la salud mental en Panamá,La Prensa,4,Cluster 5: marie,"marie, marie claire, claire, muerte, empresaria",0.421,False
-Debate por descuentos y contratación de familiares,Metro Libre,1,Cluster 2: puede,"puede, publicidad, diputada, especies, visita",0.2,False
-¡Conmoción! Hallan a hombre sin vida frente a edificio y crecen las interrogantes,Mi Diario,2,Cluster 3: colón,"colón, hombre, años, noche, provincia",0.297,False
-'Guardianes de la Historia': El nuevo pabellón en Panamá que preserva el recuerdo del Holocausto,Panama America,3,Cluster 4: panamá,"panamá, semana, santo, viernes, viernes santo",0.065,False
-Diputada Patsy Lee se incorpora a la bancada independiente VAMOS,Metro Libre,1,Cluster 2: puede,"puede, publicidad, diputada, especies, visita",0.121,False
-Noche oscura en Tolé: camión atropella a peatón bajo presunta fuerte lluvia,Mi Diario,2,Cluster 3: colón,"colón, hombre, años, noche, provincia",0.227,False
-Los pacientes adolecen la falta de especialistas en el país,Panama America,0,Cluster 1: arte,"arte, veraguas, miguelito, pacientes, peculado",0.183,False
-Presentan anteproyecto para convertir en delito la venta clandestina de lotería,Metro Libre,1,Cluster 2: puede,"puede, publicidad, diputada, especies, visita",0.484,False
-Operación Fondo Claro: cae exrepresentante y cuatro tesoreros por supuesto peculado de $1.4 millones en Ponuga,Mi Diario,0,Cluster 1: arte,"arte, veraguas, miguelito, pacientes, peculado",0.37,False
-Panamá cancela registro sanitario y ordena retirar perfume de Britney Spears por ingrediente prohibido,Panama America,1,Cluster 2: puede,"puede, publicidad, diputada, especies, visita",0.097,False
-Presentan informe tras visita a Taiwán,Metro Libre,1,Cluster 2: puede,"puede, publicidad, diputada, especies, visita",0.219,False
-Se filtra el video del ataque en el que mataron a ‘Messi’ en medio de una reunión en Chilibre,Mi Diario,2,Cluster 3: colón,"colón, hombre, años, noche, provincia",0.221,False
-Pérez-Balladares denuncia ola de cuentas falsas en Facebook y advierte sobre intentos de estafa a su nombre,Panama America,2,Cluster 3: colón,"colón, hombre, años, noche, provincia",0.112,False
-Vendedores de Merca Panamá reportan bajas ventas,Telemetro,3,Cluster 4: panamá,"panamá, semana, santo, viernes, viernes santo",0.326,False
-Vendedores son desalojados de los predios de policlínica en Penonomé,Telemetro,3,Cluster 4: panamá,"panamá, semana, santo, viernes, viernes santo",0.326,False
-Viajeros retornan a la capital tras el asueto de Semana Santa 2026,Telemetro,3,Cluster 4: panamá,"panamá, semana, santo, viernes, viernes santo",0.729,True
-Viajeros se trasladan hacia el interior del país por Semana Santa,Telemetro,3,Cluster 4: panamá,"panamá, semana, santo, viernes, viernes santo",0.729,True
-VIDEO | EN VIVO procesión de la Hermandad del Cristo Pobre en el Casco Antiguo,Telemetro,3,Cluster 4: panamá,"panamá, semana, santo, viernes, viernes santo",0.555,False
-VIDEO | EN VIVO Procesión de la Hermandad de Jesús Resucitado en el Casco Antiguo,Telemetro,3,Cluster 4: panamá,"panamá, semana, santo, viernes, viernes santo",0.555,False
-Viernes Santo: ¿a qué hora cierra el Metro de Panamá hoy 3 de abril?,Telemetro,3,Cluster 4: panamá,"panamá, semana, santo, viernes, viernes santo",0.466,False
-"Viernes Santo en Panamá: significado, tradición y por qué es un día de reflexión",Telemetro,3,Cluster 4: panamá,"panamá, semana, santo, viernes, viernes santo",0.466,False
-Visita del canciller Martínez-Acha Vásquez a Países Bajos fortaleza lazos de cooperación,Telemetro,1,Cluster 2: puede,"puede, publicidad, diputada, especies, visita",0.107,False
-Vuelco de vehículo con diésel en Arraiján: conductor se mantiene estable,Telemetro,1,Cluster 2: puede,"puede, publicidad, diputada, especies, visita",0.04,False
+Gobierno anuncia mesa de dialogo por presion en el Canal,La Prensa,0,Cluster 1: seleccion,"seleccion, juvenil, canal, dialogo, mesa",0.021,False
+Hallan sin vida a representante investigado por auxilios economicos,Panama America,1,Cluster 2: representante,"representante, terminal, robo, robo terminal, denuncias contrataciones",0.021,False
+Minsa refuerza vigilancia por aumento de casos respiratorios,Telemetro,2,Cluster 3: salud,"salud, feria salud, feria, preventiva, salud preventiva",0.049,False
+Metro Libre reporta debate por precio de la canasta basica,Metro Libre,0,Cluster 1: seleccion,"seleccion, juvenil, canal, dialogo, mesa",0.027,False
+Mi Diario informa captura por robo en terminal de transporte,Mi Diario,1,Cluster 2: representante,"representante, terminal, robo, robo terminal, denuncias contrataciones",0.021,False
+Telemetro destaca acuerdo para modernizar escuelas publicas,Telemetro,3,Cluster 4: acuerdo,"acuerdo, publicas, escuelas publicas, escuelas, acuerdo modernizar",0.008,False
+La Prensa analiza denuncias por contrataciones municipales,La Prensa,1,Cluster 2: representante,"representante, terminal, robo, robo terminal, denuncias contrataciones",0.01,False
+Panama America cubre protesta por falta de agua en provincias,Panama America,1,Cluster 2: representante,"representante, terminal, robo, robo terminal, denuncias contrataciones",0.01,False
+Metro Libre informa avance de seleccion nacional juvenil,Metro Libre,0,Cluster 1: seleccion,"seleccion, juvenil, canal, dialogo, mesa",0.027,False
+Mi Diario reporta feria de salud preventiva en San Miguelito,Mi Diario,2,Cluster 3: salud,"salud, feria salud, feria, preventiva, salud preventiva",0.049,False

@@ -5,7 +5,9 @@ from __future__ import annotations
 import json
 import re
 import gzip
+from datetime import datetime, timedelta, timezone
 from urllib.parse import urlparse
+from zoneinfo import ZoneInfo
 
 import scrapy
 
@@ -16,13 +18,16 @@ from src.normalize import clean_text, normalize_article
 class ApprovedNewsSpider(scrapy.Spider):
     name = "approved_news"
 
-    def __init__(self, source_keys: str = "", limit_per_source: int = 10, *args, **kwargs):
+    def __init__(self, source_keys: str = "", limit_per_source: int = 10, window_hours: int = 72, *args, **kwargs):
         super().__init__(*args, **kwargs)
         keys = [key.strip() for key in source_keys.split(",") if key.strip()] if source_keys else list(APPROVED_SOURCES)
         self.sources = [APPROVED_SOURCES[key] for key in keys if key in APPROVED_SOURCES]
         self.limit_per_source = max(1, min(int(limit_per_source), 25))
+        self.window_hours = max(1, min(int(window_hours), 168))
+        self.cutoff_utc = datetime.now(timezone.utc) - timedelta(hours=self.window_hours)
         self.seen_by_source = {source.key: 0 for source in self.sources}
         self.nested_sitemaps_seen = {source.key: 0 for source in self.sources}
+        self.candidates_by_source = {source.key: 0 for source in self.sources}
 
     def start_requests(self):
         for source in self.sources:
@@ -39,7 +44,7 @@ class ApprovedNewsSpider(scrapy.Spider):
 
     def parse_sitemap(self, response: scrapy.http.Response, source: ApprovedSource):
         locs = self._sitemap_locs(response)
-        for loc in locs:
+        for loc, lastmod in locs:
             url = clean_text(loc)
             if not url:
                 continue
@@ -51,8 +56,18 @@ class ApprovedNewsSpider(scrapy.Spider):
             if self.seen_by_source[source.key] >= self.limit_per_source:
                 break
             if self._is_article_url(url, source):
-                self.seen_by_source[source.key] += 1
-                yield response.follow(url, callback=self.parse_article, cb_kwargs={"source": source})
+                self.candidates_by_source[source.key] += 1
+                if self.candidates_by_source[source.key] > self.limit_per_source * 8:
+                    break
+                sitemap_date = self._parse_sitemap_date(lastmod)
+                if sitemap_date and sitemap_date < self.cutoff_utc:
+                    continue
+                yield response.follow(
+                    url,
+                    callback=self.parse_article,
+                    cb_kwargs={"source": source},
+                    meta={"sitemap_lastmod": lastmod or "", "source_key": source.key},
+                )
 
     def parse_article(self, response: scrapy.http.Response, source: ApprovedSource):
         raw = {
@@ -78,11 +93,23 @@ class ApprovedNewsSpider(scrapy.Spider):
             "section": self._section(response, source),
             "text": self._article_text(response, source),
             "extraction_method": f"scrapy_sitemap_spider:{source.key}",
+            "scraped_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "sitemap_lastmod": response.meta.get("sitemap_lastmod", ""),
+            "source_window_hours": self.window_hours,
         }
         jsonld = self._jsonld_article(response)
         raw.update({key: value for key, value in jsonld.items() if value and not raw.get(key)})
         article = normalize_article(raw)
-        if article["title"] != "Sin titulo" and article["word_count"] >= 25:
+        published_at = article.get("published_at_utc")
+        article_time = self._parse_sitemap_date(published_at)
+        if (
+            article["title"] != "Sin titulo"
+            and article["word_count"] >= 25
+            and article_time is not None
+            and article_time >= self.cutoff_utc
+            and self.seen_by_source[source.key] < self.limit_per_source
+        ):
+            self.seen_by_source[source.key] += 1
             yield article
 
     def _is_article_url(self, url: str, source: ApprovedSource) -> bool:
@@ -152,7 +179,7 @@ class ApprovedNewsSpider(scrapy.Spider):
                 }
         return {}
 
-    def _sitemap_locs(self, response: scrapy.http.Response) -> list[str]:
+    def _sitemap_locs(self, response: scrapy.http.Response) -> list[tuple[str, str]]:
         try:
             text = response.text
         except Exception:
@@ -164,8 +191,27 @@ class ApprovedNewsSpider(scrapy.Spider):
                     pass
             text = body.decode("utf-8", errors="replace")
         selector = scrapy.Selector(text=text, type="xml")
-        locs = selector.xpath("//*[local-name()='loc']/text()").getall()
-        return sorted(locs, reverse=True)
+        entries = []
+        for node in selector.xpath("//*[local-name()='url' or local-name()='sitemap']"):
+            loc = node.xpath("./*[local-name()='loc']/text()").get()
+            lastmod = node.xpath("./*[local-name()='lastmod']/text()").get() or ""
+            if loc:
+                entries.append((loc, lastmod))
+        if not entries:
+            entries = [(loc, "") for loc in selector.xpath("//*[local-name()='loc']/text()").getall()]
+        return sorted(entries, key=lambda item: self._parse_sitemap_date(item[1]) or datetime.min.replace(tzinfo=timezone.utc), reverse=True)
+
+    def _parse_sitemap_date(self, value: object) -> datetime | None:
+        text = clean_text(value)
+        if not text:
+            return None
+        try:
+            parsed = datetime.fromisoformat(text.replace("Z", "+00:00"))
+            if parsed.tzinfo is None:
+                parsed = parsed.replace(tzinfo=ZoneInfo("America/Panama"))
+            return parsed.astimezone(timezone.utc)
+        except ValueError:
+            return None
 
     def _first(self, *values: object) -> str:
         for value in values:

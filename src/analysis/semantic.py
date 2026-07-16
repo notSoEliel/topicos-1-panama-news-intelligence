@@ -9,6 +9,8 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics import silhouette_score
 from sklearn.metrics.pairwise import cosine_similarity
 
+from src.analysis.risk import alert_priority, compose_risk, risk_level
+
 
 SPANISH_STOPWORDS = [
     "para", "como", "pero", "esta", "este", "estos", "estas", "desde", "sobre", "entre",
@@ -56,6 +58,19 @@ def analyze_semantics(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
         result["similar_articles"] = ""
         result["semantic_score"] = 0.0
         result["is_possible_duplicate"] = False
+        result["max_duplicate_similarity"] = 0.0
+        result["novelty_score"] = 50.0
+        result["risk_score"] = result.apply(
+            lambda row: compose_risk(row.get("severity_score", 0), row.get("urgency_score", 0), row.get("panama_relevance_score", 0), row.get("affected_scope_score", 0), row.get("novelty_score", 50)),
+            axis=1,
+        )
+        result["criticality"] = result["risk_score"].map(risk_level)
+        result["alert_priority"] = result.apply(
+            lambda row: alert_priority(row["risk_score"], row.get("panama_relevance_score", 0), row.get("severity_score", 0), row.get("urgency_score", 0)),
+            axis=1,
+        )
+        result["has_priority_alert"] = result["alert_priority"].isin({"P1", "P2"})
+        result["requires_human_review"] = result["has_priority_alert"]
         return result, {
             "algorithm": "KMeans",
             "selected_k": 1,
@@ -120,6 +135,19 @@ def analyze_semantics(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     result["similar_articles"] = similar_titles
     result["semantic_score"] = semantic_scores
     result["is_possible_duplicate"] = result["semantic_score"] >= 0.72
+    result["max_duplicate_similarity"] = result["semantic_score"]
+    result["novelty_score"] = ((1 - result["semantic_score"]) * 100).round(1)
+    result["risk_score"] = [
+        compose_risk(row.get("severity_score", 0), row.get("urgency_score", 0), row.get("panama_relevance_score", 0), row.get("affected_scope_score", 0), row.get("novelty_score", 50))
+        for _, row in result.iterrows()
+    ]
+    result["criticality"] = result["risk_score"].map(risk_level)
+    result["alert_priority"] = [
+        alert_priority(row.risk_score, row.get("panama_relevance_score", 0), row.get("severity_score", 0), row.get("urgency_score", 0))
+        for _, row in result.iterrows()
+    ]
+    result["has_priority_alert"] = result["alert_priority"].isin({"P1", "P2"})
+    result["requires_human_review"] = result["has_priority_alert"]
     metrics = {
         "algorithm": "KMeans",
         "selected_k": int(n_clusters),

@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import re
-from datetime import datetime
+from datetime import datetime, timezone
 from urllib.parse import urlparse
+from zoneinfo import ZoneInfo
 
 from dateutil import parser as date_parser
 
@@ -35,14 +36,20 @@ def clean_text(value: object) -> str:
     return text
 
 
-def parse_date(value: object) -> datetime:
+PANAMA_TZ = ZoneInfo("America/Panama")
+
+
+def parse_date(value: object) -> datetime | None:
     text = clean_text(value)
     if not text:
-        return datetime.now()
+        return None
     try:
-        return date_parser.parse(text.replace("Z", "+00:00"), fuzzy=True).replace(tzinfo=None)
+        parsed = date_parser.parse(text.replace("Z", "+00:00"), fuzzy=True)
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=PANAMA_TZ)
+        return parsed.astimezone(timezone.utc)
     except Exception:
-        return datetime.now()
+        return None
 
 
 def section_from_url(url: str) -> str:
@@ -65,12 +72,14 @@ def normalize_article(raw: dict) -> dict:
         "source_key": clean_text(raw.get("source_key")),
         "url": url,
         "canonical_url": url,
-        "published_at": published_at.isoformat(timespec="seconds"),
+        "published_at": published_at.isoformat(timespec="seconds") if published_at else None,
+        "published_at_utc": published_at.isoformat(timespec="seconds") if published_at else None,
+        "published_at_panama": published_at.astimezone(PANAMA_TZ).isoformat(timespec="seconds") if published_at else None,
         "category_original": category_original,
         "author": author,
         "text": text,
         "description": clean_text(raw.get("description")),
         "image": clean_text(raw.get("image")),
         "extraction_method": clean_text(raw.get("extraction_method")) or "scrapy_sitemap_spider",
-        "word_count": len(re.findall(r"\w+", text)) if text else max(len(title.split()) * 16, 40),
+        "word_count": len(re.findall(r"\w+", text)) if text else len(title.split()),
     }

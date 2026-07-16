@@ -13,6 +13,7 @@ from dotenv import load_dotenv
 from groq import Groq
 
 from src.analysis.heuristics import CATEGORIES, heuristic_analyze
+from src.analysis.risk import alert_priority, compose_risk, risk_level
 from src.normalize import clean_text
 
 
@@ -86,8 +87,7 @@ def _insight_prompt(df: pd.DataFrame) -> str:
     work = df.copy()
     work["risk_score"] = pd.to_numeric(_column(work, "risk_score", 0), errors="coerce").fillna(0)
     work["source"] = _source_column(work)
-    criticality = _column(work, "criticality", "").astype(str).eq("alta")
-    critical_by_risk = work["risk_score"].ge(65)
+    priority = _column(work, "alert_priority", "").astype(str).isin({"P1", "P2"})
     source_stats = (
         work.groupby("source", as_index=False)
         .agg(noticias=("source", "size"), riesgo_promedio=("risk_score", "mean"))
@@ -101,7 +101,7 @@ def _insight_prompt(df: pd.DataFrame) -> str:
             "article_count": int(len(work)),
             "source_count": int(work["source"].nunique()),
             "negative_sentiment_count": int(_column(work, "sentiment", "").eq("negativo").sum()),
-            "critical_alert_count": int((criticality | critical_by_risk).sum()),
+            "critical_alert_count": int(_column(work, "has_priority_alert", priority).sum()),
             "source_stats": source_stats,
             "top_articles": top_articles,
         },
@@ -175,8 +175,7 @@ def _local_executive_insight(df: pd.DataFrame) -> dict[str, Any]:
     for value in work.get("topics_text", pd.Series(dtype=str)).fillna("").astype(str):
         topics.update(item.strip().lower() for item in value.split(",") if item.strip())
     top_topic = topics.most_common(1)[0][0] if topics else "cobertura general"
-    criticality = _column(work, "criticality", "").astype(str).eq("alta")
-    critical_alerts = int((criticality | work["risk_score"].ge(65)).sum())
+    critical_alerts = int(_column(work, "has_priority_alert", pd.Series(False, index=work.index)).sum())
     negative = int(_column(work, "sentiment", "").eq("negativo").sum())
     summary = (
         f"Se analizaron {len(work)} noticias de {work['source'].nunique()} fuentes. "
@@ -250,10 +249,10 @@ def _prompt(article: dict) -> str:
     return (
         "Clasifica esta noticia panameña. Responde exclusivamente en español y devuelve solo un JSON válido, "
         "sin markdown. Usa exactamente estas claves: category, sentiment, sentiment_score, criticality, "
-        "risk_score, topics, summary, alert_reason, analysis_reason. "
+        "risk_score, severity_score, urgency_score, panama_relevance_score, affected_scope_score, topics, summary, alert_reason, analysis_reason. "
         f"category debe ser una de {', '.join(CATEGORIES)}. "
-        "sentiment debe ser positivo, neutral o negativo; criticality debe ser baja, media o alta; "
-        "sentiment_score debe estar entre -1 y 1; risk_score debe ser entero entre 0 y 100; "
+        "sentiment debe ser positivo, neutral o negativo; criticality debe ser bajo, moderado, alto o critico; "
+        "sentiment_score debe estar entre -1 y 1; cada score de riesgo debe estar entre 0 y 100; risk_score es ignorado si no coincide con la formula local; "
         "topics debe ser una lista de 3 a 5 etiquetas breves en español. "
         f"Noticia: {article_text}"
     )
@@ -304,18 +303,29 @@ def _merge_analysis(fallback: dict, parsed: dict[str, Any], method: str) -> dict
         category = fallback["category"]
     if sentiment not in {"positivo", "neutral", "negativo"}:
         sentiment = fallback["sentiment"]
-    if criticality not in {"baja", "media", "alta"}:
+    if criticality not in {"bajo", "moderado", "alto", "critico"}:
         criticality = fallback["criticality"]
-    risk_score = _float(parsed.get("risk_score"), fallback["risk_score"])
-    if 0 <= risk_score <= 1:
-        risk_score *= 100
+    severity = _float(parsed.get("severity_score"), fallback.get("severity_score", 0))
+    urgency = _float(parsed.get("urgency_score"), fallback.get("urgency_score", 0))
+    relevance = _float(parsed.get("panama_relevance_score"), fallback.get("panama_relevance_score", 0))
+    scope = _float(parsed.get("affected_scope_score"), fallback.get("affected_scope_score", 0))
+    risk_score = compose_risk(severity, urgency, relevance, scope, fallback.get("novelty_score", 50))
+    priority = alert_priority(risk_score, relevance, severity, urgency)
     merged.update(
         {
             "category": category,
             "sentiment": sentiment,
             "sentiment_score": _float(parsed.get("sentiment_score"), fallback["sentiment_score"]),
-            "criticality": criticality,
-            "risk_score": int(max(0, min(risk_score, 100))),
+            "criticality": risk_level(risk_score),
+            "risk_score": risk_score,
+            "severity_score": severity,
+            "urgency_score": urgency,
+            "panama_relevance_score": relevance,
+            "affected_scope_score": scope,
+            "novelty_score": fallback.get("novelty_score", 50),
+            "alert_priority": priority,
+            "has_priority_alert": priority in {"P1", "P2"},
+            "requires_human_review": priority in {"P1", "P2"},
             "topics": _topics(parsed.get("topics"), fallback["topics"]),
             "summary": _text(parsed.get("summary"), fallback["summary"]),
             "alert_reason": _text(parsed.get("alert_reason"), fallback["alert_reason"]),

@@ -1,6 +1,5 @@
 ﻿cluster_key,articles,average_risk,cluster_label,cluster_keywords,algorithm,selected_k,silhouette_score
-0,6,55.0,Cluster 1: arte,"arte, veraguas, miguelito, pacientes, peculado",KMeans,5,0.0465
-1,17,27.35,Cluster 2: puede,"puede, publicidad, diputada, especies, visita",KMeans,5,0.0465
-2,14,60.0,Cluster 3: colón,"colón, hombre, años, noche, provincia",KMeans,5,0.0465
-3,11,17.27,Cluster 4: panamá,"panamá, semana, santo, viernes, viernes santo",KMeans,5,0.0465
-4,2,70.0,Cluster 5: marie,"marie, marie claire, claire, muerte, empresaria",KMeans,5,0.0465
+0,3,26.0,Cluster 1: seleccion,"seleccion, juvenil, canal, dialogo, mesa",KMeans,4,0.0141
+1,4,81.0,Cluster 2: representante,"representante, terminal, robo, robo terminal, denuncias contrataciones",KMeans,4,0.0141
+2,2,20.0,Cluster 3: salud,"salud, feria salud, feria, preventiva, salud preventiva",KMeans,4,0.0141
+3,1,20.0,Cluster 4: acuerdo,"acuerdo, publicas, escuelas publicas, escuelas, acuerdo modernizar",KMeans,4,0.0141

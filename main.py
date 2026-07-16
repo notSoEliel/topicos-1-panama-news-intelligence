@@ -14,6 +14,7 @@ from src.analysis.data_assistant import answer_data_question
 from src.charts import cluster_chart, emerging_topics, risk_by_source, sentiment_matrix
 from src.ingestion.sources import APPROVED_SOURCES, DEFAULT_SOURCE_KEYS
 from src.pipeline import run_pipeline
+from src.run_store import publish_run
 from src.ui.components import hero, render_alerts, render_news_list, render_trace
 from src.ui.styles import apply_theme
 
@@ -33,6 +34,7 @@ with st.sidebar:
         format_func=lambda key: APPROVED_SOURCES[key].name,
     )
     limit_per_source = st.slider("URLs por fuente", 3, 25, 10)
+    window_hours = st.select_slider("Ventana temporal live", options=[24, 48, 72, 96, 168], value=72, format_func=lambda value: f"Ultimas {value}h")
     use_groq = st.toggle("Groq principal", value=True)
     allow_ollama = st.toggle("Ollama fallback", value=True)
     run_button = st.button("Ejecutar monitoreo", type="primary", width="stretch")
@@ -55,6 +57,7 @@ if run_button:
             "demo_offline": demo_offline,
             "use_groq": use_groq,
             "allow_ollama": allow_ollama,
+            "window_hours": window_hours,
         }
         st.session_state.pop("result", None)
         st.session_state.pop("assistant_response", None)
@@ -84,6 +87,8 @@ if "last_config" in st.session_state and "result" not in st.session_state:
         demo_offline=config["demo_offline"],
         use_groq=config["use_groq"],
         allow_ollama=config["allow_ollama"],
+        window_hours=config["window_hours"],
+        export_powerbi=False,
         progress=update_execution_status,
     )
     progress_bar.progress(1.0)
@@ -107,7 +112,7 @@ if "result" not in st.session_state:
     summary_cols[0].metric("Modo", mode_label)
     summary_cols[1].metric("Fuentes", len(selected_sources))
     summary_cols[2].metric("URLs/fuente", limit_per_source)
-    summary_cols[3].metric("LLM", provider_label)
+    summary_cols[3].metric("Ventana live", f"{window_hours}h")
 
     st.subheader("Fuentes seleccionadas")
     if selected_names:
@@ -120,6 +125,7 @@ if "result" not in st.session_state:
         f"""
 - El pipeline no corre automaticamente al abrir la app.
 - El modo actual es **{mode_label}**.
+- La ventana live es de **{window_hours} horas**; no se completan cuotas con noticias antiguas.
 - Proveedor: **{provider_label}**; fallback: **{fallback_label}**.
 - En modo live se respetan `robots.txt`, sitemaps auditados, limites por fuente y Scrapy cache.
 - En modo demo/offline se carga `data/demo/noticias_demo.csv` de forma visible y trazable.
@@ -159,6 +165,18 @@ if df.empty:
     st.error("No hay datos disponibles. Activa modo demo/offline o revisa el trace del scraping vivo.")
     render_trace(result.trace)
     st.stop()
+
+with st.sidebar:
+    st.header("Publicacion")
+    if result.validation.get("publishable"):
+        st.success("Corrida validada; lista para publicar")
+        publish_button = st.button("Publicar snapshot Power BI", type="primary", width="stretch")
+        if publish_button:
+            with st.spinner("Publicando workbook y tablas del modelo..."):
+                result.powerbi_manifest = publish_run(result)
+            st.success("Snapshot publicado en data/powerbi/")
+    else:
+        st.warning("La corrida tiene gates pendientes; no se publica automaticamente.")
 
 df["published_at"] = pd.to_datetime(df["published_at"], errors="coerce")
 df["date"] = df["published_at"].dt.date
@@ -283,6 +301,7 @@ with tabs[4]:
                 st.write(line)
 
 with tabs[5]:
+    st.dataframe(result.source_coverage, width="stretch", hide_index=True)
     st.dataframe(source_status(filtered), width="stretch", hide_index=True)
     st.dataframe(filtered[["source", "extraction_method", "analysis_method", "category", "sentiment", "criticality", "risk_score"]], width="stretch", hide_index=True)
 

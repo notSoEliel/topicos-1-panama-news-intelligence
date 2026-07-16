@@ -15,7 +15,7 @@ from src.normalize import clean_text
 
 
 ALLOWED_INTENTS = {"count", "average", "percentage", "top", "compare", "filter", "summarize"}
-ALLOWED_DIMENSIONS = {"source", "category", "sentiment", "criticality", "cluster_label"}
+ALLOWED_DIMENSIONS = {"source", "category", "sentiment", "criticality", "alert_priority", "cluster_label"}
 ALLOWED_METRICS = {"articles", "risk_score", "sentiment_score", "word_count", "extraction_completeness"}
 ALLOWED_FIELDS = ALLOWED_DIMENSIONS | ALLOWED_METRICS
 
@@ -99,7 +99,7 @@ def _groq_plan(df: pd.DataFrame, question: str) -> dict[str, Any]:
         "intent": sorted(ALLOWED_INTENTS),
         "metric": sorted(ALLOWED_METRICS),
         "dimension": sorted(ALLOWED_DIMENSIONS) + [None],
-        "filters": "list of {field, operator: equals|contains, value}",
+        "filters": "list of {field, operator: equals|contains|in, value}",
         "sort": ["asc", "desc"],
         "limit": "integer 1 to 10",
     }
@@ -165,7 +165,7 @@ def _heuristic_plan(df: pd.DataFrame, question: str) -> dict[str, Any]:
 
     filters = []
     if any(token in text for token in ("critica", "criticas", "critico", "criticos")):
-        filters.append({"field": "criticality", "operator": "equals", "value": "alta"})
+        filters.append({"field": "alert_priority", "operator": "in", "value": ["P1", "P2"]})
     if any(token in text for token in ("negativa", "negativas", "negativo", "negativos")):
         filters.append({"field": "sentiment", "operator": "equals", "value": "negativo"})
     for category in df.get("category", pd.Series(dtype=str)).dropna().astype(str).unique():
@@ -214,8 +214,10 @@ def _validate_plan(plan: dict[str, Any], df: pd.DataFrame) -> None:
     for item in filters:
         if not isinstance(item, dict) or item.get("field") not in ALLOWED_FIELDS:
             raise ValueError("campo de filtro no permitido")
-        if item.get("operator") not in {"equals", "contains"}:
+        if item.get("operator") not in {"equals", "contains", "in"}:
             raise ValueError("operador no permitido")
+        if item.get("operator") == "in" and not isinstance(item.get("value"), list):
+            raise ValueError("valor de pertenencia invalido")
 
 
 def _execute_plan(df: pd.DataFrame, plan: dict[str, Any]) -> tuple[dict[str, Any], pd.DataFrame]:
@@ -225,11 +227,16 @@ def _execute_plan(df: pd.DataFrame, plan: dict[str, Any]) -> tuple[dict[str, Any
         if field not in work.columns:
             continue
         values = work[field].fillna("").astype(str)
-        target = str(item.get("value", ""))
-        if field in {"sentiment", "criticality"}:
+        target = item.get("value", "")
+        if field in {"sentiment", "criticality", "alert_priority"}:
             values = values.str.lower()
-            target = target.lower()
-        mask = values.eq(target) if item["operator"] == "equals" else values.str.contains(target, case=False, regex=False)
+            target = [str(value).lower() for value in target] if isinstance(target, list) else str(target).lower()
+        if item["operator"] == "equals":
+            mask = values.eq(target)
+        elif item["operator"] == "in":
+            mask = values.isin(target)
+        else:
+            mask = values.str.contains(str(target), case=False, regex=False)
         work = work[mask]
 
     limit = plan["limit"]
