@@ -1,7 +1,9 @@
 import tempfile
 import unittest
 import json
+import subprocess
 from pathlib import Path
+from unittest.mock import patch
 
 import pandas as pd
 from openpyxl import load_workbook
@@ -13,6 +15,7 @@ from src.normalize import clean_text, normalize_article, normalize_author, parse
 from src.pipeline import run_pipeline
 from src.powerbi.export import _fact_news, build_powerbi_package
 from src.ingestion.spiders.news_spider import ApprovedNewsSpider
+from src.ingestion import run_scrapy
 from src.ingestion.sources import APPROVED_SOURCES
 
 
@@ -159,6 +162,30 @@ class SemesterRequirementsTest(unittest.TestCase):
         self.assertFalse(app.exception)
         self.assertTrue(any(button.label == "Publicar snapshot Power BI" for button in app.button))
         self.assertTrue(any(status.label == "Monitoreo listo" for status in app.status))
+
+    def test_live_scraping_isolated_process_can_run_twice(self):
+        payload = {
+            "title": "Noticia de prueba",
+            "source": "Telemetro",
+            "source_key": "telemetro",
+            "url": "https://www.telemetro.com/nacionales/noticia-prueba",
+            "canonical_url": "https://www.telemetro.com/nacionales/noticia-prueba",
+            "published_at_utc": "2026-07-15T12:00:00+00:00",
+            "published_at_panama": "2026-07-15T07:00:00-05:00",
+        }
+
+        def fake_worker(command, **kwargs):
+            output = Path(command[command.index("--output") + 1])
+            output.write_text(json.dumps(payload) + "\n", encoding="utf-8")
+            return subprocess.CompletedProcess(command, 0, "", "")
+
+        with patch("src.ingestion.run_scrapy.subprocess.run", side_effect=fake_worker) as worker:
+            first = run_scrapy.run_live_scraping(source_keys=["telemetro"], limit_per_source=1)
+            second = run_scrapy.run_live_scraping(source_keys=["telemetro"], limit_per_source=1)
+
+        self.assertEqual(worker.call_count, 2)
+        self.assertEqual(len(first), 1)
+        self.assertEqual(len(second), 1)
 
 
 if __name__ == "__main__":

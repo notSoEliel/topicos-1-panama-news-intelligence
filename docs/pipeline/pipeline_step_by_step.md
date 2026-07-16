@@ -26,7 +26,7 @@ El pipeline no corre al abrir la app. Solo inicia con **Ejecutar monitoreo**.
 
 ### Modo live scraping
 
-`run_live_scraping` ejecuta Scrapy con `ApprovedNewsSpider`. El spider:
+`run_live_scraping` lanza un worker de Scrapy en un proceso hijo aislado con `ApprovedNewsSpider`. El aislamiento es importante en Streamlit: cada rerun obtiene un reactor Twisted nuevo y evita `ReactorNotRestartable`. El spider:
 
 1. Solicita sitemap auditado por fuente.
 2. Descomprime sitemap `.gz` cuando aplica.

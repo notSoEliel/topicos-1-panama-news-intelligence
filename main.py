@@ -45,6 +45,7 @@ if reset_button:
     st.session_state.pop("result", None)
     st.session_state.pop("last_config", None)
     st.session_state.pop("assistant_response", None)
+    st.session_state.pop("run_error", None)
     st.rerun()
 
 if run_button:
@@ -61,6 +62,7 @@ if run_button:
         }
         st.session_state.pop("result", None)
         st.session_state.pop("assistant_response", None)
+        st.session_state.pop("run_error", None)
 
 if "last_config" in st.session_state and "result" not in st.session_state:
     config = st.session_state["last_config"]
@@ -81,18 +83,32 @@ if "last_config" in st.session_state and "result" not in st.session_state:
         status_box.update(label=message, state="running")
         progress_bar.progress(progress_state["value"])
 
-    st.session_state["result"] = run_pipeline(
-        source_keys=list(config["sources"]),
-        limit_per_source=config["limit_per_source"],
-        demo_offline=config["demo_offline"],
-        use_groq=config["use_groq"],
-        allow_ollama=config["allow_ollama"],
-        window_hours=config["window_hours"],
-        export_powerbi=False,
-        progress=update_execution_status,
-    )
-    progress_bar.progress(1.0)
-    status_box.update(label="Monitoreo listo", state="complete", expanded=False)
+    try:
+        result = run_pipeline(
+            source_keys=list(config["sources"]),
+            limit_per_source=config["limit_per_source"],
+            demo_offline=config["demo_offline"],
+            use_groq=config["use_groq"],
+            allow_ollama=config["allow_ollama"],
+            window_hours=config["window_hours"],
+            export_powerbi=False,
+            progress=update_execution_status,
+        )
+    except Exception as exc:
+        status_box.update(label="La corrida fallo", state="error", expanded=True)
+        st.session_state["run_error"] = {
+            "type": type(exc).__name__,
+            "message": str(exc),
+        }
+        st.error("No se pudo completar el monitoreo.")
+        st.caption("Revisa el detalle tecnico y ajusta la configuracion antes de volver a ejecutar.")
+        st.code(str(exc), language="text")
+        st.info("El modo demo/offline sigue disponible para validar el dashboard sin internet.")
+        st.stop()
+    else:
+        st.session_state["result"] = result
+        progress_bar.progress(1.0)
+        status_box.update(label="Monitoreo listo", state="complete", expanded=False)
 
 if "result" not in st.session_state:
     hero("preparacion", "sin ejecutar")

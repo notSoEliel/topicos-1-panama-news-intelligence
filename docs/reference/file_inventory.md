@@ -35,7 +35,8 @@ Fecha de referencia: 3 de julio de 2026.
 |---|---|
 | `sources.py` | Fuentes aprobadas, sitemaps, secciones, patrones URL y selectores por medio. |
 | `settings.py` | Configuracion Scrapy: robots, user-agent, delays, cache, timeout, concurrencia y retries. |
-| `run_scrapy.py` | Ejecuta Scrapy de forma programatica y exporta `data/raw/live_articles.jsonl` y `data/processed/live_articles.csv`. |
+| `run_scrapy.py` | Lanza una corrida Scrapy en un proceso hijo aislado y exporta `data/processed/live_articles.csv`; el aislamiento permite repetir corridas desde Streamlit sin reiniciar el reactor Twisted. |
+| `scrapy_worker.py` | Worker de una sola corrida: configura `CrawlerProcess`, ejecuta el spider aprobado y termina el proceso para liberar Twisted. |
 | `spiders/news_spider.py` | Spider basado en sitemaps auditados. Filtra URLs, extrae metadatos y texto, normaliza articulos. |
 
 ## `src/analysis/`
