@@ -14,7 +14,7 @@ from src.analysis.data_assistant import answer_data_question
 from src.charts import cluster_chart, emerging_topics, risk_by_source, sentiment_matrix
 from src.ingestion.sources import APPROVED_SOURCES, DEFAULT_SOURCE_KEYS
 from src.pipeline import run_pipeline
-from src.run_store import publish_run
+from src.run_store import publish_run_to_snowflake
 from src.ui.components import hero, render_alerts, render_news_list, render_trace
 from src.ui.styles import apply_theme
 
@@ -208,11 +208,16 @@ with st.sidebar:
     st.header("Publicacion")
     if result.validation.get("publishable"):
         st.success("Corrida validada; lista para publicar")
+        st.caption("Destino principal: Snowflake. El workbook local queda como respaldo reproducible.")
         publish_button = st.button("Publicar snapshot Power BI", type="primary", width="stretch")
         if publish_button:
-            with st.spinner("Publicando workbook y tablas del modelo..."):
-                result.powerbi_manifest = publish_run(result)
-            st.success("Snapshot publicado en data/powerbi/")
+            with st.spinner("Publicando corrida e historial en Snowflake..."):
+                try:
+                    result.powerbi_manifest = publish_run_to_snowflake(result)
+                except Exception as exc:
+                    st.error(f"No se pudo publicar en Snowflake: {exc}")
+                    st.stop()
+            st.success("Corrida publicada en Snowflake; el workbook local quedó como respaldo.")
             st.rerun()
     else:
         st.warning("La corrida tiene gates pendientes; no se publica automaticamente.")

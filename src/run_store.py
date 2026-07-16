@@ -70,6 +70,37 @@ def publish_run(result: Any) -> dict[str, Any]:
     return package.to_dict()
 
 
+def publish_run_to_snowflake(result: Any) -> dict[str, Any]:
+    """Publica la corrida validada en Snowflake y conserva el archivo local como respaldo."""
+
+    if not result.validation.get("publishable", False):
+        raise ValueError("La corrida no supera los gates de publicación.")
+    run_dir = archive_run(result)
+    history = _collect_history(result)
+    historical_articles = pd.concat([item["articles"] for item in history], ignore_index=True) if history else result.df
+    historical_coverage = pd.concat([item["coverage"] for item in history], ignore_index=True) if history else result.source_coverage
+    package = build_powerbi_package(
+        historical_articles,
+        mode=result.mode,
+        ml_metrics=result.ml_metrics,
+        llm_insight=result.llm_insight,
+        run_id=result.run_id,
+        window_hours=_manifest_window(historical_coverage),
+        source_coverage=historical_coverage,
+        run_history=[item["run"] for item in history],
+    )
+    from src.storage.snowflake import SnowflakeRepository
+
+    snowflake_manifest = SnowflakeRepository().publish_directory(package.output_dir, result.run_id)
+    manifest_path = run_dir / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest.update({"status": "published", "powerbi_workbook": package.workbook_path, "snowflake": snowflake_manifest})
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    payload = package.to_dict()
+    payload["snowflake"] = snowflake_manifest
+    return payload
+
+
 def _collect_history(current: Any) -> list[dict[str, Any]]:
     """Reconstruye la historia publicada y reemplaza la misma corrida si se re-publica."""
 

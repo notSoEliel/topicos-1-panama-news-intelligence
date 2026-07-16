@@ -1,0 +1,22 @@
+# Etapa 1: arquitectura híbrida con Snowflake
+
+La aplicación continúa siendo local: Scrapy obtiene noticias, Groq es el proveedor principal de análisis, Ollama el fallback local y TF-IDF/KMeans produce los clusters. Snowflake no ejecuta todavía scraping ni IA.
+
+## Configuración
+
+1. Copia `.env.example` a `.env`.
+2. Completa `SNOWFLAKE_ACCOUNT`, `SNOWFLAKE_USER`, `SNOWFLAKE_WAREHOUSE` y `SNOWFLAKE_DATABASE`.
+3. Deja `SNOWFLAKE_AUTHENTICATOR=externalbrowser`; el primer acceso abrirá el navegador para autenticación.
+4. Ejecuta `uv sync` y luego `uv run python scripts/snowflake_healthcheck.py`.
+
+El warehouse recomendado para esta etapa es `X-SMALL` con auto-suspend de 60 segundos. El script crea el esquema `PANAMA_NEWS`, el registro de publicaciones y las tablas del paquete estrella sin borrar datos existentes.
+
+## Publicación
+
+Desde Streamlit se ejecuta una corrida, se revisan los gates y se pulsa **Publicar snapshot Power BI**. La aplicación archiva la corrida en `data/runs/`, genera el mismo contrato de tablas documentado para Power BI y lo carga en Snowflake dentro de una transacción. Repetir el mismo `run_id` reemplaza esa corrida y no duplica sus hechos.
+
+## Power BI
+
+En Power BI se usa el conector Snowflake en modo Import para `SNOWFLAKE_DATABASE.PANAMA_NEWS`. Se conservan las relaciones, medidas DAX y páginas existentes del modelo estrella. Las páginas ejecutivas deben filtrar `DimRun[is_latest_published] = TRUE()`.
+
+La rama no despliega Streamlit dentro de Snowflake y no migra los modelos de IA. Eso queda fuera de la etapa 1.

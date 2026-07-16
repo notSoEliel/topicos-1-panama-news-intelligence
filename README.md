@@ -76,9 +76,9 @@ Si `GROQ_API_KEY` no está configurada, la aplicación intenta Ollama local ante
 
 ## Power BI
 
-Streamlit es el centro operativo: una ejecución prepara un borrador, valida gates y solo genera/publica el paquete al pulsar **Publicar snapshot Power BI**. Cada corrida queda archivada en `data/runs/<run_id>/` con artículos, cobertura, métricas, insight, trace y manifest.
+Streamlit es el centro operativo: una ejecución prepara un borrador, valida gates y publica el historial al pulsar **Publicar snapshot Power BI**. En la rama `snowflake-integracion`, Snowflake es el destino principal y `data/powerbi/` queda como respaldo reproducible. Cada corrida queda archivada en `data/runs/<run_id>/` con artículos, cobertura, métricas, insight, trace y manifest.
 
-Power BI recibe el artefacto ejecutivo `data/powerbi/panama_news_powerbi.xlsx`, que incluye la historia publicada, `DimRun` y `FactSourceRun`. El modelo estrella, las medidas DAX y el layout visual del reporte están documentados en `docs/powerbi/`.
+Power BI debe conectarse directamente al esquema Snowflake `PANAMA_NEWS`, que incluye la historia publicada, `DimRun` y `FactSourceRun`. El modelo estrella, las medidas DAX y el layout visual del reporte están documentados en `docs/powerbi/`; el artefacto ejecutivo `data/powerbi/panama_news_powerbi.xlsx` sigue disponible como respaldo.
 
 La regeneración por script es una ruta avanzada y explícita para CI o entrega:
 
