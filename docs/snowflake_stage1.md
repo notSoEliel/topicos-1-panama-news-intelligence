@@ -5,7 +5,7 @@ La aplicación continúa siendo local: Scrapy obtiene noticias, Groq es el prove
 ## Configuración
 
 1. Copia `.env.example` a `.env`.
-2. Completa `SNOWFLAKE_ACCOUNT`, `SNOWFLAKE_USER`, `SNOWFLAKE_WAREHOUSE` y `SNOWFLAKE_DATABASE`. En esta cuenta, el identificador confirmado para el conector es `am56580.mexico-central.azure`, el usuario `ELIEL`, el warehouse `TE1_WH` y la base `USER$ELIEL`.
+2. Completa `SNOWFLAKE_ACCOUNT`, `SNOWFLAKE_USER`, `SNOWFLAKE_WAREHOUSE` y `SNOWFLAKE_DATABASE`. En esta cuenta, el identificador confirmado para el conector es `am56580.mexico-central.azure`, el usuario `ELIEL`, el warehouse `TE1_WH` y la base de trabajo aprobada es `SNOWFLAKE_LEARNING_DB` (la base `USER$ELIEL` es personal y no admite creación de tablas).
 3. Deja `SNOWFLAKE_AUTHENTICATOR=externalbrowser`; el primer acceso abrirá el navegador para autenticación.
 4. Ejecuta `uv sync` y luego `uv run python scripts/snowflake_healthcheck.py`.
 

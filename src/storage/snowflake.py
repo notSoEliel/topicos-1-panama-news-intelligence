@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 import pandas as pd
+from dotenv import load_dotenv
 
 
 TABLES = (
@@ -20,6 +21,9 @@ TABLES = (
     "FactNews", "FactNewsHistory", "FactSourceRun", "MLModelMetrics", "SnapshotInfo", "LLMInsights",
 )
 STATIC_TABLES = set(TABLES) - {"DimRun", "FactNews", "FactSourceRun", "MLModelMetrics", "SnapshotInfo", "LLMInsights"}
+# Estas tablas llegan completas en cada paquete: incluyen el historial local o
+# representan el snapshot actual completo, por lo que deben reemplazarse juntas.
+REPLACE_TABLES = STATIC_TABLES | {"DimRun", "FactNews", "FactNewsHistory", "FactSourceRun"}
 
 
 @dataclass(frozen=True)
@@ -35,6 +39,7 @@ class SnowflakeConfig:
 
     @classmethod
     def from_env(cls) -> "SnowflakeConfig":
+        load_dotenv()
         env_values = {name: os.getenv(name, "").strip() for name in ("SNOWFLAKE_ACCOUNT", "SNOWFLAKE_USER", "SNOWFLAKE_WAREHOUSE", "SNOWFLAKE_DATABASE")}
         missing = [name for name, value in env_values.items() if not value]
         if missing:
@@ -121,7 +126,8 @@ class SnowflakeRepository:
             cursor.execute(f"USE SCHEMA {self._ident(self.config.schema)}")
             for name, frame in frames.items():
                 self._ensure_table(cursor, name, frame)
-                if name in STATIC_TABLES:
+                run_scoped = any(str(column).lower() == "pipeline_run_id" for column in frame.columns)
+                if name in REPLACE_TABLES or not run_scoped:
                     cursor.execute(f"TRUNCATE TABLE {self._ident(name)}")
                 else:
                     cursor.execute(f"DELETE FROM {self._ident(name)} WHERE PIPELINE_RUN_ID = %s", (run_id,))
@@ -140,6 +146,11 @@ class SnowflakeRepository:
     def _ensure_table(self, cursor: Any, name: str, frame: pd.DataFrame) -> None:
         columns = ", ".join(f"{self._ident(column)} {self._snowflake_type(series)}" for column, series in frame.items())
         cursor.execute(f"CREATE TABLE IF NOT EXISTS {self._ident(name)} ({columns})")
+        cursor.execute(f"DESC TABLE {self._ident(name)}")
+        existing = {str(row[0]).upper() for row in cursor.fetchall()}
+        for column, series in frame.items():
+            if str(column).upper() not in existing:
+                cursor.execute(f"ALTER TABLE {self._ident(name)} ADD COLUMN {self._ident(column)} {self._snowflake_type(series)}")
 
     def _write_frame(self, connection: Any, name: str, frame: pd.DataFrame) -> None:
         if frame.empty:

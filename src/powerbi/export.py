@@ -86,7 +86,7 @@ def build_powerbi_package(
     latest_fact = fact.copy()
     dimensions = _dimensions(latest_fact, mode, generated_at, ml_metrics)
     tables = {"FactNews": fact, **dimensions}
-    tables["MLModelMetrics"] = _ml_metrics_table(ml_metrics)
+    tables["MLModelMetrics"] = _ml_metrics_table(ml_metrics, run_id)
     tables["DimRun"] = _run_table(run_id, mode, generated_at, window_hours, run_history)
     tables["FactSourceRun"] = _source_run_table(source_coverage, run_id, generated_at)
     tables["SnapshotInfo"] = _snapshot_table(latest_fact, mode, generated_at, run_id, window_hours)
@@ -358,7 +358,7 @@ def _dimensions(fact: pd.DataFrame, mode: str, generated_at: str, ml_metrics: di
     }
 
 
-def _ml_metrics_table(metrics: dict) -> pd.DataFrame:
+def _ml_metrics_table(metrics: dict, run_id: str = "") -> pd.DataFrame:
     return pd.DataFrame(
         [
             {
@@ -370,6 +370,7 @@ def _ml_metrics_table(metrics: dict) -> pd.DataFrame:
                 "n_features": metrics.get("n_features", 0),
                 "candidate_k": ", ".join(map(str, metrics.get("candidate_k", []))),
                 "quality_label": metrics.get("quality_label", "no evaluable"),
+                "pipeline_run_id": run_id,
             }
         ]
     )
