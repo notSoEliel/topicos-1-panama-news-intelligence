@@ -22,6 +22,13 @@ EXPECTED_TABLES = {
 def validate() -> list[str]:
     errors: list[str] = []
     manifest = json.loads((POWERBI / "manifest.json").read_text(encoding="utf-8"))
+    theme_name = manifest.get("theme")
+    if not theme_name or not (POWERBI / theme_name).exists():
+        errors.append("tema Power BI ausente o no referenciado")
+    else:
+        theme = json.loads((POWERBI / theme_name).read_text(encoding="utf-8"))
+        if not theme.get("dataColors") or not theme.get("background"):
+            errors.append("tema Power BI incompleto")
     tables = set(manifest.get("tables", {}))
     if tables != EXPECTED_TABLES:
         errors.append(f"tablas inesperadas: {sorted(tables ^ EXPECTED_TABLES)}")
