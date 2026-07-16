@@ -164,6 +164,15 @@ class ApprovedNewsSpider(scrapy.Spider):
                 author = node.get("author", "")
                 if isinstance(author, dict):
                     author = author.get("name", "")
+                elif isinstance(author, list):
+                    author = next(
+                        (
+                            item.get("name", "") if isinstance(item, dict) else item
+                            for item in author
+                            if (item.get("name", "") if isinstance(item, dict) else item)
+                        ),
+                        "",
+                    )
                 image = node.get("image", "")
                 if isinstance(image, list):
                     image = image[0] if image else ""

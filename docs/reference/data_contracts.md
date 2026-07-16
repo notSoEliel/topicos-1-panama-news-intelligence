@@ -33,7 +33,7 @@ Producido por `normalize_article` en `src/normalize.py`.
 | `published_at_utc` | Fecha normalizada a UTC. |
 | `published_at_panama` | Fecha convertida a la zona horaria de Panama. |
 | `category_original` | Seccion original o inferida. |
-| `author` | Autor o `Redaccion`. |
+| `author` | Autor normalizado; conserva el nombre si existe, usa `Redaccion`/`AFP` para bylines editoriales y `No identificado` si el medio no expone autor usable. |
 | `text` | Cuerpo textual. |
 | `description` | Meta description u Open Graph description. |
 | `image` | Imagen Open Graph cuando existe. |
@@ -83,3 +83,7 @@ Agregados por `add_semantic_features`.
 - `data/analysis/ml_metrics.json`: metricas del modelo KMeans.
 - `data/analysis/cluster_assignments.csv`: asignacion de noticias a clusters.
 - `data/powerbi/`: FactNews, dimensiones, metricas ML, snapshot y workbook para Power BI.
+
+## Historico Power BI
+
+`FactNews` conserva observaciones por corrida. La columna `is_latest_published` identifica directamente el corte actual; el resto de filas son historia para trazabilidad y comparacion. Los dashboards ejecutivos deben filtrar ese indicador o `DimRun[is_latest_published] = TRUE()`.

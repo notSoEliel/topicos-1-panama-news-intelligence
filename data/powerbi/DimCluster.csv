@@ -1,9 +1,9 @@
 ﻿cluster_key,articles,average_risk,cluster_label,cluster_keywords,algorithm,selected_k,silhouette_score
-0,2,62.0,Cluster 1: contrato,"contrato, minsa, construcción, nuevo, policentro bosco",KMeans,8,0.0921
-1,9,59.0,Cluster 2: nacional,"nacional, seguridad, gobierno, estados, presidente",KMeans,8,0.0921
-2,4,61.25,Cluster 3: audiencia,"audiencia, detención, mensajes, maradona, delitos",KMeans,8,0.0921
-3,5,76.6,Cluster 4: chilibre,"chilibre, personas, contralor, joven, messi",KMeans,8,0.0921
-4,5,49.8,Cluster 5: estudiantes,"estudiantes, clases, caminos, criaderos, aeronaval",KMeans,8,0.0921
-5,3,66.33,Cluster 6: idaan,"idaan, atalaya, agua, director, planta",KMeans,8,0.0921
-6,6,42.17,Cluster 7: rodríguez,"rodríguez, licitaciones, panamá, energía, almacenamiento",KMeans,8,0.0921
-7,5,26.2,Cluster 8: españa,"españa, francia, mundial, final, bellingham",KMeans,8,0.0921
+0,4,36.0,Cluster 1: españa,"españa, mbappé, fuente, mejor, mundial",KMeans,8,0.0621
+1,3,65.33,Cluster 2: contrato,"contrato, minsa, construcción, nuevo, perfumes",KMeans,8,0.0621
+2,6,64.83,Cluster 3: nacional,"nacional, gobierno, asamblea, vagón, alto nivel",KMeans,8,0.0621
+3,2,79.0,Cluster 4: idaan,"idaan, atalaya, agua, pozos, crisis",KMeans,8,0.0621
+4,6,47.0,Cluster 5: méxico,"méxico, licitaciones, bellingham, discurso, nueva",KMeans,8,0.0621
+5,3,44.33,Cluster 6: estudiantes,"estudiantes, clases, mides, iniciativa, udelas",KMeans,8,0.0621
+6,9,61.78,Cluster 7: juicio,"juicio, arte, años, audiencia, aeronaval",KMeans,8,0.0621
+7,6,48.17,Cluster 8: distrito,"distrito, residentes, caminos, criaderos, jornada",KMeans,8,0.0621

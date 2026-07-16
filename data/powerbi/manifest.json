@@ -1,10 +1,10 @@
 {
   "snapshot_mode": "live scraping",
-  "generated_at": "2026-07-16T04:48:44+00:00",
+  "generated_at": "2026-07-16T06:07:59+00:00",
   "workbook": "panama_news_powerbi.xlsx",
   "theme": "panama_news_theme.json",
   "tables": {
-    "FactNews": 89,
+    "FactNews": 245,
     "DimDate": 3,
     "DimSource": 5,
     "DimCategory": 8,
@@ -14,14 +14,14 @@
     "DimCluster": 8,
     "DimAnalysisMethod": 3,
     "MLModelMetrics": 1,
-    "DimRun": 7,
-    "FactSourceRun": 35,
+    "DimRun": 11,
+    "FactSourceRun": 55,
     "SnapshotInfo": 1,
     "LLMInsights": 7
   },
   "model": "FactNews + dimensiones 1:*",
-  "latest_run_id": "RUN-20260716T044235Z-a2581fd5",
-  "history_run_count": 7,
+  "latest_run_id": "RUN-20260716T060749Z-cb34d7e8",
+  "history_run_count": 11,
   "relationships": [
     {
       "from_table": "DimDate",

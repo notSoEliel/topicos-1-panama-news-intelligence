@@ -16,7 +16,7 @@ from openpyxl.worksheet.table import Table, TableStyleInfo
 
 from src.ingestion.sources import APPROVED_SOURCES
 from src.identity import article_key, observation_key
-from src.normalize import clean_text
+from src.normalize import clean_text, normalize_author
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -78,6 +78,7 @@ def build_powerbi_package(
     llm_insight = llm_insight or {}
 
     fact = _fact_news(df)
+    fact["is_latest_published"] = fact["pipeline_run_id"].eq(run_id)
     latest_fact = fact[fact["pipeline_run_id"].eq(run_id)].copy() if not fact.empty else fact
     if latest_fact.empty and run_id == "legacy":
         latest_fact = fact
@@ -108,6 +109,7 @@ def build_powerbi_package(
                 "snapshot_mode": mode,
                 "generated_at": generated_at,
                 "workbook": workbook_path.name,
+                "theme": "panama_news_theme.json",
                 "tables": row_counts,
                 "model": "FactNews + dimensiones 1:*",
                 "latest_run_id": run_id,
@@ -141,6 +143,18 @@ def _text_series(frame: pd.DataFrame, column: str, fallback: object = "", defaul
     return values.astype(str)
 
 
+def _parse_datetime_column(frame: pd.DataFrame, column: str, *, fallback: str | None = None) -> pd.Series:
+    """Parsea columnas con timestamps mixtos sin perder filas por inferencia de formato."""
+
+    values = frame[column] if column in frame else pd.Series(index=frame.index, dtype="object")
+    values = values.reindex(frame.index)
+    if fallback and fallback in frame:
+        fallback_values = frame[fallback].reindex(frame.index)
+        missing = values.isna() | values.astype(str).str.strip().isin({"", "nan", "NaT", "None"})
+        values = values.where(~missing, fallback_values)
+    return pd.to_datetime(values, format="mixed", errors="coerce", utc=True)
+
+
 def _fact_news(df: pd.DataFrame) -> pd.DataFrame:
     if df.empty:
         return pd.DataFrame(
@@ -148,6 +162,7 @@ def _fact_news(df: pd.DataFrame) -> pd.DataFrame:
                 "article_key", "observation_key", "pipeline_run_id", "date_key", "source_key", "category_key", "sentiment_key",
                 "criticality_key", "cluster_key", "analysis_method_key", "title", "url",
                 "canonical_url", "published_at", "published_at_utc", "published_at_panama", "author", "section", "summary", "topics",
+                "is_latest_published",
                 "cluster_label", "cluster_keywords", "severity_score", "urgency_score", "panama_relevance_score",
                 "affected_scope_score", "novelty_score", "max_duplicate_similarity", "alert_priority",
                 "alert_priority_key", "has_priority_alert", "requires_human_review",
@@ -162,9 +177,9 @@ def _fact_news(df: pd.DataFrame) -> pd.DataFrame:
         )
 
     fact = df.copy().reset_index(drop=True)
-    fact["published_at"] = pd.to_datetime(fact.get("published_at"), errors="coerce", utc=True)
-    fact["published_at_utc"] = pd.to_datetime(fact.get("published_at_utc", fact["published_at"]), errors="coerce", utc=True)
-    fact["published_at_panama"] = pd.to_datetime(fact.get("published_at_panama", fact["published_at"]), errors="coerce", utc=True)
+    fact["published_at_utc"] = _parse_datetime_column(fact, "published_at_utc", fallback="published_at")
+    fact["published_at_panama"] = _parse_datetime_column(fact, "published_at_panama", fallback="published_at_utc")
+    fact["published_at"] = _parse_datetime_column(fact, "published_at", fallback="published_at_utc")
     fact["date_key"] = pd.to_numeric(fact["published_at_panama"].dt.strftime("%Y%m%d"), errors="coerce").astype("Int64")
     fact["pipeline_run_id"] = _text_series(fact, "pipeline_run_id", "legacy", default="legacy")
     fact["source_key"] = _text_series(fact, "source_key", fact.get("source", ""))
@@ -188,7 +203,7 @@ def _fact_news(df: pd.DataFrame) -> pd.DataFrame:
     fact["published_at"] = fact["published_at"].dt.strftime("%Y-%m-%dT%H:%M:%S%z")
     fact["published_at_utc"] = fact["published_at_utc"].dt.strftime("%Y-%m-%dT%H:%M:%S%z")
     fact["published_at_panama"] = fact["published_at_panama"].dt.strftime("%Y-%m-%dT%H:%M:%S%z")
-    fact["author"] = fact.get("author", "Redaccion").fillna("Redaccion").map(clean_text)
+    fact["author"] = _text_series(fact, "author", "No identificado").map(normalize_author)
     fact["section"] = fact.get("category_original", "General").fillna("General").map(clean_text)
     fact["summary"] = fact.get("summary", fact.get("description", "")).fillna("").map(clean_text)
     fact["topics"] = fact.get("topics_text", "").fillna("").map(clean_text)

@@ -28,12 +28,33 @@ MOJIBAKE = {
     "Â": "",
 }
 
+ESCAPED_UNICODE = re.compile(r"\\u([0-9a-fA-F]{4})")
+
 
 def clean_text(value: object) -> str:
     text = " ".join(str(value or "").split())
     for broken, fixed in MOJIBAKE.items():
         text = text.replace(broken, fixed)
+    text = ESCAPED_UNICODE.sub(lambda match: chr(int(match.group(1), 16)), text)
+    text = text.replace(r"\/", "/")
     return text
+
+
+def normalize_author(value: object) -> str:
+    """Conserva el nombre visible y elimina correo, handles y separadores editoriales."""
+
+    author = clean_text(value)
+    if not author:
+        return "No identificado"
+    author = re.split(r"\s*(?:/|\||·|;)\s*|@", author, maxsplit=1)[0].strip()
+    if len(author) < 2 or not re.search(r"[A-Za-zÁÉÍÓÚáéíóúÑñ]", author):
+        return "No identificado"
+    folded = author.casefold().replace("ó", "o").replace("é", "e")
+    if folded in {"redaccion", "redacción", "redaccion efe", "redacción efe"}:
+        return "Redacción EFE" if "efe" in folded else "Redacción"
+    if folded == "afp":
+        return "AFP"
+    return author or "No identificado"
 
 
 PANAMA_TZ = ZoneInfo("America/Panama")
@@ -63,9 +84,9 @@ def normalize_article(raw: dict) -> dict:
     url = clean_text(raw.get("canonical_url")) or clean_text(raw.get("url"))
     published_at = parse_date(raw.get("published_at"))
     category_original = clean_text(raw.get("section")) or section_from_url(url)
-    author = clean_text(raw.get("author")) or "Redaccion"
+    author = normalize_author(raw.get("author"))
     if len(author) > 80:
-        author = "Redaccion"
+        author = "No identificado"
     return {
         "title": title,
         "source": clean_text(raw.get("source")),

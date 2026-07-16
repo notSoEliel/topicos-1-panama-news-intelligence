@@ -6,11 +6,13 @@ from pathlib import Path
 import pandas as pd
 from openpyxl import load_workbook
 from streamlit.testing.v1 import AppTest
+from scrapy.http import TextResponse
 
 from src.analysis.data_assistant import answer_data_question
-from src.normalize import normalize_article, parse_date
+from src.normalize import normalize_article, normalize_author, parse_date
 from src.pipeline import run_pipeline
-from src.powerbi.export import build_powerbi_package
+from src.powerbi.export import _fact_news, build_powerbi_package
+from src.ingestion.spiders.news_spider import ApprovedNewsSpider
 
 
 class SemesterRequirementsTest(unittest.TestCase):
@@ -38,6 +40,27 @@ class SemesterRequirementsTest(unittest.TestCase):
         self.assertEqual(parsed.isoformat(), "2026-07-15T13:00:00+00:00")
         article = normalize_article({"title": "Prueba", "url": "https://example.com/a"})
         self.assertIsNone(article["published_at"])
+
+    def test_author_and_mixed_timestamp_normalization(self):
+        self.assertEqual(normalize_author(r"Redacci\u00f3n EFE \/ nacion.pa@epasa.com \/ @PanamaAmerica"), "Redacción EFE")
+        self.assertEqual(normalize_author(r"Cristabel Escala \/cescala@epasa.com \/ @PanamaAmerica"), "Cristabel Escala")
+        self.assertEqual(normalize_author("["), "No identificado")
+        self.assertEqual(normalize_author(None), "No identificado")
+        sample = self.result.df.head(2).copy()
+        sample["published_at"] = ["2026-07-03T09:10:00", "2026-07-15T11:43:00+00:00"]
+        sample["published_at_utc"] = [None, "2026-07-15T11:43:00+00:00"]
+        fact = _fact_news(sample)
+        self.assertTrue(fact["published_at"].notna().all())
+        self.assertTrue(fact["published_at_utc"].notna().all())
+        self.assertTrue(fact["date_key"].notna().all())
+
+    def test_jsonld_author_list_extracts_person_name(self):
+        response = TextResponse(
+            url="https://example.com/articulo",
+            body=b'<script type="application/ld+json">[{"@type":"NewsArticle","author":[{"@type":"Person","name":"Gabriela S. Herrera"}]}]</script>',
+            encoding="utf-8",
+        )
+        self.assertEqual(ApprovedNewsSpider()._jsonld_article(response)["author"], "Gabriela S. Herrera")
 
     def test_assistant_uses_controlled_data_query(self):
         response = answer_data_question(self.result.df, "¿Cuántas noticias críticas hay?", prefer_groq=False)
@@ -79,6 +102,7 @@ class SemesterRequirementsTest(unittest.TestCase):
             self.assertIn("critical_alert_value", fact.columns)
             self.assertIn("alert_priority", fact.columns)
             self.assertIn("observation_key", fact.columns)
+            self.assertIn("is_latest_published", fact.columns)
             self.assertTrue(fact["observation_key"].is_unique)
             self.assertIn("negative_sentiment_value", fact.columns)
             self.assertEqual(package.row_counts["FactNews"], len(self.result.df))

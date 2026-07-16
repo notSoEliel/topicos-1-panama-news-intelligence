@@ -12,6 +12,7 @@ El pipeline genera un snapshot reproducible en `data/powerbi/`:
 - `panama_news_theme.json`: tema visual reproducible para aplicar la estética Midnight Luxury Newsroom.
 - `HANDOFF_COMPUTER_USE.md`: contexto completo y prompt para terminar la publicación en Power BI Web con otra tarea.
 - `DimRun.csv`: una fila por corrida publicada, con `is_latest_published`.
+- `FactNews.csv`: incluye `is_latest_published` para identificar el corte actual aun al inspeccionar el CSV sin navegar la relacion.
 - `FactSourceRun.csv`: cobertura y frescura por fuente y corrida.
 
 ## Carga en Power BI web

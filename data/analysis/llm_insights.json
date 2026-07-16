@@ -1,13 +1,13 @@
 {
   "headline": "Monitoreo de Noticias Panameñas - Alerta Crítica",
-  "executive_summary": "El monitoreo revela una alta concentración de noticias negativas, particularmente en fuentes como Panama America, Mi Diario y Metro Libre. Se identifican riesgos significativos relacionados con ataques violentos, problemas hídricos y fraudes fiscales. La Fiscalía está investigando una red de fraude en la DGI a través del análisis de mensajes de Whatsapp.",
+  "executive_summary": "El monitoreo revela una alta concentración de noticias negativas, particularmente en fuentes como Panama America, Mi Diario y Metro Libre. Se identifican riesgos significativos relacionados con ataques violentos, problemas hídricos y disputas laborales. La situación crítica se agrava por la operación a niveles críticos de plantas potabilizadoras y protestas médicas.",
   "top_risk_source": "Panama America",
   "top_topic": "Crimen y Seguridad",
   "critical_alerts": 17,
   "recommended_questions": [
-    "¿Cuáles son los factores que contribuyen al alto riesgo asociado con las noticias provenientes de Mi Diario?",
-    "¿Qué medidas específicas se están tomando para abordar la problemática de la sequía en Chame?",
-    "¿Cuál es el alcance total de la red de fraude investigada por la Fiscalía y cuántos individuos adicionales podrían estar involucrados?"
+    "¿Cuáles son las causas subyacentes del aumento en los ataques violentos reportados?",
+    "¿Qué medidas específicas se están tomando para abordar la crisis hídrica en Chame?",
+    "¿Cuál es el impacto de las protestas médicas en la atención al paciente y qué soluciones propone el CSS y Minsa?"
   ],
   "provider": "ollama:gemma3:4b",
   "status": "LLM operativo",
@@ -15,7 +15,7 @@
     "1cb966b1c9fcbf22",
     "486107f853234e0a",
     "a97c06ef4be5b4a4",
-    "d910f191b760a668",
+    "bd3d8b90d8b2799a",
     "0cc772cc0db14907"
   ]
 }
