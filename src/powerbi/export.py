@@ -320,6 +320,7 @@ def _ml_metrics_table(metrics: dict) -> pd.DataFrame:
                 "n_samples": metrics.get("n_samples", 0),
                 "n_features": metrics.get("n_features", 0),
                 "candidate_k": ", ".join(map(str, metrics.get("candidate_k", []))),
+                "quality_label": metrics.get("quality_label", "no evaluable"),
             }
         ]
     )

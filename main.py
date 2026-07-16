@@ -247,7 +247,8 @@ with tabs[1]:
         f"Modelo: {result.ml_metrics.get('algorithm', 'KMeans')} · "
         f"k seleccionado: {result.ml_metrics.get('selected_k', 0)} · "
         f"silhouette: {result.ml_metrics.get('silhouette_score', 'n/d')} · "
-        f"features TF-IDF: {result.ml_metrics.get('n_features', 0)}"
+        f"features TF-IDF: {result.ml_metrics.get('n_features', 0)} · "
+        f"calidad: {result.ml_metrics.get('quality_label', 'n/d')}"
     )
     st.plotly_chart(cluster_chart(filtered), width="stretch")
     st.dataframe(

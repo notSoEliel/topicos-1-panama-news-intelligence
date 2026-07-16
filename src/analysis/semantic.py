@@ -41,6 +41,7 @@ def analyze_semantics(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
             "candidate_k": [],
             "cluster_sizes": {},
             "cluster_keywords": {},
+            "quality_label": "no evaluable",
         }
     result = df.copy()
     empty_text = pd.Series("", index=result.index, dtype="string")
@@ -81,6 +82,7 @@ def analyze_semantics(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
             "candidate_k": [],
             "cluster_sizes": {"0": 1},
             "cluster_keywords": {"0": str(result.iloc[0].get("topics_text", ""))},
+            "quality_label": "no evaluable",
         }
 
     vectorizer = TfidfVectorizer(
@@ -91,7 +93,7 @@ def analyze_semantics(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
         token_pattern=r"(?u)\b[a-zA-ZáéíóúñÁÉÍÓÚÑ]{4,}\b",
     )
     matrix = vectorizer.fit_transform(texts)
-    candidate_k = list(range(2, min(5, len(result) - 1) + 1))
+    candidate_k = list(range(2, min(8, len(result) - 1) + 1))
     scored_models = []
     for candidate in candidate_k:
         model = KMeans(n_clusters=candidate, random_state=7, n_init=20)
@@ -158,8 +160,19 @@ def analyze_semantics(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
         "candidate_k": candidate_k,
         "cluster_sizes": {str(int(cluster_id)): int(sum(labels == cluster_id)) for cluster_id in sorted(set(labels))},
         "cluster_keywords": keywords_by_cluster,
+        "quality_label": _cluster_quality(selected_silhouette),
     }
     return result, metrics
+
+
+def _cluster_quality(score: float | None) -> str:
+    if score is None:
+        return "no evaluable"
+    if score >= 0.5:
+        return "fuerte"
+    if score >= 0.25:
+        return "moderada"
+    return "debil; interpretar con revision humana"
 
 
 def add_semantic_features(df: pd.DataFrame) -> pd.DataFrame:
