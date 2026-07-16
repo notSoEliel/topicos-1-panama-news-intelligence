@@ -1,2 +1,2 @@
 ﻿snapshot_mode,pipeline_run_id,generated_at,window_hours,article_count,source_count,published_from,published_to,data_label
-live scraping,RUN-20260716T041824Z-ff2cf08a,2026-07-16T04:18:30+00:00,72,8,4,2026-07-14,2026-07-15,snapshot live scraping
+live scraping,RUN-20260716T042105Z-892c21cc,2026-07-16T04:21:12+00:00,72,8,4,2026-07-14,2026-07-15,snapshot live scraping

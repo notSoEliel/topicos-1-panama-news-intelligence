@@ -1,9 +1,9 @@
-﻿title,source,cluster_id,cluster_label,cluster_keywords,semantic_score,is_possible_duplicate
-"Argentina vs. España, final del Mundial y Francia e Inglaterra pelearán por el tercer puesto",La Prensa,1,Cluster 2: argentina,"argentina, inglaterra, final, españa, hacer",0.157,False
-Lautaro Martínez: ‘Siempre soñé con hacer este gol’,La Prensa,1,Cluster 2: argentina,"argentina, inglaterra, final, españa, hacer",0.157,False
-Director de la AAUD defiende recolección de basura en San Miguelito ante ola de quejas de residentes,Panama America,2,Cluster 3: vagón,"vagón, casco, residentes, casco antiguo, antiguo",0.029,False
-'Guardianes de la Historia': El nuevo pabellón en Panamá que preserva el recuerdo del Holocausto,Panama America,2,Cluster 3: vagón,"vagón, casco, residentes, casco antiguo, antiguo",0.022,False
-Continúan los casos de robos y hurtos en el Casco Antiguo,Metro Libre,2,Cluster 3: vagón,"vagón, casco, residentes, casco antiguo, antiguo",0.042,False
-Operativos nacionales contra venta clandestina de lotería llegan a Cerro Batea,Mi Diario,0,Cluster 1: lotería,"lotería, liang, liang zhang, zhang, nacional",0.038,False
-"Liang Zhang, empresario chino procesado por fraude millonario",Metro Libre,0,Cluster 1: lotería,"lotería, liang, liang zhang, zhang, nacional",0.038,False
-Vecinos se unen para construirle una casa a una pareja de campesinos en Chitra,Mi Diario,2,Cluster 3: vagón,"vagón, casco, residentes, casco antiguo, antiguo",0.042,False
+﻿article_key,title,source,cluster_id,cluster_label,cluster_keywords,semantic_score,is_possible_duplicate
+159b3079609d69cf,"Argentina vs. España, final del Mundial y Francia e Inglaterra pelearán por el tercer puesto",La Prensa,1,Cluster 2: argentina,"argentina, inglaterra, final, españa, hacer",0.157,False
+f245c230cce97957,Lautaro Martínez: ‘Siempre soñé con hacer este gol’,La Prensa,1,Cluster 2: argentina,"argentina, inglaterra, final, españa, hacer",0.157,False
+fbed13d27af066c8,Director de la AAUD defiende recolección de basura en San Miguelito ante ola de quejas de residentes,Panama America,2,Cluster 3: vagón,"vagón, casco, residentes, casco antiguo, antiguo",0.029,False
+6f9123e940eac4ff,'Guardianes de la Historia': El nuevo pabellón en Panamá que preserva el recuerdo del Holocausto,Panama America,2,Cluster 3: vagón,"vagón, casco, residentes, casco antiguo, antiguo",0.022,False
+48baa3102bc4d1fc,Continúan los casos de robos y hurtos en el Casco Antiguo,Metro Libre,2,Cluster 3: vagón,"vagón, casco, residentes, casco antiguo, antiguo",0.042,False
+35474829d5c24319,Operativos nacionales contra venta clandestina de lotería llegan a Cerro Batea,Mi Diario,0,Cluster 1: lotería,"lotería, liang, liang zhang, zhang, nacional",0.038,False
+1c44cdea162f33e7,"Liang Zhang, empresario chino procesado por fraude millonario",Metro Libre,0,Cluster 1: lotería,"lotería, liang, liang zhang, zhang, nacional",0.038,False
+87c554117f688e60,Vecinos se unen para construirle una casa a una pareja de campesinos en Chitra,Mi Diario,2,Cluster 3: vagón,"vagón, casco, residentes, casco antiguo, antiguo",0.042,False
