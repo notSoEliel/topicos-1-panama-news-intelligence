@@ -187,7 +187,7 @@ Detalle completo: [ML/NLP semantico](../pipeline/semantic_ml.md).
 
 ## Modelo estrella y Power BI
 
-El pipeline genera una `FactNews` y las dimensiones `DimDate`, `DimSource`, `DimCategory`, `DimSentiment`, `DimCriticality`, `DimCluster` y `DimAnalysisMethod`. Tambien exporta `MLModelMetrics` y `SnapshotInfo` como contexto desacoplado.
+El pipeline genera una `FactNews` y las dimensiones `DimDate`, `DimSource`, `DimCategory`, `DimSentiment`, `DimCriticality`, `DimAlertPriority`, `DimCluster`, `DimAnalysisMethod` y `DimRun`. `FactSourceRun` registra frescura por fuente y corrida. Tambien exporta `MLModelMetrics`, `SnapshotInfo` y `LLMInsights` como contexto auditable.
 
 El workbook y el diseño del reporte estan en `data/powerbi/` y `docs/powerbi/`. Power BI usa un snapshot documentado; no se presenta como refresh automatico.
 
@@ -222,7 +222,7 @@ La trazabilidad se logra con:
 - trace log del pipeline
 - `analysis_method`
 - `extraction_method`
-- estado por fuente
+- estado por fuente y corrida
 
 Esto permite defender que cada resultado tiene origen y metodo identificable.
 
@@ -243,7 +243,7 @@ uv run streamlit run main.py
 - Ollama requiere servicio local.
 - La heuristica no entiende contexto profundo.
 - TF-IDF mide similitud lexical.
-- KMeans puede variar con datasets pequenos.
+- KMeans puede variar con datasets pequenos y un silhouette bajo debe interpretarse como agrupacion exploratoria.
 
 Detalle: [Limitaciones y riesgos](../defense/limitations_and_risks.md).
 

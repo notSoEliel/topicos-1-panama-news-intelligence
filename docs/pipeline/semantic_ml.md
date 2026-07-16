@@ -29,7 +29,7 @@ El campo `semantic_score` representa la mayor similitud de una noticia contra ot
 
 ## KMeans
 
-KMeans agrupa noticias por cercania semantica. Se evalua `k` entre 2 y 5 y se selecciona el valor con mayor silhouette score. Esto evita justificar el numero de grupos solo por una regla arbitraria y deja evidencia de la decision en `data/analysis/ml_metrics.json` y `data/powerbi/MLModelMetrics.csv`.
+KMeans agrupa noticias por cercania semantica. Se evalua `k` entre 2 y 8, limitado por el tamaño del corte, y se selecciona el valor con mayor silhouette score. Esto evita justificar el numero de grupos solo por una regla arbitraria y deja evidencia de la decision en `data/analysis/ml_metrics.json` y `data/powerbi/MLModelMetrics.csv`.
 
 El modelo usa `random_state=7` y `n_init=20` para que el resultado sea reproducible. En datasets con una sola noticia se conserva un tema unico y se informa que no existe silhouette score.
 
@@ -48,4 +48,4 @@ La capa ML permite:
 
 ## Resultados
 
-El pipeline exporta `cluster_assignments.csv` con la asignacion de cada noticia y las metricas del modelo. El silhouette score se interpreta como separacion relativa de los grupos; un valor bajo indica que las noticias comparten vocabulario entre clusters y debe explicarse como una agrupacion exploratoria, no como una clasificacion definitiva.
+El pipeline exporta `cluster_assignments.csv` con la asignacion de cada noticia y las metricas del modelo. `quality_label` clasifica el resultado como fuerte, moderada, débil o no evaluable. El silhouette score se interpreta como separacion relativa de los grupos; un valor bajo indica que las noticias comparten vocabulario entre clusters y debe explicarse como una agrupacion exploratoria, no como una clasificacion definitiva.

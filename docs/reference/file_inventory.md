@@ -18,6 +18,8 @@ Fecha de referencia: 3 de julio de 2026.
 |---|---|
 | `src/pipeline.py` | Orquestador principal. Ejecuta modo demo/offline o live scraping, llama analisis LLM/fallback, agrega NLP semantico y genera el snapshot Power BI. |
 | `src/normalize.py` | Limpia texto, repara mojibake, parsea fechas y normaliza articulos a un contrato comun. |
+| `src/identity.py` | Genera identidades estables de artículos y observaciones históricas. |
+| `src/run_store.py` | Archiva corridas, conserva historial y publica paquetes validados. |
 | `src/charts.py` | Construye graficos Plotly: riesgo por fuente, matriz fuente-categoria-sentimiento, clusters y temas emergentes. |
 
 ## `src/audit/`
@@ -50,7 +52,7 @@ Fecha de referencia: 3 de julio de 2026.
 
 | Archivo | Funcion |
 |---|---|
-| `export.py` | Construye FactNews, dimensiones, workbook Excel, CSVs, metricas ML y metadata del snapshot. |
+| `export.py` | Construye FactNews, dimensiones, workbook Excel, CSVs, metricas ML, historial y metadata del snapshot. |
 
 ## `src/ui/`
 

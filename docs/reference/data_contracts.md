@@ -14,6 +14,9 @@ Definido en `src/pipeline.py`.
 | `analysis_mode` | `str` | Metodo real de analisis usado: Groq, Ollama o heuristica. |
 | `ml_metrics` | `dict` | k seleccionado, silhouette, inercia, features y tamanos de cluster. |
 | `powerbi_manifest` | `dict` | Rutas, tablas y modo del snapshot exportado para Power BI. |
+| `run_id` | `str` | Identificador único de la corrida, visible en trace y Power BI. |
+| `source_coverage` | `pandas.DataFrame` | Articulos, frescura, ventana y estado por fuente. |
+| `validation` | `dict` | Gates que determinan si la corrida puede publicarse. |
 
 ## Articulo normalizado
 
@@ -27,6 +30,8 @@ Producido por `normalize_article` en `src/normalize.py`.
 | `url` | URL canonical o URL de origen. |
 | `canonical_url` | URL canonica. |
 | `published_at` | Fecha ISO parseada. |
+| `published_at_utc` | Fecha normalizada a UTC. |
+| `published_at_panama` | Fecha convertida a la zona horaria de Panama. |
 | `category_original` | Seccion original o inferida. |
 | `author` | Autor o `Redaccion`. |
 | `text` | Cuerpo textual. |
@@ -44,8 +49,13 @@ Agregados por `enrich_articles`.
 | `category` | Categoria normalizada: Politica, Economia, Seguridad, etc. |
 | `sentiment` | `positivo`, `neutral` o `negativo`. |
 | `sentiment_score` | Puntaje numerico de -1 a 1. |
-| `criticality` | `baja`, `media` o `alta`. |
+| `criticality` | `bajo`, `moderado`, `alto` o `critico`. |
 | `risk_score` | Indice de riesgo de 0 a 100. |
+| `severity_score`, `urgency_score`, `panama_relevance_score`, `affected_scope_score` | Componentes auditables del riesgo. |
+| `alert_priority` | `P1`, `P2`, `P3` o `informativa`. |
+| `has_priority_alert` | Verdadero para P1/P2. |
+| `requires_human_review` | Marca de revisión humana para P1/P2. |
+| `article_key` | Identidad estable de la URL canonica. |
 | `topics` | Lista de temas detectados. |
 | `topics_text` | Temas como texto para UI. |
 | `summary` | Resumen de la noticia. |
@@ -65,6 +75,8 @@ Agregados por `add_semantic_features`.
 | `similar_articles` | Titulos similares segun similitud coseno. |
 | `semantic_score` | Mayor similitud contra otra noticia. |
 | `is_possible_duplicate` | `True` si `semantic_score >= 0.72`. |
+| `max_duplicate_similarity` | Mayor similitud coseno observada. |
+| `novelty_score` | Novedad derivada de la similitud. |
 
 ## Salidas de evidencia
 
