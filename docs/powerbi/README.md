@@ -5,6 +5,7 @@ El pipeline genera un snapshot reproducible en `data/powerbi/`:
 - `panama_news_powerbi.xlsx`: libro con todas las tablas del modelo.
 - CSV individual por tabla.
 - `manifest.json`: modo, fecha y cantidad de filas.
+- `manifest.json` también lista `latest_run_id`, cantidad de corridas históricas y las relaciones del modelo.
 - `MLModelMetrics.csv`: resultados de KMeans.
 - `SnapshotInfo.csv`: identificacion del corte cargado.
 - `LLMInsights.csv`: resumen ejecutivo, indicadores y preguntas sugeridas generadas por el proveedor LLM.
@@ -22,14 +23,14 @@ El pipeline genera un snapshot reproducible en `data/powerbi/`:
 7. Crear las medidas de `medidas.dax` en `FactNews`.
 8. Construir las paginas descritas en `reporte_web.md` y aplicar el layout visual de `reporte_layout.md`.
 
-## Evidencia de publicacion
+## Estado de publicación web
 
-La carga inicial fue verificada en el workspace institucional `Semestral Topicos 1`, pero su primer diseño web era una prueba mínima de conexión y no debe presentarse como la versión final del dashboard.
+El workbook local actual fue generado y validado con una corrida live de Scrapy + Ollama. La carga o reemplazo del informe en Power BI web es una acción manual del usuario porque Power BI web no ejecuta el pipeline local automáticamente. El informe web existente debe considerarse una publicación anterior hasta importar este workbook y construir o revisar las visuales del blueprint.
 
 - Modelo semantico publicado: `Panama News Intelligence Model`.
 - Informe publicado: `Panama News Intelligence Semestral`.
-- El informe conserva seis páginas nombradas. La página ejecutiva fue ajustada para incluir métricas y gráficos; las páginas restantes deben mantenerse con el mismo criterio de densidad visual descrito en `reporte_layout.md`.
-- El detalle de las relaciones activas verificadas en la vista de modelo está en `modelo_estrella.md`.
+- El blueprint objetivo define seis páginas con al menos cuatro visuales legibles y dos interacciones verificables por página.
+- El detalle de las relaciones a crear está en `modelo_estrella.md` y también en `data/powerbi/manifest.json`.
 
 El snapshot no contiene la clave de Groq. Los campos analíticos y `LLMInsights` son resultados calculados localmente por el pipeline y conservan `analysis_method`/`provider` para distinguir Groq, Ollama y heurística.
 

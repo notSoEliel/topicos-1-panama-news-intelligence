@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+import json
 from pathlib import Path
 
 import pandas as pd
@@ -82,6 +83,10 @@ class SemesterRequirementsTest(unittest.TestCase):
             self.assertEqual(package.row_counts["FactNews"], len(self.result.df))
             insights = pd.read_csv(Path(directory) / "LLMInsights.csv")
             self.assertTrue((insights["evidence_count"] <= len(self.result.df)).all())
+
+            manifest = json.loads((Path(directory) / "manifest.json").read_text(encoding="utf-8"))
+            self.assertTrue(any(item["to_table"] == "FactNews" for item in manifest["relationships"]))
+            self.assertEqual(manifest["latest_run_id"], self.result.run_id)
 
     def test_source_audit_records_manual_final_selection(self):
         audit = pd.read_csv(Path("data/audit/source_scores.csv"))

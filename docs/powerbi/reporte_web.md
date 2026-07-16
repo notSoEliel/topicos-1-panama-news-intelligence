@@ -47,16 +47,16 @@ El informe debe permitir responder en una sola sesión: cuánto se capturó, qu�
 - `Run ID`, modo demo/live y estado de publicación.
 - Indicador visible de modo (`live scraping` o `demo/offline`) y fecha del snapshot.
 
-## Publicacion verificada
+## Estado de publicación
 
-La publicación inicial fue verificada en el workspace institucional `Semestral Topicos 1` el 2026-07-10.
+La publicación inicial del modelo anterior fue verificada en el workspace institucional `Semestral Topicos 1` el 2026-07-10. El workbook actual es un artefacto live validado localmente y requiere importación manual para que estas visuales existan en el informe web.
 
 - Modelo semantico: `Panama News Intelligence Model`.
 - Informe: `Panama News Intelligence Semestral`.
 - Enlace del informe: `https://app.powerbi.com/groups/63bc986a-c749-4e61-810b-9651793a90a9/reports/666d8dee-2d7a-4967-9143-e79979823f77?experience=power-bi`.
 - Enlace del modelo: `https://app.powerbi.com/groups/63bc986a-c749-4e61-810b-9651793a90a9/datasets/aec495c7-696e-4f34-aee4-7b5c75c617dd/details?experience=power-bi`.
 - Paginas creadas: `Resumen Ejecutivo`, `Temas y Clusters`, `Modelo ML`, `Riesgo Ejecutivo`, `Alertas Criticas` y `Fuentes y Cobertura`.
-- El modelo contiene `FactNews`, las dimensiones del modelo estrella, `MLModelMetrics` y `SnapshotInfo`.
-- La versión inicial contenía una tabla de noticias, un gráfico de distribución por cluster, una tarjeta de silhouette score, una tarjeta de riesgo promedio, una tabla de alertas y un gráfico de cobertura por fuente. Esa composición era funcional pero visualmente insuficiente; el layout objetivo está en `reporte_layout.md`.
+- El modelo actual contiene `FactNews`, las dimensiones del modelo estrella, `DimRun`, `FactSourceRun`, `MLModelMetrics`, `SnapshotInfo` y `LLMInsights`.
+- La versión inicial contenía una tabla de noticias, un gráfico de distribución por cluster, una tarjeta de silhouette score, una tarjeta de riesgo promedio, una tabla de alertas y un gráfico de cobertura por fuente. Esa composición era funcional pero visualmente insuficiente; el layout objetivo está en `reporte_layout.md` y todavía debe aplicarse al informe web.
 
-La vista de modelo de Power BI fue verificada en modo de edición y muestra las relaciones principales de `FactNews` con las dimensiones. `LLMInsights`, `MLModelMetrics` y `SnapshotInfo` son tablas de contexto y no deben crear rutas ambiguas en el modelo.
+Las relaciones propuestas están verificadas en el manifiesto local y en `modelo_estrella.md`; deben revisarse en la vista de modelo después de importar el workbook actual. `LLMInsights`, `MLModelMetrics` y `SnapshotInfo` son tablas de contexto y no deben crear rutas ambiguas en el modelo.

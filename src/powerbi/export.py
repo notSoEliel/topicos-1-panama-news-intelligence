@@ -21,6 +21,19 @@ from src.normalize import clean_text
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_OUTPUT_DIR = ROOT / "data" / "powerbi"
+MODEL_RELATIONSHIPS = [
+    {"from_table": "DimDate", "from_column": "date_key", "to_table": "FactNews", "to_column": "date_key"},
+    {"from_table": "DimSource", "from_column": "source_key", "to_table": "FactNews", "to_column": "source_key"},
+    {"from_table": "DimCategory", "from_column": "category_key", "to_table": "FactNews", "to_column": "category_key"},
+    {"from_table": "DimSentiment", "from_column": "sentiment_key", "to_table": "FactNews", "to_column": "sentiment_key"},
+    {"from_table": "DimCriticality", "from_column": "criticality_key", "to_table": "FactNews", "to_column": "criticality_key"},
+    {"from_table": "DimAlertPriority", "from_column": "alert_priority_key", "to_table": "FactNews", "to_column": "alert_priority_key"},
+    {"from_table": "DimCluster", "from_column": "cluster_key", "to_table": "FactNews", "to_column": "cluster_key"},
+    {"from_table": "DimAnalysisMethod", "from_column": "analysis_method_key", "to_table": "FactNews", "to_column": "analysis_method_key"},
+    {"from_table": "DimRun", "from_column": "pipeline_run_id", "to_table": "FactNews", "to_column": "pipeline_run_id"},
+    {"from_table": "DimRun", "from_column": "pipeline_run_id", "to_table": "FactSourceRun", "to_column": "pipeline_run_id"},
+    {"from_table": "DimSource", "from_column": "source_key", "to_table": "FactSourceRun", "to_column": "source_key"},
+]
 
 
 @dataclass
@@ -97,6 +110,9 @@ def build_powerbi_package(
                 "workbook": workbook_path.name,
                 "tables": row_counts,
                 "model": "FactNews + dimensiones 1:*",
+                "latest_run_id": run_id,
+                "history_run_count": int(len(tables["DimRun"])),
+                "relationships": MODEL_RELATIONSHIPS,
             },
             ensure_ascii=False,
             indent=2,
