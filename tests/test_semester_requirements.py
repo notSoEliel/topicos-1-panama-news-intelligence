@@ -62,6 +62,7 @@ class SemesterRequirementsTest(unittest.TestCase):
                 "DimCriticality": "criticality_key",
                 "DimCluster": "cluster_key",
                 "DimAnalysisMethod": "analysis_method_key",
+                "DimAlertPriority": "alert_priority_key",
             }.items():
                 values = pd.read_csv(Path(directory) / f"{dimension}.csv")[key].astype(str)
                 self.assertTrue(values.is_unique, dimension)
@@ -69,6 +70,7 @@ class SemesterRequirementsTest(unittest.TestCase):
             workbook = load_workbook(package.workbook_path, read_only=True)
             self.assertIn("FactNews", workbook.sheetnames)
             self.assertIn("DimSource", workbook.sheetnames)
+            self.assertIn("DimAlertPriority", workbook.sheetnames)
             self.assertIn("LLMInsights", workbook.sheetnames)
             self.assertIn("DimRun", workbook.sheetnames)
             self.assertIn("FactSourceRun", workbook.sheetnames)

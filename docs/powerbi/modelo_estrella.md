@@ -11,6 +11,7 @@ flowchart TD
   F --> D5[DimCriticality]
   F --> D6[DimCluster]
   F --> D7[DimAnalysisMethod]
+  F --> D8[DimAlertPriority]
   F --> R[DimRun]
   SR[FactSourceRun] --> R
   SR --> D2
@@ -25,6 +26,7 @@ Relaciones, todas de uno a muchos desde la dimension hacia la fact:
 - `DimCriticality[criticality_key]` -> `FactNews[criticality_key]`
 - `DimCluster[cluster_key]` -> `FactNews[cluster_key]`
 - `DimAnalysisMethod[analysis_method_key]` -> `FactNews[analysis_method_key]`
+- `DimAlertPriority[alert_priority_key]` -> `FactNews[alert_priority_key]`
 - `DimRun[pipeline_run_id]` -> `FactNews[pipeline_run_id]`
 - `DimRun[pipeline_run_id]` -> `FactSourceRun[pipeline_run_id]`
 - `DimSource[source_key]` -> `FactSourceRun[source_key]`

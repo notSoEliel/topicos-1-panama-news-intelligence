@@ -74,7 +74,7 @@ def build_powerbi_package(
     tables["DimRun"] = _run_table(run_id, mode, generated_at, window_hours, run_history)
     tables["FactSourceRun"] = _source_run_table(source_coverage, run_id, generated_at)
     tables["SnapshotInfo"] = _snapshot_table(latest_fact, mode, generated_at, run_id, window_hours)
-    tables["LLMInsights"] = _llm_insights_table(llm_insight, mode, generated_at, len(latest_fact))
+    tables["LLMInsights"] = _llm_insights_table(llm_insight, mode, generated_at, len(latest_fact), run_id)
 
     files = []
     row_counts = {}
@@ -134,7 +134,7 @@ def _fact_news(df: pd.DataFrame) -> pd.DataFrame:
                 "canonical_url", "published_at", "published_at_utc", "published_at_panama", "author", "section", "summary", "topics",
                 "cluster_label", "cluster_keywords", "severity_score", "urgency_score", "panama_relevance_score",
                 "affected_scope_score", "novelty_score", "max_duplicate_similarity", "alert_priority",
-                "has_priority_alert", "requires_human_review",
+                "alert_priority_key", "has_priority_alert", "requires_human_review",
                 "extraction_method", "analysis_method", "analysis_reason", "alert_reason",
                 "article_count", "risk_score", "sentiment_score",
                 "semantic_score", "word_count", "is_possible_duplicate", "has_critical_alert",
@@ -185,6 +185,7 @@ def _fact_news(df: pd.DataFrame) -> pd.DataFrame:
     for field in ["severity_score", "urgency_score", "panama_relevance_score", "affected_scope_score", "novelty_score", "max_duplicate_similarity"]:
         fact[field] = pd.to_numeric(fact.get(field, 0), errors="coerce").fillna(0)
     fact["alert_priority"] = _text_series(fact, "alert_priority", "informativa", default="informativa")
+    fact["alert_priority_key"] = fact["alert_priority"]
     fact["has_priority_alert"] = fact.get("has_priority_alert", fact["alert_priority"].isin({"P1", "P2"})).fillna(False).astype(bool)
     fact["requires_human_review"] = fact.get("requires_human_review", fact["has_priority_alert"]).fillna(False).astype(bool)
     fact["article_count"] = 1
@@ -221,7 +222,7 @@ def _fact_news(df: pd.DataFrame) -> pd.DataFrame:
         "canonical_url", "published_at", "published_at_utc", "published_at_panama", "author", "section", "summary", "topics",
         "cluster_label", "cluster_keywords", "severity_score", "urgency_score", "panama_relevance_score",
         "affected_scope_score", "novelty_score", "max_duplicate_similarity", "alert_priority",
-        "has_priority_alert", "requires_human_review",
+        "alert_priority_key", "has_priority_alert", "requires_human_review",
         "extraction_method", "analysis_method", "analysis_reason", "alert_reason",
         "article_count", "risk_score", "sentiment_score",
         "semantic_score", "word_count", "is_possible_duplicate", "has_critical_alert",
@@ -278,6 +279,8 @@ def _dimensions(fact: pd.DataFrame, mode: str, generated_at: str, ml_metrics: di
     sentiment_dim = pd.DataFrame({"sentiment_key": sentiments, "sentiment": sentiments})
     criticalities = ["bajo", "moderado", "alto", "critico"]
     criticality_dim = pd.DataFrame({"criticality_key": criticalities, "criticality": criticalities})
+    priorities = ["P1", "P2", "P3", "informativa"]
+    priority_dim = pd.DataFrame({"alert_priority_key": priorities, "alert_priority": priorities})
     methods = ["Groq", "Ollama", "Heuristica"]
     method_dim = pd.DataFrame({"analysis_method_key": methods, "analysis_method": methods})
 
@@ -311,6 +314,7 @@ def _dimensions(fact: pd.DataFrame, mode: str, generated_at: str, ml_metrics: di
         "DimCategory": category_dim,
         "DimSentiment": sentiment_dim,
         "DimCriticality": criticality_dim,
+        "DimAlertPriority": priority_dim,
         "DimCluster": cluster_dim,
         "DimAnalysisMethod": method_dim,
     }
@@ -333,7 +337,7 @@ def _ml_metrics_table(metrics: dict) -> pd.DataFrame:
     )
 
 
-def _llm_insights_table(insight: dict, mode: str, generated_at: str, article_count: int) -> pd.DataFrame:
+def _llm_insights_table(insight: dict, mode: str, generated_at: str, article_count: int, run_id: str) -> pd.DataFrame:
     provider = str(insight.get("provider", "sin proveedor"))
     status = str(insight.get("status", "sin generar"))
     evidence_keys = [str(value) for value in insight.get("evidence_article_keys", []) if str(value).strip()]
@@ -381,6 +385,7 @@ def _llm_insights_table(insight: dict, mode: str, generated_at: str, article_cou
                 "provider": provider,
                 "status": status,
                 "snapshot_mode": mode,
+                "pipeline_run_id": run_id,
                 "generated_at": generated_at,
             }
             for row in rows
