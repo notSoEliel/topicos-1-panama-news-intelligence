@@ -368,6 +368,7 @@ def _llm_insights_table(insight: dict, mode: str, generated_at: str, article_cou
             {
                 **row,
                 "evidence_count": article_count,
+                "evidence_article_keys": ", ".join(map(str, insight.get("evidence_article_keys", []))),
                 "provider": provider,
                 "status": status,
                 "snapshot_mode": mode,

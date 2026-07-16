@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import json
 import os
+import hashlib
+from datetime import datetime, timezone
+from pathlib import Path
 from collections import Counter
 from typing import Any, Callable
 
@@ -18,6 +21,10 @@ from src.normalize import clean_text
 
 
 load_dotenv()
+
+ROOT = Path(__file__).resolve().parents[2]
+ANALYSIS_CACHE = ROOT / "data" / "cache" / "analysis"
+CACHE_VERSION = "analysis-v2"
 
 
 def analyze_article(article: dict, prefer_groq: bool = True, allow_ollama: bool = True) -> dict:
@@ -49,10 +56,54 @@ def enrich_articles(
         if progress:
             title = clean_text(article.get("title", ""))[:64] or "articulo sin titulo"
             progress(f"Analizando noticia {index}/{total}: {title}")
-        analysis = analyze_article(article, prefer_groq=prefer_groq, allow_ollama=allow_ollama)
+        cached = _read_cached_analysis(article, prefer_groq=prefer_groq, allow_ollama=allow_ollama)
+        if cached is not None:
+            analysis = cached
+            if progress:
+                progress(f"Cache LLM: reutilizando análisis de noticia {index}/{total}")
+        else:
+            analysis = analyze_article(article, prefer_groq=prefer_groq, allow_ollama=allow_ollama)
+            if str(analysis.get("analysis_method", "")).startswith(("groq:", "ollama:")):
+                _write_cached_analysis(article, analysis, prefer_groq=prefer_groq, allow_ollama=allow_ollama)
         topics = analysis.get("topics", [])
         enriched.append({**article, **analysis, "topics_text": ", ".join(topics if isinstance(topics, list) else [str(topics)])})
     return enriched
+
+
+def _cache_key(article: dict, *, prefer_groq: bool, allow_ollama: bool) -> str:
+    payload = {
+        "version": CACHE_VERSION,
+        "prefer_groq": prefer_groq,
+        "allow_ollama": allow_ollama,
+        "groq_model": os.getenv("GROQ_MODEL", "llama-3.1-8b-instant"),
+        "ollama_model": os.getenv("OLLAMA_MODEL", "gemma3:4b"),
+        "title": article.get("title", ""),
+        "description": article.get("description", ""),
+        "text": article.get("text", ""),
+        "section": article.get("category_original", ""),
+    }
+    raw = json.dumps(payload, ensure_ascii=False, sort_keys=True).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()
+
+
+def _read_cached_analysis(article: dict, *, prefer_groq: bool, allow_ollama: bool) -> dict | None:
+    path = ANALYSIS_CACHE / f"{_cache_key(article, prefer_groq=prefer_groq, allow_ollama=allow_ollama)}.json"
+    if not path.exists():
+        return None
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        return payload.get("analysis") if isinstance(payload.get("analysis"), dict) else None
+    except (OSError, json.JSONDecodeError):
+        return None
+
+
+def _write_cached_analysis(article: dict, analysis: dict, *, prefer_groq: bool, allow_ollama: bool) -> None:
+    ANALYSIS_CACHE.mkdir(parents=True, exist_ok=True)
+    path = ANALYSIS_CACHE / f"{_cache_key(article, prefer_groq=prefer_groq, allow_ollama=allow_ollama)}.json"
+    path.write_text(
+        json.dumps({"cached_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "analysis": analysis}, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
 
 
 def generate_executive_insight(
@@ -95,7 +146,8 @@ def _insight_prompt(df: pd.DataFrame) -> str:
         .round(2)
         .to_dict("records")
     )
-    top_articles = work.nlargest(5, "risk_score")[["title", "source", "risk_score"]].fillna("").to_dict("records")
+    top_columns = [column for column in ["article_key", "title", "source", "risk_score"] if column in work]
+    top_articles = work.nlargest(5, "risk_score")[top_columns].fillna("").to_dict("records")
     evidence = json.dumps(
         {
             "article_count": int(len(work)),
@@ -163,6 +215,7 @@ def _local_executive_insight(df: pd.DataFrame) -> dict[str, Any]:
             "recommended_questions": [],
             "provider": "heuristica_local",
             "status": "fallback local explicable",
+            "evidence_article_keys": [],
         }
 
     work = df.copy()
@@ -195,6 +248,7 @@ def _local_executive_insight(df: pd.DataFrame) -> dict[str, Any]:
         ],
         "provider": "heuristica_local",
         "status": "fallback local explicable",
+        "evidence_article_keys": work.nlargest(5, "risk_score").get("article_key", pd.Series(dtype=str)).fillna("").astype(str).tolist(),
     }
 
 
@@ -217,6 +271,7 @@ def _merge_insight(fallback: dict[str, Any], parsed: dict[str, Any], method: str
         "recommended_questions": [_text(item, "") for item in questions[:3] if _text(item, "")],
         "provider": method,
         "status": "LLM operativo",
+        "evidence_article_keys": fallback.get("evidence_article_keys", []),
     }
 
 
