@@ -102,6 +102,15 @@ class SemesterRequirementsTest(unittest.TestCase):
         self.assertEqual([button.label for button in app.button[:2]], ["Ejecutar monitoreo", "Limpiar resultado"])
         self.assertTrue(any("no corre automaticamente" in item.value.lower() for item in app.markdown))
 
+    def test_streamlit_demo_requires_explicit_publication(self):
+        app = AppTest.from_file("main.py").run(timeout=30)
+        app.toggle[1].set_value(False)
+        app.toggle[2].set_value(False)
+        app.button[0].click().run(timeout=30)
+        self.assertFalse(app.exception)
+        self.assertTrue(any(button.label == "Publicar snapshot Power BI" for button in app.button))
+        self.assertTrue(any(status.label == "Monitoreo listo" for status in app.status))
+
 
 if __name__ == "__main__":
     unittest.main()
