@@ -1,13 +1,13 @@
 {
   "headline": "Monitoreo de Noticias Panameñas - Alerta Crítica",
-  "executive_summary": "El monitoreo revela una alta concentración de noticias negativas, particularmente en fuentes como Panama America, Mi Diario y Metro Libre. Se identifican riesgos significativos relacionados con ataques violentos, problemas hídricos y disputas laborales. La situación crítica se agrava por la operación a niveles críticos de plantas potabilizadoras y protestas médicas.",
-  "top_risk_source": "Panama America",
-  "top_topic": "Crimen y Seguridad",
-  "critical_alerts": 17,
+  "executive_summary": "El monitoreo revela un alto riesgo asociado a diversas noticias, particularmente aquellas provenientes de 'Mi Diario' y 'Panama America'. Se identifican temas críticos como ataques violentos, problemas hídricos y protestas médicas. La situación presenta una alta concentración de noticias negativas y alertas críticas en múltiples fuentes.",
+  "top_risk_source": "Mi Diario",
+  "top_topic": "Violencia y Crimen",
+  "critical_alerts": 21,
   "recommended_questions": [
-    "¿Cuáles son las causas subyacentes del aumento en los ataques violentos reportados?",
+    "¿Cuáles son las causas subyacentes del aumento de la violencia reportada?",
     "¿Qué medidas específicas se están tomando para abordar la crisis hídrica en Chame?",
-    "¿Cuál es el impacto de las protestas médicas en la atención al paciente y qué soluciones propone el CSS y Minsa?"
+    "¿Cuál es el impacto de las protestas médicas en la atención al paciente?"
   ],
   "provider": "ollama:gemma3:4b",
   "status": "LLM operativo",
@@ -16,6 +16,6 @@
     "486107f853234e0a",
     "a97c06ef4be5b4a4",
     "bd3d8b90d8b2799a",
-    "0cc772cc0db14907"
+    "d44b67ef65040033"
   ]
 }

@@ -1,9 +1,9 @@
 {
   "algorithm": "KMeans",
   "selected_k": 8,
-  "silhouette_score": 0.0621,
-  "inertia": 28.1097,
-  "n_samples": 39,
+  "silhouette_score": 0.0694,
+  "inertia": 36.6146,
+  "n_samples": 49,
   "n_features": 700,
   "candidate_k": [
     2,
@@ -15,24 +15,24 @@
     8
   ],
   "cluster_sizes": {
-    "0": 4,
-    "1": 3,
-    "2": 6,
-    "3": 2,
-    "4": 6,
-    "5": 3,
-    "6": 9,
-    "7": 6
+    "0": 9,
+    "1": 9,
+    "2": 5,
+    "3": 5,
+    "4": 5,
+    "5": 2,
+    "6": 7,
+    "7": 7
   },
   "cluster_keywords": {
-    "0": "españa, mbappé, fuente, mejor, mundial",
-    "1": "contrato, minsa, construcción, nuevo, perfumes",
-    "2": "nacional, gobierno, asamblea, vagón, alto nivel",
-    "3": "idaan, atalaya, agua, pozos, crisis",
-    "4": "méxico, licitaciones, bellingham, discurso, nueva",
-    "5": "estudiantes, clases, mides, iniciativa, udelas",
-    "6": "juicio, arte, años, audiencia, aeronaval",
-    "7": "distrito, residentes, caminos, criaderos, jornada"
+    "0": "mundial, mejor, años, españa, fuente",
+    "1": "nacional, seguridad, gobierno, presidente, méxico",
+    "2": "estudiantes, seminario, udelas, iniciativa, clases",
+    "3": "panamá, calles, trabajadores, verde, alerta verde",
+    "4": "distrito, idaan, atalaya, discurso, agua",
+    "5": "entrega, tarjetas, pase, ifarhu, pago",
+    "6": "audiencia, presunta, caminos, peculado, personas",
+    "7": "contrato, minsa, salud, ministerio salud, criaderos"
   },
   "quality_label": "debil; interpretar con revision humana"
 }
