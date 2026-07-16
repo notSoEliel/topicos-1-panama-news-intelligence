@@ -49,7 +49,7 @@ El informe debe permitir responder en una sola sesión: cuánto se capturó, qu�
 
 ## Estado de publicación
 
-La publicación inicial del modelo anterior fue verificada en el workspace institucional `Semestral Topicos 1` el 2026-07-10. El workbook actual es un artefacto live validado localmente y requiere importación manual para que estas visuales existan en el informe web.
+La publicación inicial del modelo anterior fue verificada en el workspace institucional `Semestral Topicos 1` el 2026-07-10. En la rama `snowflake-integracion`, el origen objetivo es el esquema `SNOWFLAKE_LEARNING_DB.PANAMA_NEWS`; el workbook actual queda como artefacto de respaldo.
 
 - Modelo semantico: `Panama News Intelligence Model`.
 - Informe: `Panama News Intelligence Semestral`.

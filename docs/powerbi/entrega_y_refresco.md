@@ -31,14 +31,17 @@ El `10` significa hasta 10 articulos por fuente durante la demo. El orden de ana
 
 La corrida respeta robots.txt, usa cache, espera entre solicitudes, limita retries y deja trazabilidad en `data/analysis/`.
 
-## Actualizar Power BI web
+## Actualizar Power BI web desde Snowflake
 
-Regenerar el archivo local no cambia automaticamente un modelo que ya fue importado en Power BI web. Despues de regenerar:
+La rama `snowflake-integracion` publica primero en Snowflake. Después de una nueva corrida:
 
-1. Cargar el nuevo `panama_news_powerbi.xlsx` en el workspace, o reemplazar/refrescar el origen del modelo existente.
-2. Confirmar que aparezcan `LLMInsights`, `DimRun` y `FactSourceRun`, y que `FactNews` incluya `critical_alert_value`, `negative_sentiment_value`, `analysis_provider`, `alert_priority` y `observation_key`.
-3. Aplicar las medidas de `medidas.dax`.
-4. Revisar las interacciones y visuales usando `reporte_layout.md`.
+1. Ejecutar la publicación desde Streamlit o `publish_run_to_snowflake`.
+2. En Power BI, refrescar el modelo Snowflake `SNOWFLAKE_LEARNING_DB.PANAMA_NEWS`.
+3. Confirmar que aparezcan `LLMInsights`, `DimRun` y `FactSourceRun`, y que `FactNews` incluya `critical_alert_value`, `negative_sentiment_value`, `analysis_provider`, `alert_priority` y `observation_key`.
+4. Aplicar las medidas de `medidas.dax`.
+5. Revisar las interacciones y visuales usando `reporte_layout.md`.
+
+El workbook local solo se usa como respaldo cuando se necesita una importación basada en archivo.
 
 Si el reporte sigue mostrando solamente columnas antiguas como `Heuristica`, se esta viendo el modelo importado anterior, no el snapshot actual.
 

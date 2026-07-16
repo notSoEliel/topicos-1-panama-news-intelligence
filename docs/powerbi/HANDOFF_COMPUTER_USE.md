@@ -10,7 +10,7 @@ Ruta absoluta:
 
 `/Users/eliel/Downloads/7mo Semestre/TE1/TE1-Semestral`
 
-La aplicacion operativa es Streamlit. Power BI consume un snapshot publicado por Streamlit; Power BI no ejecuta Scrapy ni Ollama automaticamente.
+La aplicacion operativa es Streamlit. En `snowflake-integracion`, Streamlit publica el modelo en Snowflake y Power BI consume `SNOWFLAKE_LEARNING_DB.PANAMA_NEWS`; Power BI no ejecuta Scrapy ni Ollama automaticamente. El workbook local es respaldo.
 
 ## Estado implementado y verificado
 
@@ -41,7 +41,7 @@ La aplicacion operativa es Streamlit. Power BI consume un snapshot publicado por
 ## Trabajo pendiente en Power BI Web
 
 1. Usar la sesion ya autenticada de Brave/Power BI Web.
-2. Subir `data/powerbi/panama_news_powerbi.xlsx` a OneDrive o SharePoint si el tenant no acepta rutas locales.
+2. Conectar el modelo semántico al conector Snowflake usando `am56580.mexico-central.azure.snowflakecomputing.com`, base `SNOWFLAKE_LEARNING_DB`, esquema `PANAMA_NEWS` y warehouse `TE1_WH`. Usar el workbook solo si se requiere el flujo alternativo por archivo.
 3. Importarlo en el workspace `Semestral Topicos 1`.
 4. Verificar las tablas y crear/revisar las relaciones de `manifest.json`.
 5. Importar `panama_news_theme.json` desde **Vista > Temas > Examinar temas**.
