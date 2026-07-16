@@ -91,7 +91,8 @@ def run_pipeline(
             source_coverage=source_coverage,
             validation=validation,
         )
-        archive_run(result)
+        if mode == "live scraping":
+            archive_run(result)
         return result
 
     df = df.copy()
@@ -144,7 +145,8 @@ def run_pipeline(
         source_coverage=source_coverage,
         validation=_validate_result(analyzed, source_coverage),
     )
-    archive_run(result)
+    if mode == "live scraping":
+        archive_run(result)
     if export_powerbi:
         from src.run_store import publish_run
 

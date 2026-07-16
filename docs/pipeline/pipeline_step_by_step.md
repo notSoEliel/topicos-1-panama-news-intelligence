@@ -72,7 +72,7 @@ Los análisis exitosos de Groq u Ollama se guardan en `data/cache/analysis/` con
 
 ## Paso 6: Validación, publicación y modelo estrella
 
-Después del análisis, `PipelineResult` valida filas, URLs únicas, fechas válidas, cobertura y método de análisis. Streamlit archiva el borrador y deja la publicación como acción explícita. Al publicar, se actualizan `FactNews`, dimensiones, `DimRun`, `FactSourceRun`, `MLModelMetrics`, `SnapshotInfo` y `LLMInsights` en `data/powerbi/`.
+Después del análisis, `PipelineResult` valida filas, URLs únicas, fechas válidas, cobertura y método de análisis. Las corridas live quedan archivadas como borradores trazables; el modo demo permanece en memoria para no contaminar `data/runs`. La publicación sigue siendo una acción explícita y actualiza `FactNews`, dimensiones, `DimRun`, `FactSourceRun`, `MLModelMetrics`, `SnapshotInfo` y `LLMInsights` en `data/powerbi/`.
 
 El workbook se carga como snapshot documentado en Power BI web mediante OneDrive/SharePoint. Power BI no vuelve a ejecutar Scrapy ni llama al LLM por sí solo; una nueva corrida se hace en Streamlit y luego se vuelve a publicar el workbook.
 

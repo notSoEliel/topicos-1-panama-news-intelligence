@@ -170,6 +170,13 @@ class SemesterRequirementsTest(unittest.TestCase):
         self.assertEqual([button.label for button in app.button[:2]], ["Ejecutar monitoreo", "Limpiar resultado"])
         self.assertTrue(any("no corre automaticamente" in item.value.lower() for item in app.markdown))
 
+    def test_demo_pipeline_does_not_persist_run_history(self):
+        run_root = Path("data/runs")
+        before = {path.name for path in run_root.iterdir() if path.is_dir()} if run_root.exists() else set()
+        run_pipeline(demo_offline=True, use_groq=False, allow_ollama=False, export_powerbi=False)
+        after = {path.name for path in run_root.iterdir() if path.is_dir()} if run_root.exists() else set()
+        self.assertEqual(after, before)
+
     def test_streamlit_demo_requires_explicit_publication(self):
         app = AppTest.from_file("main.py").run(timeout=30)
         app.toggle[1].set_value(False)
