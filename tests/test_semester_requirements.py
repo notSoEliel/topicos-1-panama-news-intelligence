@@ -96,6 +96,14 @@ class SemesterRequirementsTest(unittest.TestCase):
         self.assertTrue(selected["final_selection_reason"].astype(str).str.len().gt(20).all())
         self.assertTrue({"html_stability", "content_quality", "structured_metadata"}.issubset(audit.columns))
 
+    def test_powerbi_executive_pages_pin_latest_snapshot(self):
+        dax = Path("docs/powerbi/medidas.dax").read_text(encoding="utf-8")
+        layout = Path("docs/powerbi/reporte_layout.md").read_text(encoding="utf-8")
+        self.assertIn("Noticias Corte Actual", dax)
+        self.assertIn("DimRun[is_latest_published] = TRUE()", dax)
+        self.assertIn("Filtro de página obligatorio", layout)
+        self.assertIn("DimRun[is_latest_published] = TRUE()", layout)
+
     def test_streamlit_opens_in_preparation_state(self):
         app = AppTest.from_file("main.py").run(timeout=30)
         self.assertFalse(app.exception)
