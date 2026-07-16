@@ -1,5 +1,33 @@
 -- Medidas principales para FactNews
 
+-- Las paginas ejecutivas deben usar el corte publicado mas reciente.
+-- El modelo conserva historico para comparar corridas, pero no debe duplicar
+-- KPIs del resumen al mezclar snapshots.
+
+Noticias Corte Actual =
+CALCULATE(
+    [Total Noticias],
+    DimRun[is_latest_published] = TRUE()
+)
+
+Riesgo Promedio Corte Actual =
+CALCULATE(
+    [Riesgo Promedio],
+    DimRun[is_latest_published] = TRUE()
+)
+
+Alertas P1 P2 Corte Actual =
+CALCULATE(
+    [Noticias Criticas],
+    DimRun[is_latest_published] = TRUE()
+)
+
+Tasa Negativa Corte Actual =
+CALCULATE(
+    [Tasa Sentimiento Negativo],
+    DimRun[is_latest_published] = TRUE()
+)
+
 Total Noticias = SUM(FactNews[article_count])
 
 Fuentes Activas = DISTINCTCOUNT(FactNews[source_key])

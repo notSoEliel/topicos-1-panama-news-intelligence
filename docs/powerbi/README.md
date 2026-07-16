@@ -23,6 +23,8 @@ El pipeline genera un snapshot reproducible en `data/powerbi/`:
 7. Crear las medidas de `medidas.dax` en `FactNews`.
 8. Construir las paginas descritas en `reporte_web.md` y aplicar el layout visual de `reporte_layout.md`.
 
+En las páginas ejecutivas aplica el filtro `DimRun[is_latest_published] = TRUE()` o usa las medidas con sufijo `Corte Actual`. El historial no se elimina: se analiza por separado en la página de trazabilidad.
+
 ## Estado de publicación web
 
 El workbook local actual fue generado y validado con una corrida live de Scrapy + Ollama. La carga o reemplazo del informe en Power BI web es una acción manual del usuario porque Power BI web no ejecuta el pipeline local automáticamente. El informe web existente debe considerarse una publicación anterior hasta importar este workbook y construir o revisar las visuales del blueprint.

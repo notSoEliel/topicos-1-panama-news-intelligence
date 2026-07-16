@@ -4,6 +4,8 @@ Este es el criterio de aceptación visual para Power BI web. El canvas no debe d
 
 ## Página 1: Resumen Ejecutivo
 
+Filtro de página obligatorio: `DimRun[is_latest_published] = TRUE()`. El historial se conserva para la página de trazabilidad y comparaciones, pero los KPIs ejecutivos deben representar un solo corte.
+
 Fila superior: tarjetas `Total Noticias`, `Fuentes Activas`, `Riesgo Promedio`, `Noticias Críticas`, `Tasa Sentimiento Negativo` y `Proveedor LLM del corte`.
 
 Fila central izquierda: columnas de riesgo promedio por `DimSource[source]`. Fila central derecha: dona o columnas de noticias por `DimCriticality[criticality]`.
