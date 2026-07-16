@@ -34,12 +34,15 @@ class SnowflakeConfig:
 
     @classmethod
     def from_env(cls) -> "SnowflakeConfig":
-        required = {name: os.getenv(name, "").strip() for name in ("SNOWFLAKE_ACCOUNT", "SNOWFLAKE_USER", "SNOWFLAKE_WAREHOUSE", "SNOWFLAKE_DATABASE")}
-        missing = [name for name, value in required.items() if not value]
+        env_values = {name: os.getenv(name, "").strip() for name in ("SNOWFLAKE_ACCOUNT", "SNOWFLAKE_USER", "SNOWFLAKE_WAREHOUSE", "SNOWFLAKE_DATABASE")}
+        missing = [name for name, value in env_values.items() if not value]
         if missing:
             raise ValueError(f"Faltan variables Snowflake: {', '.join(missing)}")
         return cls(
-            **required,
+            account=env_values["SNOWFLAKE_ACCOUNT"],
+            user=env_values["SNOWFLAKE_USER"],
+            warehouse=env_values["SNOWFLAKE_WAREHOUSE"],
+            database=env_values["SNOWFLAKE_DATABASE"],
             schema=os.getenv("SNOWFLAKE_SCHEMA", "PANAMA_NEWS").strip() or "PANAMA_NEWS",
             role=os.getenv("SNOWFLAKE_ROLE", "").strip() or None,
             authenticator=os.getenv("SNOWFLAKE_AUTHENTICATOR", "externalbrowser").strip() or "externalbrowser",

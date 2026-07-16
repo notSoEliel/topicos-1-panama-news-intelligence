@@ -5,11 +5,11 @@ La aplicación continúa siendo local: Scrapy obtiene noticias, Groq es el prove
 ## Configuración
 
 1. Copia `.env.example` a `.env`.
-2. Completa `SNOWFLAKE_ACCOUNT`, `SNOWFLAKE_USER`, `SNOWFLAKE_WAREHOUSE` y `SNOWFLAKE_DATABASE`.
+2. Completa `SNOWFLAKE_ACCOUNT`, `SNOWFLAKE_USER`, `SNOWFLAKE_WAREHOUSE` y `SNOWFLAKE_DATABASE`. En esta cuenta, el identificador confirmado para el conector es `am56580.mexico-central.azure`, el usuario `ELIEL`, el warehouse `TE1_WH` y la base `USER$ELIEL`.
 3. Deja `SNOWFLAKE_AUTHENTICATOR=externalbrowser`; el primer acceso abrirá el navegador para autenticación.
 4. Ejecuta `uv sync` y luego `uv run python scripts/snowflake_healthcheck.py`.
 
-El warehouse recomendado para esta etapa es `X-SMALL` con auto-suspend de 60 segundos. El script crea el esquema `PANAMA_NEWS`, el registro de publicaciones y las tablas del paquete estrella sin borrar datos existentes.
+El warehouse recomendado para esta etapa es `X-SMALL` con auto-suspend de 60 segundos. El script crea el esquema `PANAMA_NEWS`, el registro de publicaciones y las tablas del paquete estrella sin borrar datos existentes. Para evitar múltiples ventanas de autenticación, la cuenta debe tener `ALLOW_ID_TOKEN = TRUE`; se puede revisar con `SHOW PARAMETERS LIKE 'ALLOW_ID_TOKEN' IN ACCOUNT`.
 
 ## Publicación
 
