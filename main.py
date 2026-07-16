@@ -149,6 +149,16 @@ if "result" not in st.session_state:
 result = st.session_state["result"]
 df = result.df.copy()
 hero(result.mode, result.analysis_mode)
+st.caption(
+    f"Run ID: {result.run_id} · {len(df)} noticias · "
+    f"{int(result.source_coverage['articles_extracted'].gt(0).sum()) if not result.source_coverage.empty else 0}/{len(result.source_coverage)} fuentes con datos"
+)
+st.caption(
+    " · ".join(
+        f"{name}: {'OK' if passed else 'pendiente'}"
+        for name, passed in result.validation.get("checks", {}).items()
+    )
+)
 
 if result.powerbi_manifest:
     workbook_path = Path(result.powerbi_manifest.get("workbook_path", ""))
@@ -166,6 +176,14 @@ if df.empty:
     st.error("No hay datos disponibles. Activa modo demo/offline o revisa el trace del scraping vivo.")
     render_trace(result.trace)
     st.stop()
+
+stale_sources = result.source_coverage.loc[result.source_coverage["is_stale"]].copy() if "is_stale" in result.source_coverage else pd.DataFrame()
+if not stale_sources.empty:
+    st.warning(
+        "Hay fuentes sin cobertura reciente en la ventana configurada: "
+        + ", ".join(stale_sources["source_key"].astype(str))
+        + ". El resultado permanece visible y trazable; no se completaron datos con noticias antiguas."
+    )
 
 with st.sidebar:
     st.header("Publicacion")
@@ -221,7 +239,7 @@ if filtered.empty:
     render_trace(result.trace)
     st.stop()
 
-tabs = st.tabs(["Resumen", "Clusters", "Alertas", "Noticias", "Asistente de datos", "Estado fuentes", "Trace Log"])
+tabs = st.tabs(["Resumen", "Clusters", "Alertas", "Noticias", "Asistente de datos", "Estado fuentes", "Historial", "Trace Log"])
 
 with tabs[0]:
     insight = result.llm_insight or {}
@@ -306,8 +324,31 @@ with tabs[4]:
 with tabs[5]:
     st.dataframe(result.source_coverage, width="stretch", hide_index=True)
     st.dataframe(source_status(filtered), width="stretch", hide_index=True)
-    st.dataframe(filtered[["source", "extraction_method", "analysis_method", "category", "sentiment", "criticality", "risk_score"]], width="stretch", hide_index=True)
+    audit_path = Path(__file__).resolve().parent / "data" / "powerbi" / "DimSource.csv"
+    if audit_path.exists():
+        audit_columns = ["source_key", "source", "audit_score", "recommendation", "final_selection", "final_selection_reason"]
+        audit_frame = pd.read_csv(audit_path)
+        st.subheader("Decisión de fuentes")
+        st.dataframe(audit_frame[[column for column in audit_columns if column in audit_frame]], width="stretch", hide_index=True)
+    st.dataframe(filtered[["source", "extraction_method", "analysis_method", "category", "sentiment", "criticality", "alert_priority", "risk_score"]], width="stretch", hide_index=True)
 
 with tabs[6]:
+    st.subheader("Corridas publicadas")
+    runs_path = Path(__file__).resolve().parent / "data" / "powerbi" / "DimRun.csv"
+    coverage_path = Path(__file__).resolve().parent / "data" / "powerbi" / "FactSourceRun.csv"
+    if runs_path.exists():
+        runs = pd.read_csv(runs_path)
+        st.dataframe(runs.sort_values("generated_at_utc", ascending=False), width="stretch", hide_index=True)
+        latest = runs.loc[runs["is_latest_published"].astype(str).str.lower().eq("true")]
+        if not latest.empty:
+            st.info(f"El corte más reciente publicado es {latest.iloc[0]['pipeline_run_id']}. Power BI consume este historial como snapshot; no ejecuta Scrapy automáticamente.")
+    if coverage_path.exists():
+        history_coverage = pd.read_csv(coverage_path)
+        st.subheader("Frescura por fuente y corrida")
+        st.dataframe(history_coverage.sort_values(["pipeline_run_id", "source_key"]), width="stretch", hide_index=True)
+    else:
+        st.info("Todavía no existe historial publicado.")
+
+with tabs[7]:
     st.caption(f"Run ID: {result.run_id} · modo: {result.mode} · estado: {'publicable' if result.validation.get('publishable') else 'requiere revisión'}")
     render_trace(result.trace)

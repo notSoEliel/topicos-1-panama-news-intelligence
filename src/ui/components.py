@@ -32,7 +32,7 @@ def render_alerts(alerts: list[dict]) -> None:
             f"""
 <div class="card alert-card">
   <strong><a href="{html.escape(str(alert.get('url', '')))}" target="_blank">{html.escape(str(alert.get('title', '')))}</a></strong>
-  <div class="meta">{html.escape(str(alert.get('source', '')))} · {html.escape(str(alert.get('category', '')))} · riesgo {html.escape(str(alert.get('risk_score', '')))}</div>
+  <div class="meta">{html.escape(str(alert.get('source', '')))} · {html.escape(str(alert.get('category', '')))} · {html.escape(str(alert.get('alert_priority', 'informativa')))} · riesgo {html.escape(str(alert.get('risk_score', '')))}</div>
   <div class="meta">{html.escape(str(alert.get('reason', '')))}</div>
 </div>
             """,
