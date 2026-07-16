@@ -53,6 +53,7 @@ RSS no es fallback automatico. El dataset local solo se usa cuando el usuario ac
 uv run python -m compileall src main.py
 uv run python -m src.audit.run_source_audit
 uv run python -m src.ingestion.run_scrapy
+uv run python scripts/validate_deliverable.py
 ```
 
 ## Variables

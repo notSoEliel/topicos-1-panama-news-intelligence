@@ -43,3 +43,9 @@ La entrega usa snapshot documentado. El flujo recomendado es ejecutar desde Stre
 ```
 
 Con `GROQ_API_KEY`, el orden es Groq -> Ollama -> heurística; sin la clave, el orden es Ollama -> heurística. Después se reemplaza el libro en OneDrive/Power BI web y se conserva la fecha de `SnapshotInfo`. Power BI no ejecuta Scrapy ni llama al LLM por sí solo.
+
+Antes de importar el libro, validar el entregable localmente:
+
+```bash
+uv run python scripts/validate_deliverable.py
+```
