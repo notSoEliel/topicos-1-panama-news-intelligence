@@ -33,6 +33,8 @@ Relaciones, todas de uno a muchos desde la dimension hacia la fact:
 
 `MLModelMetrics`, `SnapshotInfo` y `LLMInsights` son tablas de contexto para mostrar calidad, origen y explicación del corte sin crear rutas ambiguas. `FactSourceRun` tiene granularidad fuente por corrida y permite analizar frescura sin mezclarla con el volumen de noticias.
 
+Las columnas `*_key` son claves naturales de cada dominio, no etiquetas duplicadas por error: `source_key` solo se relaciona con la fuente y `category_key` solo con la categoría. Aunque una clave y su etiqueta puedan tener el mismo texto (por ejemplo, `Seguridad`), pertenecen a dimensiones distintas y no deben relacionarse entre sí. Para este proyecto se conservan así para mantener claves legibles y reproducibles; las relaciones siguen usando la columna `*_key` de su propia dimensión.
+
 ## Granularidad
 
 `FactNews` tiene granularidad de observación de noticia en el corte actual. `article_key` identifica la URL canónica y `observation_key` identifica esa noticia dentro de un `pipeline_run_id`; `FactNewsHistory.csv` conserva las observaciones de corridas anteriores para trazabilidad. `article_count` siempre vale 1 y permite calcular volumen con una medida estable.

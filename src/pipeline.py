@@ -47,7 +47,7 @@ def load_demo_dataset() -> pd.DataFrame:
 def run_pipeline(
     source_keys: list[str] | None = None,
     limit_per_source: int = 10,
-    demo_offline: bool = True,
+    demo_offline: bool = False,
     use_groq: bool = True,
     allow_ollama: bool = True,
     export_powerbi: bool = True,

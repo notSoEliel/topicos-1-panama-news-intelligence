@@ -2,6 +2,7 @@ import tempfile
 import unittest
 import json
 import subprocess
+from types import SimpleNamespace
 from pathlib import Path
 from unittest.mock import patch
 
@@ -14,6 +15,7 @@ from src.analysis.data_assistant import answer_data_question
 from src.normalize import clean_text, normalize_article, normalize_author, parse_date
 from src.pipeline import run_pipeline
 from src.powerbi.export import _fact_news, build_powerbi_package
+from src.run_store import publish_run_to_snowflake
 from src.ingestion.spiders.news_spider import ApprovedNewsSpider
 from src.ingestion import run_scrapy
 from src.ingestion.sources import APPROVED_SOURCES
@@ -177,7 +179,12 @@ class SemesterRequirementsTest(unittest.TestCase):
         app = AppTest.from_file("main.py").run(timeout=30)
         self.assertFalse(app.exception)
         self.assertEqual([button.label for button in app.button[:2]], ["Ejecutar monitoreo", "Limpiar resultado"])
+        self.assertFalse(app.toggle[0].value)
         self.assertTrue(any("no corre automaticamente" in item.value.lower() for item in app.markdown))
+
+    def test_demo_publication_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "live scraping"):
+            publish_run_to_snowflake(SimpleNamespace(mode="demo/offline"))
 
     def test_demo_pipeline_does_not_persist_run_history(self):
         run_root = Path("data/runs")
@@ -188,6 +195,7 @@ class SemesterRequirementsTest(unittest.TestCase):
 
     def test_streamlit_demo_requires_explicit_publication(self):
         app = AppTest.from_file("main.py").run(timeout=30)
+        app.toggle[0].set_value(True)
         app.toggle[1].set_value(False)
         app.toggle[2].set_value(False)
         app.button[0].click().run(timeout=30)

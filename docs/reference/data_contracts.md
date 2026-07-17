@@ -10,7 +10,7 @@ Definido en `src/pipeline.py`.
 |---|---|---|
 | `df` | `pandas.DataFrame` | Dataset final enriquecido. |
 | `trace` | `list[str]` | Registro de pasos ejecutados. |
-| `mode` | `str` | `demo/offline` o `live scraping`. |
+| `mode` | `str` | `live scraping` por defecto; `demo/offline` solo cuando se solicita explícitamente. |
 | `analysis_mode` | `str` | Metodo real de analisis usado: Groq, Ollama o heuristica. |
 | `ml_metrics` | `dict` | k seleccionado, silhouette, inercia, features y tamanos de cluster. |
 | `powerbi_manifest` | `dict` | Rutas, tablas y modo del snapshot exportado para Power BI. |

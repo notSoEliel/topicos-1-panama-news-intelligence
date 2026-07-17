@@ -544,13 +544,13 @@ if __name__ == "__main__":
     from src.pipeline import run_pipeline
 
     parser = argparse.ArgumentParser(description="Genera el paquete reproducible para Power BI.")
-    parser.add_argument("--live", action="store_true", help="Ejecuta el scraping live antes de exportar.")
+    parser.add_argument("--demo", action="store_true", help="Usa el dataset demo/offline de forma explícita.")
     parser.add_argument("--limit", type=int, default=10, help="Maximo de URLs por fuente.")
     parser.add_argument("--no-groq", action="store_true", help="No intentar Groq aunque exista una clave.")
     parser.add_argument("--no-ollama", action="store_true", help="Desactivar Ollama y usar heuristica si Groq no responde.")
     args = parser.parse_args()
     package = run_pipeline(
-        demo_offline=not args.live,
+        demo_offline=args.demo,
         limit_per_source=args.limit,
         use_groq=not args.no_groq,
         allow_ollama=not args.no_ollama,

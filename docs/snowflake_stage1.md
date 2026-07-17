@@ -15,7 +15,19 @@ Si el healthcheck devuelve `390190 ... SAML Identity Provider account parameter`
 
 ## Publicación
 
-Desde Streamlit se ejecuta una corrida, se revisan los gates y se pulsa **Publicar snapshot Power BI**. La aplicación archiva la corrida en `data/runs/`, genera el mismo contrato de tablas documentado para Power BI y lo carga en Snowflake dentro de una transacción. Repetir el mismo `run_id` reemplaza esa corrida y no duplica sus hechos.
+Desde Streamlit se ejecuta una corrida live, se revisan los gates y se pulsa **Publicar snapshot Power BI**. La aplicación archiva la corrida en `data/runs/<pipeline_run_id>/`, genera el mismo contrato de tablas documentado para Power BI y lo carga en Snowflake dentro de una transacción. Repetir el mismo `run_id` reemplaza esa corrida y no duplica sus hechos.
+
+El modo `demo/offline` es solo una herramienta local explícita: no es el valor predeterminado, no se archiva como corrida publicable y `publish_run`/`publish_run_to_snowflake` lo rechazan. Las salidas de `data/powerbi/` (`CSV`, `manifest.json` y `panama_news_powerbi.xlsx`) representan siempre el último paquete generado; el workbook queda como respaldo reproducible, mientras Snowflake es el origen principal del modelo publicado.
+
+La separación de persistencia queda así:
+
+```text
+Pipeline live validado
+  ├─ data/runs/<run_id>/          evidencia local inmutable de la corrida
+  ├─ data/powerbi/*.csv           último paquete local reproducible
+  ├─ data/powerbi/*.xlsx          respaldo para importación por archivo
+  └─ Snowflake.PANAMA_NEWS        historial, snapshot actual y auditoría publicada
+```
 
 ## Power BI
 

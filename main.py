@@ -25,8 +25,8 @@ apply_theme()
 
 
 with st.sidebar:
-    st.header("Control de demo")
-    demo_offline = st.toggle("Modo demo/offline transparente", value=True)
+    st.header("Control de monitoreo")
+    demo_offline = st.toggle("Modo demo/offline transparente", value=False)
     selected_sources = st.multiselect(
         "Fuentes aprobadas",
         options=list(DEFAULT_SOURCE_KEYS),
@@ -115,7 +115,7 @@ if "last_config" in st.session_state and "result" not in st.session_state:
 
 if "result" not in st.session_state:
     hero("preparacion", "sin ejecutar")
-    st.info("Configura la demo en la barra lateral y presiona Ejecutar monitoreo cuando estes listo.")
+    st.info("Configura el monitoreo live en la barra lateral y presiona Ejecutar monitoreo cuando estes listo.")
 
     mode_label = "demo/offline transparente" if demo_offline else "live scraping con Scrapy"
     if use_groq and os.getenv("GROQ_API_KEY"):

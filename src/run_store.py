@@ -47,6 +47,7 @@ def archive_run(result: Any) -> Path:
 def publish_run(result: Any) -> dict[str, Any]:
     """Publica un resultado validado como el último paquete Power BI."""
 
+    _assert_live_publication(result)
     if not result.validation.get("publishable", False):
         raise ValueError("La corrida no supera los gates de publicación.")
     run_dir = archive_run(result)
@@ -73,6 +74,7 @@ def publish_run(result: Any) -> dict[str, Any]:
 def publish_run_to_snowflake(result: Any) -> dict[str, Any]:
     """Publica la corrida validada en Snowflake y conserva el archivo local como respaldo."""
 
+    _assert_live_publication(result)
     if not result.validation.get("publishable", False):
         raise ValueError("La corrida no supera los gates de publicación.")
     run_dir = archive_run(result)
@@ -109,7 +111,11 @@ def _collect_history(current: Any) -> list[dict[str, Any]]:
     if runs_root.exists():
         for manifest_path in sorted(runs_root.glob("*/manifest.json")):
             manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-            if manifest.get("status") != "published" or manifest.get("pipeline_run_id") == current.run_id:
+            if (
+                manifest.get("status") != "published"
+                or manifest.get("pipeline_run_id") == current.run_id
+                or manifest.get("mode") != "live scraping"
+            ):
                 continue
             run_dir = manifest_path.parent
             articles_path = run_dir / "analysis" / "articles.csv"
@@ -152,3 +158,13 @@ def _manifest_window(coverage: pd.DataFrame) -> int:
         return 72
     value = pd.to_numeric(coverage["window_hours"], errors="coerce").dropna()
     return int(value.iloc[0]) if not value.empty else 72
+
+
+def _assert_live_publication(result: Any) -> None:
+    """Impide que un dataset demo contamine el historial publicable."""
+
+    if str(getattr(result, "mode", "")).strip().lower() != "live scraping":
+        raise ValueError(
+            "La publicación está reservada para corridas 'live scraping'. "
+            "El modo demo/offline solo puede usarse localmente y de forma explícita."
+        )
