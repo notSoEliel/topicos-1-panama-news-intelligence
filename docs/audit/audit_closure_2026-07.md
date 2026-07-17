@@ -2,7 +2,7 @@
 
 ## Estado
 
-La remediación de datos y Snowflake está cerrada. La publicación del informe Power BI todavía no está cerrada: el informe visualizado en Power BI Web sigue apuntando al modelo semántico anterior y conserva campos obsoletos. Por eso el objetivo global no se declara terminado.
+La remediación de datos y Snowflake está cerrada. Se ejecutó **Actualizar objetos visuales** en el informe Power BI Web sin modificar visuales ni layout. Después del refresh, el informe siguió mostrando `NEWS_COUNT`, `CRITICAL_ALERT_VALUE` y el esquema de fechas corto; por tanto el modelo semántico actual no absorbió el esquema nuevo. La publicación del informe Power BI todavía no está cerrada.
 
 ## Evidencia por punto
 
@@ -16,8 +16,8 @@ La remediación de datos y Snowflake está cerrada. La publicación del informe 
 | A06 | Hecho en datos | `docs/powerbi/medidas.dax`; invariantes de prioridad y revisión en tests | La semántica está definida y comprobada en el paquete; falta verla reflejada en el informe web nuevo. |
 | A07 | Hecho | `MLModelMetrics`: K-Means, diagnóstico de candidatos, `meets_quality_gate=false`, `is_experimental=true` | El clustering débil se reporta honestamente como exploratorio y no se presenta como predicción. |
 | A08 | Hecho en datos | `InsightEvidence.csv` y Snowflake: 35 filas, sin huérfanos ni duplicados | La evidencia LLM es relacional y navegable desde el modelo; falta comprobar la interacción en el informe nuevo. |
-| A09 | Hecho en paquete/Snowflake; pendiente en Power BI | `manifest.json`, `src/storage/schema.py` y tipos/filas publicados | Las relaciones están declaradas y el esquema está limpio, pero la vista visual abierta corresponde al modelo anterior y aún no muestra `InsightEvidence`. |
-| A10 | Pendiente | Captura visual actual muestra campos `NEWS_COUNT`, `CRITICAL_ALERT_VALUE` y `DATE_KEY` antiguos | No se puede considerar hecho mientras no exista evidencia visual del informe nuevo con seis páginas, visuales no vacíos e interacciones. |
+| A09 | Hecho en paquete/Snowflake; pendiente en Power BI | `manifest.json`, `src/storage/schema.py` y tipos/filas publicados; refresh visual ejecutado | Las relaciones están declaradas y el esquema está limpio, pero el refresh del modelo actual no incorporó `InsightEvidence`; no se modifica el dashboard para ocultar ese hecho. |
+| A10 | Pendiente, sin cambios visuales | Antes y después del refresh la captura/árbol visual conserva `NEWS_COUNT`, `CRITICAL_ALERT_VALUE` y `DATE_KEY` | El refresh fue comprobado, pero no actualizó el esquema. No se considera hecho hasta que un modelo semántico nuevo o una migración de consultas confirme los campos canónicos sin editar el layout. |
 | A11 | Hecho | Snowflake activo contiene 50 noticias, 5 fuentes, `DimRun`, `FactSourceRun`, ML, LLM e historial válido | La remediación conservó cobertura, runs, fuente/run, ML, LLM y trazabilidad. |
 
 ## Limpieza de runs e historial
