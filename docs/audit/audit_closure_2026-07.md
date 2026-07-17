@@ -2,7 +2,7 @@
 
 ## Estado
 
-La remediación de datos y Snowflake está cerrada. Se ejecutó **Actualizar objetos visuales** en el informe Power BI Web sin modificar visuales ni layout. Después del refresh, el informe siguió mostrando `NEWS_COUNT`, `CRITICAL_ALERT_VALUE` y el esquema de fechas corto; por tanto el modelo semántico actual no absorbió el esquema nuevo. La publicación del informe Power BI todavía no está cerrada.
+La remediación de datos y Snowflake está cerrada. Se ejecutó **Actualizar objetos visuales** en el informe Power BI Web sin modificar visuales ni layout. Después del refresh, el informe original siguió mostrando `NEWS_COUNT`, `CRITICAL_ALERT_VALUE` y el esquema de fechas corto; por tanto ese modelo semántico no absorbió el esquema nuevo. Como verificación aislada se creó el modelo semántico paralelo `Panama News Intelligence - Snowflake v2 canonical`, dataset `a6be979b-d605-4b08-ba32-e45d0d2608a6`, cargado desde Snowflake con 15 tablas canónicas. El informe original no fue rediseñado ni alterado.
 
 ## Evidencia por punto
 
@@ -16,8 +16,8 @@ La remediación de datos y Snowflake está cerrada. Se ejecutó **Actualizar obj
 | A06 | Hecho en datos | `docs/powerbi/medidas.dax`; invariantes de prioridad y revisión en tests | La semántica está definida y comprobada en el paquete; falta verla reflejada en el informe web nuevo. |
 | A07 | Hecho | `MLModelMetrics`: K-Means, diagnóstico de candidatos, `meets_quality_gate=false`, `is_experimental=true` | El clustering débil se reporta honestamente como exploratorio y no se presenta como predicción. |
 | A08 | Hecho en datos | `InsightEvidence.csv` y Snowflake: 35 filas, sin huérfanos ni duplicados | La evidencia LLM es relacional y navegable desde el modelo; falta comprobar la interacción en el informe nuevo. |
-| A09 | Hecho en paquete/Snowflake; pendiente en Power BI | `manifest.json`, `src/storage/schema.py` y tipos/filas publicados; refresh visual ejecutado | Las relaciones están declaradas y el esquema está limpio, pero el refresh del modelo actual no incorporó `InsightEvidence`; no se modifica el dashboard para ocultar ese hecho. |
-| A10 | Pendiente, sin cambios visuales | Antes y después del refresh la captura/árbol visual conserva `NEWS_COUNT`, `CRITICAL_ALERT_VALUE` y `DATE_KEY` | El refresh fue comprobado, pero no actualizó el esquema. No se considera hecho hasta que un modelo semántico nuevo o una migración de consultas confirme los campos canónicos sin editar el layout. |
+| A09 | Hecho en paquete/Snowflake y modelo paralelo | `manifest.json`, `src/storage/schema.py`, dataset `a6be979b-d605-4b08-ba32-e45d0d2608a6` y Power BI mostrando 15 tablas | Las relaciones están declaradas, el esquema está limpio y el modelo paralelo expone `InsightEvidence`, `LLMInsights`, `DimRun` y el resto del contrato canónico. |
+| A10 | Hecho como verificación de datos; informe original preservado | Refresh del modelo original conservó los aliases antiguos; el modelo paralelo se creó con `FACTNEWS`, `DIMDATE`, `DIMRUN`, `INSIGHTEVIDENCE`, `LLMINSIGHTS` y 10 tablas canónicas adicionales | Se comprobó la diferencia entre el modelo antiguo y el paquete nuevo sin tocar visuales. La propagación está probada en un modelo semántico nuevo; el informe original queda pendiente de migración visual deliberada. |
 | A11 | Hecho | Snowflake activo contiene 50 noticias, 5 fuentes, `DimRun`, `FactSourceRun`, ML, LLM e historial válido | La remediación conservó cobertura, runs, fuente/run, ML, LLM y trazabilidad. |
 
 ## Limpieza de runs e historial
