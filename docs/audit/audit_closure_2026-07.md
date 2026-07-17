@@ -4,6 +4,8 @@
 
 La remediación de datos y Snowflake está cerrada. Se ejecutó **Actualizar objetos visuales** en el informe Power BI Web sin modificar visuales ni layout. Después del refresh, el informe original siguió mostrando `NEWS_COUNT`, `CRITICAL_ALERT_VALUE` y el esquema de fechas corto; por tanto ese modelo semántico no absorbió el esquema nuevo. Como verificación aislada se creó el modelo semántico paralelo `Panama News Intelligence - Snowflake v2 canonical`, dataset `a6be979b-d605-4b08-ba32-e45d0d2608a6`, cargado desde Snowflake con 15 tablas canónicas. En ese informe paralelo se creó un KPI temporal con `SUM(FACTNEWS[ARTICLE_COUNT])`: mostró `50,00`, se pulsó **Actualizar** y volvió a mostrar `50,00`, coincidiendo con Snowflake. El KPI fue retirado inmediatamente y no se guardó ningún cambio visual permanente. El informe original no fue rediseñado ni alterado.
 
+Se hizo además una inspección de solo lectura del informe original: Power BI expone las seis páginas esperadas (`Resumen ejecutivo`, `Riesgo y alertas`, `Temas y clusters`, `Calidad del modelo ML`, `Evidencia LLM` y `Cobertura y trazabilidad`) y no mostró errores ni visuales vacíos durante la navegación. Esta evidencia confirma existencia y carga del informe, pero no conformidad con el contrato canónico: las páginas todavía dependen del modelo antiguo y sus aliases (`NEWS_COUNT`, `CRITICAL_ALERT_VALUE`, `DATE_KEY`).
+
 ## Evidencia por punto
 
 | ID | Estado actual | Evidencia | Por qué se considera así |
