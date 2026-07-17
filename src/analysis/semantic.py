@@ -4,12 +4,17 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
+from math import ceil
 from sklearn.cluster import KMeans
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics import silhouette_score
 from sklearn.metrics.pairwise import cosine_similarity
 
 from src.analysis.risk import alert_priority, compose_risk, risk_level
+
+
+MIN_REPORTABLE_SILHOUETTE = 0.15
+MIN_CLUSTER_SIZE = 3
 
 
 SPANISH_STOPWORDS = [
@@ -42,6 +47,10 @@ def analyze_semantics(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
             "cluster_sizes": {},
             "cluster_keywords": {},
             "quality_label": "no evaluable",
+            "meets_quality_gate": False,
+            "is_experimental": True,
+            "quality_threshold": MIN_REPORTABLE_SILHOUETTE,
+            "candidate_diagnostics": [],
         }
     result = df.copy()
     empty_text = pd.Series("", index=result.index, dtype="string")
@@ -83,6 +92,10 @@ def analyze_semantics(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
             "cluster_sizes": {"0": 1},
             "cluster_keywords": {"0": str(result.iloc[0].get("topics_text", ""))},
             "quality_label": "no evaluable",
+            "meets_quality_gate": False,
+            "is_experimental": True,
+            "quality_threshold": MIN_REPORTABLE_SILHOUETTE,
+            "candidate_diagnostics": [],
         }
 
     vectorizer = TfidfVectorizer(
@@ -93,15 +106,23 @@ def analyze_semantics(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
         token_pattern=r"(?u)\b[a-zA-ZáéíóúñÁÉÍÓÚÑ]{4,}\b",
     )
     matrix = vectorizer.fit_transform(texts)
-    candidate_k = list(range(2, min(8, len(result) - 1) + 1))
+    max_k = min(8, max(2, len(result) // MIN_CLUSTER_SIZE))
+    candidate_k = list(range(2, min(max_k, len(result) - 1) + 1))
     scored_models = []
+    candidate_diagnostics = []
     for candidate in candidate_k:
         model = KMeans(n_clusters=candidate, random_state=7, n_init=20)
         candidate_labels = model.fit_predict(matrix)
+        sizes = pd.Series(candidate_labels).value_counts()
+        min_size = int(sizes.min()) if not sizes.empty else 0
+        size_gate = min_size >= max(MIN_CLUSTER_SIZE, ceil(len(result) * 0.05))
         if len(set(candidate_labels)) < 2:
+            candidate_diagnostics.append({"k": candidate, "silhouette_score": None, "inertia": float(model.inertia_), "min_cluster_size": min_size, "passes_size_gate": False})
             continue
         score = float(silhouette_score(matrix, candidate_labels, metric="cosine"))
-        scored_models.append((score, candidate, model, candidate_labels))
+        candidate_diagnostics.append({"k": candidate, "silhouette_score": round(score, 4), "inertia": round(float(model.inertia_), 4), "min_cluster_size": min_size, "passes_size_gate": size_gate})
+        if size_gate:
+            scored_models.append((score, candidate, model, candidate_labels))
 
     if scored_models:
         _, n_clusters, model, labels = max(scored_models, key=lambda item: (item[0], -item[1]))
@@ -120,7 +141,15 @@ def analyze_semantics(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     for cluster_id in sorted(set(labels)):
         cluster_matrix = matrix[np.where(labels == cluster_id)]
         weights = np.asarray(cluster_matrix.mean(axis=0)).ravel()
-        top = terms[weights.argsort()[::-1][:5]]
+        ordered = terms[weights.argsort()[::-1]]
+        selected: list[str] = []
+        for term in ordered:
+            if any(term in current or current in term for current in selected):
+                continue
+            selected.append(term)
+            if len(selected) == 3:
+                break
+        top = selected or ["tema general"]
         keywords_by_cluster[int(cluster_id)] = ", ".join(top)
 
     similar_titles = []
@@ -133,7 +162,7 @@ def analyze_semantics(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
 
     result["cluster_id"] = labels
     result["cluster_keywords"] = [keywords_by_cluster[int(label)] for label in labels]
-    result["cluster_label"] = [f"Cluster {int(label) + 1}: {keywords_by_cluster[int(label)].split(',')[0]}" for label in labels]
+    result["cluster_label"] = [f"Tema {int(label) + 1} · {keywords_by_cluster[int(label)]}" for label in labels]
     result["similar_articles"] = similar_titles
     result["semantic_score"] = semantic_scores
     result["is_possible_duplicate"] = result["semantic_score"] >= 0.72
@@ -161,6 +190,10 @@ def analyze_semantics(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
         "cluster_sizes": {str(int(cluster_id)): int(sum(labels == cluster_id)) for cluster_id in sorted(set(labels))},
         "cluster_keywords": keywords_by_cluster,
         "quality_label": _cluster_quality(selected_silhouette),
+        "meets_quality_gate": bool(selected_silhouette is not None and selected_silhouette >= MIN_REPORTABLE_SILHOUETTE),
+        "is_experimental": bool(selected_silhouette is None or selected_silhouette < MIN_REPORTABLE_SILHOUETTE),
+        "quality_threshold": MIN_REPORTABLE_SILHOUETTE,
+        "candidate_diagnostics": candidate_diagnostics,
     }
     return result, metrics
 
@@ -172,7 +205,7 @@ def _cluster_quality(score: float | None) -> str:
         return "fuerte"
     if score >= 0.25:
         return "moderada"
-    return "debil; interpretar con revision humana"
+    return "débil; exploratorio y requiere revisión humana"
 
 
 def add_semantic_features(df: pd.DataFrame) -> pd.DataFrame:

@@ -29,7 +29,6 @@ Producido por `normalize_article` en `src/normalize.py`.
 | `source_key` | Identificador interno del medio. |
 | `url` | URL canonical o URL de origen. |
 | `canonical_url` | URL canonica. |
-| `published_at` | Fecha ISO parseada. |
 | `published_at_utc` | Fecha normalizada a UTC. |
 | `published_at_panama` | Fecha convertida a la zona horaria de Panama. |
 | `category_original` | Seccion original o inferida. |
@@ -51,7 +50,8 @@ Agregados por `enrich_articles`.
 | `sentiment_score` | Puntaje numerico de -1 a 1. |
 | `criticality` | `bajo`, `moderado`, `alto` o `critico`. |
 | `risk_score` | Indice de riesgo de 0 a 100. |
-| `severity_score`, `urgency_score`, `panama_relevance_score`, `affected_scope_score` | Componentes auditables del riesgo. |
+| `severity_score`, `urgency_score`, `panama_relevance_score`, `affected_scope_score` | Componentes auditables del riesgo, siempre en escala explícita 0–100 bajo `risk_contract_version = risk-v2-0-100`; payloads ambiguos se rechazan. |
+| `risk_contract_version`, `score_scale` | Contrato y escala declarada de los componentes analíticos. |
 | `alert_priority` | `P1`, `P2`, `P3` o `informativa`. |
 | `has_priority_alert` | Verdadero para P1/P2. |
 | `requires_human_review` | Marca de revisión humana para P1/P2. |
@@ -86,4 +86,4 @@ Agregados por `add_semantic_features`.
 
 ## Historico Power BI
 
-`FactNews` contiene el corte actual y marca sus filas con `is_latest_published = True`. El histórico completo de observaciones se exporta aparte en `FactNewsHistory.csv`; los dashboards ejecutivos no deben mezclarlo con el snapshot activo.
+`FactNews` contiene el corte actual y marca sus filas con `is_latest_published = True`. El histórico completo de observaciones se exporta aparte en `FactNewsHistory.csv`; los dashboards ejecutivos no deben mezclarlo con el snapshot activo. `InsightEvidence` normaliza los vínculos entre insights LLM y artículos.

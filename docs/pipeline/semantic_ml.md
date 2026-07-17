@@ -49,3 +49,15 @@ La capa ML permite:
 ## Resultados
 
 El pipeline exporta `cluster_assignments.csv` con la asignacion de cada noticia y las metricas del modelo. `quality_label` clasifica el resultado como fuerte, moderada, débil o no evaluable. El silhouette score se interpreta como separacion relativa de los grupos; un valor bajo indica que las noticias comparten vocabulario entre clusters y debe explicarse como una agrupacion exploratoria, no como una clasificacion definitiva.
+## Justificación y gate de calidad
+
+Se eligió clustering porque el problema busca descubrir agrupaciones temáticas
+en noticias sin disponer inicialmente de etiquetas supervisadas. TF-IDF
+representa títulos y texto, K-Means propone agrupaciones reproducibles y el
+silhouette compara cohesión y separación entre grupos. Se prueban distintos
+valores de `k`, se descartan candidatos con clusters demasiado pequeños y se
+conserva el mejor candidato válido.
+
+El gate de reporte es `silhouette >= 0.15`. Un valor inferior no elimina el
+resultado: lo marca como exploratorio, exige revisión humana y no permite usarlo
+como una predicción ni como una conclusión causal.

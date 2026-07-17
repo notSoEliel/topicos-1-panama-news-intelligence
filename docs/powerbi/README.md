@@ -9,6 +9,7 @@ El pipeline genera un snapshot reproducible en `data/powerbi/`:
 - `MLModelMetrics.csv`: resultados de KMeans.
 - `SnapshotInfo.csv`: identificacion del corte cargado.
 - `LLMInsights.csv`: resumen ejecutivo, indicadores y preguntas sugeridas generadas por el proveedor LLM.
+- `InsightEvidence.csv`: tabla puente normalizada entre cada insight y los artículos que lo respaldan.
 - `panama_news_theme.json`: tema visual reproducible para aplicar la estética Midnight Luxury Newsroom.
 - `HANDOFF_COMPUTER_USE.md`: contexto completo y prompt para terminar la publicación en Power BI Web con otra tarea.
 - `DimRun.csv`: una fila por corrida publicada, con `is_latest_published`.
@@ -20,9 +21,9 @@ El pipeline genera un snapshot reproducible en `data/powerbi/`:
 
 1. Abrir el workspace `Semestral Topicos 1` y crear o editar el modelo semántico.
 2. Elegir **Obtener datos > Snowflake**.
-3. Usar como servidor `am56580.mexico-central.azure.snowflakecomputing.com`, base `SNOWFLAKE_LEARNING_DB`, esquema `PANAMA_NEWS` y warehouse `TE1_WH`.
+3. Usar el servidor configurado en la cuenta Snowflake, base `SNOWFLAKE_LEARNING_DB`, esquema `PANAMA_NEWS` y warehouse `TE1_WH`.
 4. Seleccionar modo **Import** para esta etapa y cargar `FactNews`, `DimRun`, `FactSourceRun`, las dimensiones, `MLModelMetrics`, `SnapshotInfo` y `LLMInsights`.
-5. Crear o revisar las relaciones descritas en `modelo_estrella.md`.
+5. Crear o revisar las relaciones descritas en `modelo_estrella.md`; incluir `InsightEvidence`.
 6. Crear las medidas de `medidas.dax` en `FactNews`.
 7. Construir las páginas descritas en `reporte_web.md` y aplicar el layout visual de `reporte_layout.md`.
 8. En **Vista > Temas > Examinar temas**, importar `panama_news_theme.json` antes de ajustar las visuales.
@@ -37,10 +38,10 @@ La aplicación local publica las tablas al esquema Snowflake después de superar
 
 - Modelo semantico publicado: `Panama News Intelligence Model`.
 - Informe publicado: `Panama News Intelligence Semestral`.
-- El blueprint objetivo define seis páginas con al menos cuatro visuales legibles y dos interacciones verificables por página.
+- El blueprint objetivo define seis páginas con al menos cuatro visuales legibles y dos interacciones verificables por página. La definición vigente está en `reporte_layout.md`.
 - El detalle de las relaciones a crear está en `modelo_estrella.md` y también en `data/powerbi/manifest.json`.
 
-El snapshot no contiene la clave de Groq. Los campos analíticos y `LLMInsights` son resultados calculados localmente por el pipeline y conservan `analysis_method`/`provider` para distinguir Groq, Ollama y heurística.
+El snapshot no contiene la clave de Groq. Los campos analíticos y `LLMInsights` son resultados calculados localmente por el pipeline y conservan `analysis_method`/`provider` para distinguir Groq, Ollama y heurística. El contrato de riesgo vigente es `risk-v2-0-100`: todos los componentes y el score están en 0–100.
 
 ## Actualizacion
 

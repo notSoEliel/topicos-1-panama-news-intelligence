@@ -13,12 +13,13 @@ from typing import Any
 
 import pandas as pd
 from dotenv import load_dotenv
+from src.storage.schema import table_schema
 
 
 TABLES = (
     "DimDate", "DimSource", "DimCategory", "DimSentiment", "DimCriticality",
     "DimAlertPriority", "DimCluster", "DimAnalysisMethod", "DimRun",
-    "FactNews", "FactNewsHistory", "FactSourceRun", "MLModelMetrics", "SnapshotInfo", "LLMInsights",
+    "FactNews", "FactNewsHistory", "FactSourceRun", "MLModelMetrics", "SnapshotInfo", "LLMInsights", "InsightEvidence",
 )
 STATIC_TABLES = set(TABLES) - {"DimRun", "FactNews", "FactSourceRun", "MLModelMetrics", "SnapshotInfo", "LLMInsights"}
 # Estas tablas llegan completas en cada paquete: incluyen el historial local o
@@ -144,13 +145,18 @@ class SnowflakeRepository:
             cursor.close()
 
     def _ensure_table(self, cursor: Any, name: str, frame: pd.DataFrame) -> None:
-        columns = ", ".join(f"{self._ident(column)} {self._snowflake_type(series)}" for column, series in frame.items())
+        schema = table_schema(name, list(frame.columns))
+        columns = ", ".join(f"{self._ident(column)} {schema[column]}" for column in frame.columns)
         cursor.execute(f"CREATE TABLE IF NOT EXISTS {self._ident(name)} ({columns})")
         cursor.execute(f"DESC TABLE {self._ident(name)}")
-        existing = {str(row[0]).upper() for row in cursor.fetchall()}
+        existing_rows = cursor.fetchall()
+        existing = {str(row[0]).upper(): str(row[1]).upper() for row in existing_rows}
+        for column, expected in schema.items():
+            if column.upper() in existing and expected not in existing[column.upper()]:
+                raise ValueError(f"Drift de tipo Snowflake en {name}.{column}: {existing[column.upper()]} != {expected}; ejecuta la migración controlada")
         for column, series in frame.items():
             if str(column).upper() not in existing:
-                cursor.execute(f"ALTER TABLE {self._ident(name)} ADD COLUMN {self._ident(column)} {self._snowflake_type(series)}")
+                cursor.execute(f"ALTER TABLE {self._ident(name)} ADD COLUMN {self._ident(column)} {schema[column]}")
 
     def _write_frame(self, connection: Any, name: str, frame: pd.DataFrame) -> None:
         if frame.empty:
@@ -159,11 +165,24 @@ class SnowflakeRepository:
             from snowflake.connector.pandas_tools import write_pandas
         except ImportError as exc:  # pragma: no cover
             raise RuntimeError("La instalación de Snowflake requiere el extra pandas.") from exc
-        clean = frame.copy().where(pd.notna(frame), None)
+        schema = table_schema(name, list(frame.columns))
+        clean = frame.copy()
+        for column, snowflake_type in schema.items():
+            if column not in clean:
+                continue
+            if snowflake_type == "TIMESTAMP_TZ":
+                clean[column] = pd.to_datetime(clean[column], errors="coerce", utc=True)
+            elif snowflake_type == "DATE":
+                clean[column] = pd.to_datetime(clean[column], errors="coerce").dt.date
+            elif snowflake_type in {"NUMBER", "FLOAT"}:
+                clean[column] = pd.to_numeric(clean[column], errors="coerce")
+            elif snowflake_type == "BOOLEAN":
+                clean[column] = clean[column].map(lambda value: value if isinstance(value, bool) else str(value).strip().lower() in {"true", "1", "yes", "si", "sí"})
+        clean = clean.where(pd.notna(clean), None)
         # Las tablas se crean con identificadores Snowflake no entrecomillados
         # (mayúsculas). Desactivar el quoting evita buscar columnas lowercase
         # distintas a las que creó _ensure_table.
-        ok, _, _, _ = write_pandas(connection, clean, name.upper(), schema=self.config.schema.upper(), quote_identifiers=False, auto_create_table=False)
+        ok, _, _, _ = write_pandas(connection, clean, name.upper(), schema=self.config.schema.upper(), quote_identifiers=False, auto_create_table=False, use_logical_type=True)
         if not ok:
             raise RuntimeError(f"Snowflake rechazó la carga de {name}.")
 

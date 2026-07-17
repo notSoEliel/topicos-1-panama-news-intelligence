@@ -9,6 +9,7 @@ import argparse
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import pandas as pd
 from openpyxl import Workbook
@@ -17,10 +18,12 @@ from openpyxl.worksheet.table import Table, TableStyleInfo
 from src.ingestion.sources import APPROVED_SOURCES
 from src.identity import article_key, observation_key
 from src.normalize import clean_text, normalize_author
+from src.analysis.contracts import RISK_CONTRACT_VERSION, RISK_SCORE_SCALE
 
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_OUTPUT_DIR = ROOT / "data" / "powerbi"
+PANAMA_TZ = ZoneInfo("America/Panama")
 MODEL_RELATIONSHIPS = [
     {"from_table": "DimDate", "from_column": "date_key", "to_table": "FactNews", "to_column": "date_key"},
     {"from_table": "DimSource", "from_column": "source_key", "to_table": "FactNews", "to_column": "source_key"},
@@ -33,6 +36,8 @@ MODEL_RELATIONSHIPS = [
     {"from_table": "DimRun", "from_column": "pipeline_run_id", "to_table": "FactNews", "to_column": "pipeline_run_id"},
     {"from_table": "DimRun", "from_column": "pipeline_run_id", "to_table": "FactSourceRun", "to_column": "pipeline_run_id"},
     {"from_table": "DimSource", "from_column": "source_key", "to_table": "FactSourceRun", "to_column": "source_key"},
+    {"from_table": "LLMInsights", "from_column": "insight_id", "to_table": "InsightEvidence", "to_column": "insight_id"},
+    {"from_table": "FactNews", "from_column": "article_key", "to_table": "InsightEvidence", "to_column": "article_key"},
 ]
 
 
@@ -84,13 +89,15 @@ def build_powerbi_package(
         fact = fact_history.copy()
         fact["is_latest_published"] = True
     latest_fact = fact.copy()
-    dimensions = _dimensions(latest_fact, mode, generated_at, ml_metrics)
+    dimensions = _dimensions(fact_history, mode, generated_at, ml_metrics)
     tables = {"FactNews": fact, **dimensions}
     tables["MLModelMetrics"] = _ml_metrics_table(ml_metrics, run_id)
     tables["DimRun"] = _run_table(run_id, mode, generated_at, window_hours, run_history)
     tables["FactSourceRun"] = _source_run_table(source_coverage, run_id, generated_at)
     tables["SnapshotInfo"] = _snapshot_table(latest_fact, mode, generated_at, run_id, window_hours)
-    tables["LLMInsights"] = _llm_insights_table(llm_insight, mode, generated_at, len(latest_fact), run_id)
+    insights, evidence = _llm_insight_tables(llm_insight, mode, generated_at, len(latest_fact), run_id, latest_fact)
+    tables["LLMInsights"] = insights
+    tables["InsightEvidence"] = evidence
 
     files = []
     row_counts = {}
@@ -150,8 +157,18 @@ def _text_series(frame: pd.DataFrame, column: str, fallback: object = "", defaul
     return values.astype(str)
 
 
+def _bool_series(frame: pd.DataFrame, column: str, fallback: object = False) -> pd.Series:
+    values = frame[column] if column in frame else fallback
+    if not isinstance(values, pd.Series):
+        values = pd.Series(values, index=frame.index)
+    values = values.reindex(frame.index)
+    if values.dtype == bool:
+        return values.fillna(False)
+    return values.astype(str).str.strip().str.lower().isin({"true", "1", "yes", "si", "sí"})
+
+
 def _parse_datetime_column(frame: pd.DataFrame, column: str, *, fallback: str | None = None) -> pd.Series:
-    """Parsea columnas con timestamps mixtos sin perder filas por inferencia de formato."""
+    """Parsea una columna como instante UTC, conservando el instante real."""
 
     values = frame[column] if column in frame else pd.Series(index=frame.index, dtype="object")
     values = values.reindex(frame.index)
@@ -162,30 +179,34 @@ def _parse_datetime_column(frame: pd.DataFrame, column: str, *, fallback: str | 
     return pd.to_datetime(values, format="mixed", errors="coerce", utc=True)
 
 
+def _parse_panama_datetime(frame: pd.DataFrame, column: str, *, fallback: str | None = None) -> pd.Series:
+    """Representa el instante en la zona America/Panama, no como UTC disfrazado."""
+
+    utc_values = _parse_datetime_column(frame, column, fallback=fallback)
+    return utc_values.dt.tz_convert(PANAMA_TZ)
+
+
 def _fact_news(df: pd.DataFrame) -> pd.DataFrame:
     if df.empty:
         return pd.DataFrame(
             columns=[
                 "article_key", "observation_key", "pipeline_run_id", "date_key", "source_key", "category_key", "sentiment_key",
                 "criticality_key", "cluster_key", "analysis_method_key", "title", "url",
-                "canonical_url", "published_at", "published_at_utc", "published_at_panama", "author", "section", "summary", "topics",
+                "canonical_url", "published_at_utc", "published_at_panama", "author", "section", "summary", "topics",
                 "is_latest_published",
                 "cluster_label", "cluster_keywords", "severity_score", "urgency_score", "panama_relevance_score",
-                "affected_scope_score", "novelty_score", "max_duplicate_similarity", "alert_priority",
+                "affected_scope_score", "novelty_score", "max_duplicate_similarity", "risk_contract_version", "score_scale", "alert_priority",
                 "alert_priority_key", "has_priority_alert", "requires_human_review",
                 "extraction_method", "analysis_method", "analysis_reason", "alert_reason",
                 "article_count", "risk_score", "sentiment_score",
-                "semantic_score", "word_count", "is_possible_duplicate", "has_critical_alert",
-                "extraction_completeness", "source_name", "category_name", "sentiment_name",
-                "criticality_name", "analysis_provider", "news_count", "risk_index",
-                "critical_alert", "critical_alert_value", "negative_sentiment", "negative_sentiment_value",
-                "extraction_quality",
+                "semantic_score", "word_count", "is_possible_duplicate",
+                "extraction_completeness", "risk_contract_version", "score_scale",
             ]
         )
 
     fact = df.copy().reset_index(drop=True)
     fact["published_at_utc"] = _parse_datetime_column(fact, "published_at_utc", fallback="published_at")
-    fact["published_at_panama"] = _parse_datetime_column(fact, "published_at_panama", fallback="published_at_utc")
+    fact["published_at_panama"] = _parse_panama_datetime(fact, "published_at_panama", fallback="published_at_utc")
     fact["published_at"] = _parse_datetime_column(fact, "published_at", fallback="published_at_utc")
     fact["date_key"] = pd.to_numeric(fact["published_at_panama"].dt.strftime("%Y%m%d"), errors="coerce").astype("Int64")
     fact["pipeline_run_id"] = _text_series(fact, "pipeline_run_id", "legacy", default="legacy")
@@ -193,10 +214,10 @@ def _fact_news(df: pd.DataFrame) -> pd.DataFrame:
     fact["category_key"] = _text_series(fact, "category", fact.get("category_original", "General"), default="General")
     fact["sentiment_key"] = _text_series(fact, "sentiment", "neutral", default="neutral").str.lower()
     fact["criticality_key"] = _text_series(fact, "criticality", "bajo", default="bajo").str.lower()
-    fact["cluster_key"] = pd.to_numeric(fact.get("cluster_id", 0), errors="coerce").fillna(0).astype(int)
-    fact["analysis_method_key"] = fact.get("analysis_method", "heuristic_fallback").map(_analysis_group)
-    fact["title"] = fact.get("title", "").fillna("").map(clean_text)
-    fact["url"] = fact.get("url", "").fillna("").map(clean_text)
+    fact["cluster_key"] = pd.to_numeric(fact.get("cluster_id", pd.Series(0, index=fact.index)), errors="coerce").fillna(0).astype(int)
+    fact["analysis_method_key"] = _text_series(fact, "analysis_method", "heuristic_fallback", default="heuristic_fallback").map(_analysis_group)
+    fact["title"] = _text_series(fact, "title", "", default="").map(clean_text)
+    fact["url"] = _text_series(fact, "url", "", default="").map(clean_text)
     fact["canonical_url"] = _text_series(fact, "canonical_url", fact["url"]).map(clean_text)
     fact["article_key"] = [
         str(row.article_key) if str(row.get("article_key", "")).strip() not in {"", "nan", "None"}
@@ -207,31 +228,34 @@ def _fact_news(df: pd.DataFrame) -> pd.DataFrame:
         observation_key(row.pipeline_run_id, row.article_key, index)
         for index, row in fact.iterrows()
     ]
-    fact["published_at"] = fact["published_at"].dt.strftime("%Y-%m-%dT%H:%M:%S%z")
-    fact["published_at_utc"] = fact["published_at_utc"].dt.strftime("%Y-%m-%dT%H:%M:%S%z")
-    fact["published_at_panama"] = fact["published_at_panama"].dt.strftime("%Y-%m-%dT%H:%M:%S%z")
+    fact["published_at_utc"] = fact["published_at_utc"].map(lambda value: value.isoformat() if pd.notna(value) else "")
+    fact["published_at_panama"] = fact["published_at_panama"].map(lambda value: value.isoformat() if pd.notna(value) else "")
     fact["author"] = _text_series(fact, "author", "No identificado").map(normalize_author)
-    fact["section"] = fact.get("category_original", "General").fillna("General").map(clean_text)
-    fact["summary"] = fact.get("summary", fact.get("description", "")).fillna("").map(clean_text)
-    fact["topics"] = fact.get("topics_text", "").fillna("").map(clean_text)
-    fact["cluster_label"] = fact.get("cluster_label", "Cluster tematico").fillna("Cluster tematico").map(clean_text)
-    fact["cluster_keywords"] = fact.get("cluster_keywords", fact["topics"]).fillna(fact["topics"]).map(clean_text)
-    fact["extraction_method"] = fact.get("extraction_method", "").fillna("").map(clean_text)
-    fact["analysis_method"] = fact.get("analysis_method", "").fillna("").map(clean_text)
-    fact["analysis_reason"] = fact.get("analysis_reason", "").fillna("").map(clean_text)
-    fact["alert_reason"] = fact.get("alert_reason", "").fillna("").map(clean_text)
+    fact["section"] = _text_series(fact, "category_original", "General", default="General").map(clean_text)
+    fact["summary"] = _text_series(fact, "summary", fact.get("description", ""), default="").map(clean_text)
+    fact["topics"] = _text_series(fact, "topics_text", "", default="").map(clean_text)
+    fact["cluster_label"] = _text_series(fact, "cluster_label", "Cluster tematico", default="Cluster tematico").map(clean_text)
+    fact["cluster_keywords"] = _text_series(fact, "cluster_keywords", fact["topics"], default="").fillna(fact["topics"]).map(clean_text)
+    fact["extraction_method"] = _text_series(fact, "extraction_method", "", default="").map(clean_text)
+    fact["analysis_method"] = _text_series(fact, "analysis_method", "", default="").map(clean_text)
+    fact["analysis_reason"] = _text_series(fact, "analysis_reason", "", default="").map(clean_text)
+    fact["alert_reason"] = _text_series(fact, "alert_reason", "", default="").map(clean_text)
     for field in ["severity_score", "urgency_score", "panama_relevance_score", "affected_scope_score", "novelty_score", "max_duplicate_similarity"]:
-        fact[field] = pd.to_numeric(fact.get(field, 0), errors="coerce").fillna(0)
+        fact[field] = pd.to_numeric(fact.get(field, pd.Series(0, index=fact.index)), errors="coerce").fillna(0)
+    contract_values = fact.get("risk_contract_version", pd.Series(RISK_CONTRACT_VERSION, index=fact.index))
+    scale_values = fact.get("score_scale", pd.Series(RISK_SCORE_SCALE, index=fact.index))
+    fact["risk_contract_version"] = contract_values.fillna(RISK_CONTRACT_VERSION).astype(str)
+    fact["score_scale"] = pd.to_numeric(scale_values, errors="coerce").fillna(RISK_SCORE_SCALE).astype(int)
     fact["alert_priority"] = _text_series(fact, "alert_priority", "informativa", default="informativa")
     fact["alert_priority_key"] = fact["alert_priority"]
-    fact["has_priority_alert"] = fact.get("has_priority_alert", fact["alert_priority"].isin({"P1", "P2"})).fillna(False).astype(bool)
-    fact["requires_human_review"] = fact.get("requires_human_review", fact["has_priority_alert"]).fillna(False).astype(bool)
+    fact["has_priority_alert"] = _bool_series(fact, "has_priority_alert", fact["alert_priority"].isin({"P1", "P2"}))
+    fact["requires_human_review"] = _bool_series(fact, "requires_human_review", fact["has_priority_alert"])
     fact["article_count"] = 1
-    fact["risk_score"] = pd.to_numeric(fact.get("risk_score", 0), errors="coerce").fillna(0).clip(0, 100)
-    fact["sentiment_score"] = pd.to_numeric(fact.get("sentiment_score", 0), errors="coerce").fillna(0).clip(-1, 1)
-    fact["semantic_score"] = pd.to_numeric(fact.get("semantic_score", 0), errors="coerce").fillna(0).clip(0, 1)
-    fact["word_count"] = pd.to_numeric(fact.get("word_count", 0), errors="coerce").fillna(0).astype(int)
-    fact["is_possible_duplicate"] = fact.get("is_possible_duplicate", False).fillna(False).astype(bool)
+    fact["risk_score"] = pd.to_numeric(fact.get("risk_score", pd.Series(0, index=fact.index)), errors="coerce").fillna(0).clip(0, 100)
+    fact["sentiment_score"] = pd.to_numeric(fact.get("sentiment_score", pd.Series(0, index=fact.index)), errors="coerce").fillna(0).clip(-1, 1)
+    fact["semantic_score"] = pd.to_numeric(fact.get("semantic_score", pd.Series(0, index=fact.index)), errors="coerce").fillna(0).clip(0, 1)
+    fact["word_count"] = pd.to_numeric(fact.get("word_count", pd.Series(0, index=fact.index)), errors="coerce").fillna(0).astype(int)
+    fact["is_possible_duplicate"] = _bool_series(fact, "is_possible_duplicate", False)
     fact["has_critical_alert"] = fact["has_priority_alert"]
     completeness_fields = ["title", "published_at", "canonical_url", "description", "text"]
     present = pd.DataFrame(
@@ -241,55 +265,49 @@ def _fact_news(df: pd.DataFrame) -> pd.DataFrame:
         }
     )
     fact["extraction_completeness"] = (present.mean(axis=1) * 100).round(1)
-    source_names = {key: source.name for key, source in APPROVED_SOURCES.items()}
-    fact["source_name"] = fact["source_key"].map(source_names).fillna(fact["source_key"])
-    fact["category_name"] = fact["category_key"]
-    fact["sentiment_name"] = fact["sentiment_key"]
-    fact["criticality_name"] = fact["criticality_key"]
-    fact["analysis_provider"] = fact["analysis_method_key"]
-    fact["news_count"] = fact["article_count"]
-    fact["risk_index"] = fact["risk_score"]
-    fact["critical_alert"] = fact["has_critical_alert"]
-    fact["critical_alert_value"] = fact["has_critical_alert"].astype(int)
-    fact["negative_sentiment"] = fact["sentiment_key"].eq("negativo")
-    fact["negative_sentiment_value"] = fact["negative_sentiment"].astype(int)
-    fact["extraction_quality"] = fact["extraction_completeness"]
     columns = [
         "article_key", "observation_key", "pipeline_run_id", "date_key", "source_key", "category_key", "sentiment_key",
         "criticality_key", "cluster_key", "analysis_method_key", "title", "url",
-        "canonical_url", "published_at", "published_at_utc", "published_at_panama", "author", "section", "summary", "topics",
+        "canonical_url", "published_at_utc", "published_at_panama", "author", "section", "summary", "topics",
         "cluster_label", "cluster_keywords", "severity_score", "urgency_score", "panama_relevance_score",
         "affected_scope_score", "novelty_score", "max_duplicate_similarity", "alert_priority",
         "alert_priority_key", "has_priority_alert", "requires_human_review",
         "extraction_method", "analysis_method", "analysis_reason", "alert_reason",
         "article_count", "risk_score", "sentiment_score",
-        "semantic_score", "word_count", "is_possible_duplicate", "has_critical_alert",
-        "extraction_completeness", "source_name", "category_name", "sentiment_name",
-        "criticality_name", "analysis_provider", "news_count", "risk_index", "critical_alert",
-        "critical_alert_value", "negative_sentiment", "negative_sentiment_value", "extraction_quality",
+        "semantic_score", "word_count", "is_possible_duplicate",
+        "extraction_completeness", "risk_contract_version", "score_scale",
     ]
     return fact[columns]
 
 
 def _dimensions(fact: pd.DataFrame, mode: str, generated_at: str, ml_metrics: dict) -> dict[str, pd.DataFrame]:
-    dates = pd.to_datetime(fact.get("published_at_panama", pd.Series(dtype=str)), errors="coerce", utc=True).dropna()
+    dates = pd.to_datetime(fact.get("published_at_panama", pd.Series(dtype=str)), errors="coerce", utc=True).dt.tz_convert(PANAMA_TZ).dropna()
     if len(dates):
-        date_range = pd.date_range(dates.min().normalize(), dates.max().normalize(), freq="D")
+        start = dates.min().date().replace(month=1, day=1)
+        end = dates.max().date().replace(month=12, day=31)
+        date_range = pd.date_range(start, end, freq="D", tz=PANAMA_TZ)
         date_dim = pd.DataFrame({"date": date_range})
         date_dim["date_key"] = date_dim["date"].dt.strftime("%Y%m%d").astype(int)
         date_dim["year"] = date_dim["date"].dt.year
         date_dim["quarter"] = "T" + date_dim["date"].dt.quarter.astype(str)
         date_dim["month"] = date_dim["date"].dt.month
-        date_dim["month_name"] = date_dim["date"].dt.month_name()
+        month_names = {1: "enero", 2: "febrero", 3: "marzo", 4: "abril", 5: "mayo", 6: "junio", 7: "julio", 8: "agosto", 9: "septiembre", 10: "octubre", 11: "noviembre", 12: "diciembre"}
+        day_names = {0: "lunes", 1: "martes", 2: "miércoles", 3: "jueves", 4: "viernes", 5: "sábado", 6: "domingo"}
+        date_dim["month_name"] = date_dim["date"].dt.month.map(month_names)
+        date_dim["year_month"] = date_dim["date"].dt.strftime("%Y-%m")
+        date_dim["month_sort"] = date_dim["date"].dt.strftime("%Y%m").astype(int)
         date_dim["week"] = date_dim["date"].dt.isocalendar().week.astype(int)
         date_dim["day"] = date_dim["date"].dt.day
+        date_dim["day_of_week"] = date_dim["date"].dt.dayofweek + 1
+        date_dim["day_name"] = date_dim["date"].dt.dayofweek.map(day_names)
+        date_dim["is_weekend"] = date_dim["date"].dt.dayofweek.isin([5, 6])
         date_dim["date"] = date_dim["date"].dt.strftime("%Y-%m-%d")
-        date_dim = date_dim[["date_key", "date", "year", "quarter", "month", "month_name", "week", "day"]]
+        date_dim = date_dim[["date_key", "date", "year", "quarter", "month", "month_name", "year_month", "month_sort", "week", "day", "day_of_week", "day_name", "is_weekend"]]
     else:
-        date_dim = pd.DataFrame(columns=["date_key", "date", "year", "quarter", "month", "month_name", "week", "day"])
+        date_dim = pd.DataFrame(columns=["date_key", "date", "year", "quarter", "month", "month_name", "year_month", "month_sort", "week", "day", "day_of_week", "day_name", "is_weekend"])
 
     audit = _load_audit()
-    counts = fact["source_key"].value_counts().to_dict() if not fact.empty else {}
+    counts = fact.get("source_key", pd.Series(dtype=str)).value_counts().to_dict() if not fact.empty else {}
     source_rows = []
     for key, source in APPROVED_SOURCES.items():
         audit_row = audit.loc[audit["key"].eq(key)].iloc[0].to_dict() if not audit.loc[audit["key"].eq(key)].empty else {}
@@ -311,7 +329,7 @@ def _dimensions(fact: pd.DataFrame, mode: str, generated_at: str, ml_metrics: di
             }
         )
 
-    categories = sorted(fact["category_key"].dropna().astype(str).unique()) if not fact.empty else []
+    categories = sorted(fact.get("category_key", pd.Series(dtype=str)).dropna().astype(str).unique()) if not fact.empty else []
     category_dim = pd.DataFrame({"category_key": categories, "category": categories})
     sentiments = ["positivo", "neutral", "negativo"]
     sentiment_dim = pd.DataFrame({"sentiment_key": sentiments, "sentiment": sentiments})
@@ -341,6 +359,8 @@ def _dimensions(fact: pd.DataFrame, mode: str, generated_at: str, ml_metrics: di
                 algorithm=ml_metrics.get("algorithm", "KMeans"),
                 selected_k=ml_metrics.get("selected_k", 0),
                 silhouette_score=ml_metrics.get("silhouette_score"),
+                meets_quality_gate=ml_metrics.get("meets_quality_gate", False),
+                is_experimental=ml_metrics.get("is_experimental", True),
             )
         )
         cluster_dim["average_risk"] = cluster_dim["average_risk"].round(2)
@@ -370,13 +390,17 @@ def _ml_metrics_table(metrics: dict, run_id: str = "") -> pd.DataFrame:
                 "n_features": metrics.get("n_features", 0),
                 "candidate_k": ", ".join(map(str, metrics.get("candidate_k", []))),
                 "quality_label": metrics.get("quality_label", "no evaluable"),
+                "meets_quality_gate": metrics.get("meets_quality_gate", False),
+                "is_experimental": metrics.get("is_experimental", True),
+                "quality_threshold": metrics.get("quality_threshold", 0.15),
+                "candidate_diagnostics": json.dumps(metrics.get("candidate_diagnostics", []), ensure_ascii=False),
                 "pipeline_run_id": run_id,
             }
         ]
     )
 
 
-def _llm_insights_table(insight: dict, mode: str, generated_at: str, article_count: int, run_id: str) -> pd.DataFrame:
+def _llm_insight_tables(insight: dict, mode: str, generated_at: str, article_count: int, run_id: str, fact: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     provider = str(insight.get("provider", "sin proveedor"))
     status = str(insight.get("status", "sin generar"))
     evidence_keys = [str(value) for value in insight.get("evidence_article_keys", []) if str(value).strip()]
@@ -415,21 +439,34 @@ def _llm_insights_table(insight: dict, mode: str, generated_at: str, article_cou
                 "metric_value": "",
             }
         )
-    return pd.DataFrame(
-        [
+    insight_rows = []
+    evidence_rows = []
+    fact_keys = set(fact.get("article_key", pd.Series(dtype=str)).astype(str))
+    for ordinal, row in enumerate(rows):
+        insight_id = _stable_key(f"{run_id}|{row['insight_type']}|{ordinal}", ordinal)
+        valid_keys = [key for key in evidence_keys if key in fact_keys]
+        insight_rows.append(
             {
                 **row,
-                "evidence_count": len(evidence_keys),
-                "evidence_article_keys": ", ".join(evidence_keys),
+                "insight_id": insight_id,
+                "evidence_count": len(valid_keys),
                 "provider": provider,
                 "status": status,
                 "snapshot_mode": mode,
                 "pipeline_run_id": run_id,
                 "generated_at": generated_at,
             }
-            for row in rows
-        ]
-    )
+        )
+        for rank, key in enumerate(valid_keys, start=1):
+            evidence_rows.append(
+                {
+                    "insight_id": insight_id,
+                    "article_key": key,
+                    "pipeline_run_id": run_id,
+                    "evidence_rank": rank,
+                }
+            )
+    return pd.DataFrame(insight_rows), pd.DataFrame(evidence_rows, columns=["insight_id", "article_key", "pipeline_run_id", "evidence_rank"])
 
 
 def _snapshot_table(fact: pd.DataFrame, mode: str, generated_at: str, run_id: str, window_hours: int) -> pd.DataFrame:

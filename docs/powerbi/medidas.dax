@@ -67,10 +67,27 @@ Calidad del Clustering =
 SELECTEDVALUE(MLModelMetrics[quality_label], "N/D")
 
 Noticias Negativas =
-SUM(FactNews[negative_sentiment_value])
+CALCULATE(
+    [Total Noticias],
+    DimSentiment[sentiment] = "negativo"
+)
 
 Tasa Sentimiento Negativo =
 DIVIDE([Noticias Negativas], [Total Noticias], 0)
+
+Noticias Ultimas 72h =
+CALCULATE(
+    [Total Noticias],
+    FactNews[published_at_panama] >= MAX(FactNews[published_at_panama]) - 3
+)
+
+Requieren Revision Humana =
+CALCULATE(
+    [Total Noticias],
+    FactNews[requires_human_review] = TRUE()
+)
+
+Evidencias LLM = DISTINCTCOUNT(InsightEvidence[article_key])
 
 Cobertura Potencialmente Similar =
 CALCULATE(

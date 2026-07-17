@@ -6,6 +6,7 @@ from collections import Counter
 
 from src.normalize import clean_text
 from src.analysis.risk import alert_priority, compose_risk, risk_level
+from src.analysis.contracts import RISK_CONTRACT_VERSION, RISK_SCORE_SCALE
 
 
 CATEGORIES = ["Politica", "Economia", "Seguridad", "Salud", "Educacion", "Deportes", "Ambiente", "Internacional", "General"]
@@ -71,6 +72,8 @@ def heuristic_analyze(article: dict) -> dict:
         "urgency_score": urgency,
         "panama_relevance_score": relevance,
         "affected_scope_score": affected_scope,
+        "risk_contract_version": RISK_CONTRACT_VERSION,
+        "score_scale": RISK_SCORE_SCALE,
         "novelty_score": 50,
         "alert_priority": priority,
         "has_priority_alert": priority in {"P1", "P2"},

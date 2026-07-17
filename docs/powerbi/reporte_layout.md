@@ -1,41 +1,77 @@
-# Layout objetivo del dashboard
+# Layout final del informe Power BI
 
-Este es el criterio de aceptación visual para Power BI web. El canvas no debe dejar la mayor parte del espacio vacío.
+El informe conserva los seis requisitos del examen: ML, justificación y resultados, modelo estrella, dashboards interactivos, KPIs y evidencia del LLM. La primera página resume; las páginas restantes contienen el detalle técnico y operativo.
 
-## Página 1: Resumen Ejecutivo
+## Filtro ejecutivo común
 
-Filtro de página obligatorio: `DimRun[is_latest_published] = TRUE()`. El historial se conserva para la página de trazabilidad y comparaciones, pero los KPIs ejecutivos deben representar un solo corte.
+En `Resumen ejecutivo`, `Riesgo y alertas` y `Temas y clusters` aplicar:
 
-Fila superior: tarjetas `Total Noticias`, `Fuentes Activas`, `Riesgo Promedio`, `Noticias Críticas`, `Tasa Sentimiento Negativo` y `Proveedor LLM del corte`.
+```text
+DimRun[is_latest_published] = TRUE()
+```
 
-Fila central izquierda: columnas de riesgo promedio por `DimSource[source]`. Fila central derecha: dona o columnas de noticias por `DimCriticality[criticality]`.
+Los segmentadores de fuente, categoría, sentimiento, prioridad y fecha deben permanecer sincronizados con esos filtros. `Cobertura y trazabilidad` puede consultar el historial completo.
 
-Fila inferior izquierda: serie temporal de noticias por `DimDate[date]`. Fila inferior derecha: matriz o treemap de `source -> category -> sentiment`.
+## Página 1 — Resumen ejecutivo
 
-Debajo o en una franja lateral: `LLMInsights[executive_summary]`, `top_risk_source`, `top_topic` y las tres preguntas sugeridas. Debe mostrar también `SnapshotInfo[snapshot_mode]` y `SnapshotInfo[generated_at]`.
+Objetivo: responder qué se capturó, qué riesgo concentra la cobertura y cuál es el estado del corte.
 
-Interacciones obligatorias: segmentadores de fuente, categoría, sentimiento y fecha; selección cruzada entre gráfico de fuentes, criticidad y tabla de alertas.
+- Encabezado con `generated_at`, modo (`live scraping`) y `pipeline_run_id`.
+- KPIs: noticias, fuentes, riesgo promedio, alertas P1/P2, revisión humana y fuentes desactualizadas.
+- Línea de noticias por fecha y barras de riesgo promedio por fuente.
+- Dona o barras de criticidad/prioridad.
+- Matriz fuente → categoría → sentimiento.
+- Tarjeta o tabla breve de `LLMInsights` con resumen, tema/riesgo dominante, proveedor y conteo de evidencia.
 
-## Página 2: Alertas y Noticias
+## Página 2 — Riesgo y alertas
 
-Tarjetas para críticas, alto riesgo y negativas. Tabla ancha con título, fuente, categoría, criticidad, riesgo, resumen, `analysis_reason`, `analysis_method` y URL. Aplicar formato condicional amber/rose a criticidad y riesgo.
+Objetivo: priorizar revisión humana.
 
-## Página 3: Temas y Clusters
+- KPIs de P1, P2, alto riesgo y negativas.
+- Barras de alertas por fuente y prioridad.
+- Tabla de alertas con fecha Panamá, fuente, categoría, sentimiento, criticidad, prioridad, riesgo, titular, resumen, `analysis_reason`, `analysis_method` y URL.
+- Formato condicional amber/rose para prioridad y riesgo.
+- Segmentadores de prioridad, criticidad, fuente, categoría y fecha.
 
-Dispersión de clusters con tamaño por noticias y color por cluster; barras de temas emergentes; tabla de keywords, volumen, riesgo promedio y silhouette. El usuario debe poder seleccionar un cluster y filtrar la tabla.
+## Página 3 — Temas y clusters
 
-## Página 4: Cobertura y Fuentes
+Objetivo: mostrar la técnica no supervisada y sus resultados sin ocultar sus limitaciones.
 
-Matriz fuente-categoría-sentimiento; barras de artículos por fuente; tabla de estado de auditoría con score, robots, sitemap, recomendación y artículos del snapshot.
+- Barras de volumen por `cluster_label`.
+- Riesgo promedio por cluster.
+- Tabla de keywords, volumen, riesgo promedio y calidad.
+- Visual de distribución por categoría/sentimiento al seleccionar un cluster.
+- Nota visible: “K-Means se eligió para descubrir agrupaciones temáticas sin etiquetas iniciales; el resultado actual es exploratorio y requiere revisión humana porque el silhouette está bajo el umbral”.
 
-## Página 5: Modelo ML y calidad
+## Página 4 — Calidad del modelo ML
 
-Tarjetas para algoritmo, `selected_k`, silhouette, número de features y tamaño de muestra. Gráfico comparativo de clusters y tabla de `MLModelMetrics`/`DimCluster`. Explicar en un tooltip que clustering es no supervisado y que silhouette evalúa separación/cohesión.
+Objetivo: justificar el modelo y explicar sus resultados.
 
-## Página 6: Trazabilidad
+- Tarjetas: algoritmo, `selected_k`, silhouette, inercia, número de features y tamaño de muestra.
+- Tabla de candidatos `candidate_diagnostics` si está disponible.
+- Tabla `MLModelMetrics` y `DimCluster` con `meets_quality_gate`, `is_experimental` y umbral.
+- Texto explicativo: clustering no supervisado, criterio de K, interpretación de cohesión/separación y limitaciones.
 
-Tabla o matriz de `SnapshotInfo`, distribución de `analysis_method_key`, completitud de extracción, duplicados potenciales y método de extracción. Incluir una nota visible: `demo/offline` es una ejecución local explícita; no es un fallback silencioso.
+## Página 5 — Evidencia LLM
 
-## Criterio de entrega
+Objetivo: hacer auditable el uso del modelo de lenguaje.
 
-Una página se considera terminada cuando tiene al menos cuatro visuales legibles, dos interacciones verificables y un objetivo analítico claro. Las medidas DAX se toman de `docs/powerbi/medidas.dax`; el paquete actual incluye `LLMInsights.csv` para que el requisito de LLM sea visible en el modelo y no quede solo en código.
+- Tabla de insights: titular, resumen ejecutivo, proveedor, fecha, `pipeline_run_id` y `evidence_count`.
+- Tabla puente `InsightEvidence` relacionada con `FactNews` para navegar del insight a los artículos.
+- Tabla de artículos de evidencia con titular, fuente, categoría, riesgo, fecha Panamá y URL.
+- Indicadores de cobertura de evidencia y método (`groq`, `ollama`, `heuristic_fallback`).
+- Nota: el LLM apoya el análisis; no sustituye la revisión humana.
+
+## Página 6 — Cobertura y trazabilidad
+
+Objetivo: demostrar reproducibilidad e historial.
+
+- Tabla/matriz de `DimRun`, estado, modo, fecha, `pipeline_run_id`, filas y `is_latest_published`.
+- Cobertura por fuente: artículos, `freshness_hours`, robots, sitemap, score y recomendación.
+- Completitud de extracción, duplicados potenciales y distribución de métodos.
+- Tabla de relaciones clave y `SnapshotInfo`.
+- Indicador visible: el snapshot ejecutivo es `live scraping`; `demo/offline` solo es una ejecución local explícita y no se publica.
+
+## Criterio visual de aceptación
+
+Cada página debe tener al menos cuatro visuales legibles, un objetivo analítico claro, segmentadores pertinentes y dos interacciones comprobadas: selección cruzada entre visuales y navegación/filtrado hacia el detalle. No se aceptan visuales vacíos, títulos automáticos sin contexto ni grandes zonas sin contenido.

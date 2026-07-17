@@ -1,62 +1,34 @@
-# Reporte Power BI web
+# Especificación funcional del informe Power BI
 
-## Objetivo del informe
+El informe final se construye sobre el modelo estrella publicado en `SNOWFLAKE_LEARNING_DB.PANAMA_NEWS`. Debe conservar los resultados de K-Means, las métricas y justificación ML, los KPIs, las seis páginas y la evidencia LLM. El detalle visual está en `reporte_layout.md`.
 
-El informe debe permitir responder en una sola sesión: cuánto se capturó, qué fuentes concentran riesgo, qué categorías/sentimientos dominan, qué alertas exigen revisión y qué lectura aporta el LLM. Cada página debe ocupar el canvas con visuales legibles; una tabla pequeña aislada no cumple este objetivo.
+## Modelo y origen
 
-## Resumen Ejecutivo
+- Origen: Snowflake, modo **Import** para esta etapa.
+- Tablas: `FactNews`, `DimDate`, `DimSource`, `DimCategory`, `DimSentiment`, `DimCriticality`, `DimAlertPriority`, `DimCluster`, `DimAnalysisMethod`, `DimRun`, `FactSourceRun`, `MLModelMetrics`, `SnapshotInfo`, `LLMInsights` e `InsightEvidence`.
+- El filtro ejecutivo es `DimRun[is_latest_published] = TRUE()`.
+- Las relaciones son 1:* desde dimensiones hacia hechos y unidireccionales; la tabla puente conecta `LLMInsights` con `InsightEvidence` y esta con `FactNews`.
+- El workbook `data/powerbi/panama_news_powerbi.xlsx` es respaldo reproducible; Snowflake es el origen publicado.
 
-- Tarjetas: Total Noticias, Fuentes Activas, Riesgo Promedio, Alertas P1/P2, Tasa Sentimiento Negativo y Cobertura Potencialmente Similar.
-- Barras: volumen por fuente y riesgo promedio por fuente.
-- Serie temporal: noticias y riesgo por fecha.
-- Tabla: alertas con fuente, categoria, criticidad, riesgo, resumen y URL.
-- Bloque de texto o tabla `LLMInsights` con `headline`, `executive_summary`, proveedor y preguntas sugeridas.
+## Páginas obligatorias
 
-## Fuentes y Cobertura
+1. Resumen ejecutivo.
+2. Riesgo y alertas.
+3. Temas y clusters.
+4. Calidad del modelo ML.
+5. Evidencia LLM.
+6. Cobertura y trazabilidad.
 
-- Matriz fuente-categoria-sentimiento.
-- Participacion de cada medio en el volumen.
-- Riesgo y completitud de extraccion por fuente.
-- Frescura y fuentes desactualizadas desde `FactSourceRun`.
-- Segmentadores de fuente, categoria y fecha.
+Cada página debe cumplir el criterio de cuatro visuales, filtros pertinentes y dos interacciones verificadas. La calidad baja del clustering se presenta explícitamente como resultado experimental, no se elimina.
 
-## Temas y Machine Learning
+## Actualización
 
-- Distribucion de noticias por `DimCluster`.
-- Riesgo promedio por cluster.
-- Keywords representativas.
-- Tarjetas con `selected_k`, silhouette score e inercia desde `MLModelMetrics`.
-- Etiqueta de calidad del clustering para contextualizar el silhouette.
-- Tabla de coberturas potencialmente similares.
+La aplicación local ejecuta Scrapy, análisis ML/LLM y publica un snapshot validado en Snowflake. Power BI no ejecuta Scrapy ni el LLM: al pulsar **Actualizar datos**, vuelve a consultar Snowflake y carga los datos publicados. El refresh no crea una corrida nueva; la corrida se crea cuando se ejecuta y publica el pipeline.
 
-## Alertas y Noticias
+Antes de actualizar:
 
-- Tabla detallada de `FactNews`.
-- Filtros por criticidad, sentimiento, riesgo y medio.
-- Enlaces a los articulos originales.
-- Resumen, razon del analisis y metodo utilizado.
+```bash
+uv run python scripts/validate_deliverable.py
+```
 
-## Calidad y Trazabilidad
-
-- Modo del snapshot: demo/offline o live scraping.
-- Fecha del corte.
-- Estado de fuentes y score de auditoria.
-- Completitud de campos.
-- Distribucion de Groq, Ollama y heuristica.
-- Evidencia de artículos usados por el insight LLM mediante `evidence_article_keys`.
-- `Run ID`, modo demo/live y estado de publicación.
-- Indicador visible de modo (`live scraping` o `demo/offline`) y fecha del snapshot.
-
-## Estado de publicación
-
-La publicación inicial del modelo anterior fue verificada en el workspace institucional `Semestral Topicos 1` el 2026-07-10. En la rama `snowflake-integracion`, el origen objetivo es el esquema `SNOWFLAKE_LEARNING_DB.PANAMA_NEWS`; el workbook actual queda como artefacto de respaldo.
-
-- Modelo semantico: `Panama News Intelligence Model`.
-- Informe: `Panama News Intelligence Semestral`.
-- Enlace del informe: `https://app.powerbi.com/groups/63bc986a-c749-4e61-810b-9651793a90a9/reports/666d8dee-2d7a-4967-9143-e79979823f77?experience=power-bi`.
-- Enlace del modelo: `https://app.powerbi.com/groups/63bc986a-c749-4e61-810b-9651793a90a9/datasets/aec495c7-696e-4f34-aee4-7b5c75c617dd/details?experience=power-bi`.
-- Paginas creadas: `Resumen Ejecutivo`, `Temas y Clusters`, `Modelo ML`, `Riesgo Ejecutivo`, `Alertas Criticas` y `Fuentes y Cobertura`.
-- El modelo actual contiene `FactNews`, las dimensiones del modelo estrella, `DimRun`, `FactSourceRun`, `MLModelMetrics`, `SnapshotInfo` y `LLMInsights`.
-- La versión inicial contenía una tabla de noticias, un gráfico de distribución por cluster, una tarjeta de silhouette score, una tarjeta de riesgo promedio, una tabla de alertas y un gráfico de cobertura por fuente. Esa composición era funcional pero visualmente insuficiente; el layout objetivo está en `reporte_layout.md` y todavía debe aplicarse al informe web.
-
-Las relaciones propuestas están verificadas en el manifiesto local y en `modelo_estrella.md`; deben revisarse en la vista de modelo después de importar el workbook actual. `LLMInsights`, `MLModelMetrics` y `SnapshotInfo` son tablas de contexto y no deben crear rutas ambiguas en el modelo.
+Después de actualizar, comprobar filas, tipos, `pipeline_run_id`, `is_latest_published`, relaciones y capturas de las seis páginas.

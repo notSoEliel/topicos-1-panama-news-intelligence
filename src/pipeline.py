@@ -18,6 +18,7 @@ from src.ingestion.run_scrapy import run_live_scraping
 from src.powerbi.export import build_powerbi_package
 from src.run_store import archive_run
 from src.identity import article_key
+from src.analysis.contracts import validate_risk_frame
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -207,7 +208,10 @@ def _validate_result(df: pd.DataFrame, coverage: pd.DataFrame) -> dict:
         "coverage_rows": bool(len(coverage)),
         "analysis_method_recorded": bool(methods.str.len().gt(0).all()) if len(df) else False,
     }
-    return {"checks": checks, "publishable": all(checks.values())}
+    risk_valid, risk_errors = validate_risk_frame(df)
+    checks["risk_contract_version"] = risk_valid and not risk_errors
+    checks["risk_components_in_range"] = risk_valid
+    return {"checks": checks, "risk_contract_errors": risk_errors, "publishable": all(checks.values())}
 
 
 def _failed_checks(validation: dict) -> str:

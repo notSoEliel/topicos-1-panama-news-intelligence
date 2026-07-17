@@ -17,6 +17,11 @@ from groq import Groq
 
 from src.analysis.heuristics import CATEGORIES, heuristic_analyze
 from src.analysis.risk import alert_priority, compose_risk, risk_level
+from src.analysis.contracts import (
+    RISK_CONTRACT_VERSION,
+    RISK_SCORE_SCALE,
+    validate_risk_payload,
+)
 from src.normalize import clean_text
 
 
@@ -24,7 +29,7 @@ load_dotenv()
 
 ROOT = Path(__file__).resolve().parents[2]
 ANALYSIS_CACHE = ROOT / "data" / "cache" / "analysis"
-CACHE_VERSION = "analysis-v2"
+CACHE_VERSION = "analysis-v3-risk-contract"
 
 
 def analyze_article(article: dict, prefer_groq: bool = True, allow_ollama: bool = True) -> dict:
@@ -95,7 +100,11 @@ def _read_cached_analysis(article: dict, *, prefer_groq: bool, allow_ollama: boo
         return None
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
-        return payload.get("analysis") if isinstance(payload.get("analysis"), dict) else None
+        analysis = payload.get("analysis")
+        if not isinstance(analysis, dict):
+            return None
+        validate_risk_payload(analysis)
+        return analysis
     except (OSError, json.JSONDecodeError):
         return None
 
@@ -307,10 +316,10 @@ def _prompt(article: dict) -> str:
     return (
         "Clasifica esta noticia panameña. Responde exclusivamente en español y devuelve solo un JSON válido, "
         "sin markdown. Usa exactamente estas claves: category, sentiment, sentiment_score, criticality, "
-        "risk_score, severity_score, urgency_score, panama_relevance_score, affected_scope_score, topics, summary, alert_reason, analysis_reason. "
+        "risk_score, severity_score, urgency_score, panama_relevance_score, affected_scope_score, risk_contract_version, score_scale, topics, summary, alert_reason, analysis_reason. "
         f"category debe ser una de {', '.join(CATEGORIES)}. "
         "sentiment debe ser positivo, neutral o negativo; criticality debe ser bajo, moderado, alto o critico; "
-        "sentiment_score debe estar entre -1 y 1; cada score de riesgo debe estar entre 0 y 100; risk_score es ignorado si no coincide con la formula local; "
+        f"sentiment_score debe estar entre -1 y 1; cada score de riesgo debe estar entre 0 y 100; risk_contract_version debe ser {RISK_CONTRACT_VERSION}; score_scale debe ser {RISK_SCORE_SCALE}; risk_score es ignorado si no coincide con la formula local; "
         "topics debe ser una lista de 3 a 5 etiquetas breves en español. "
         f"Noticia: {article_text}"
     )
@@ -353,6 +362,7 @@ def _ollama_analyze(article: dict) -> dict:
 
 
 def _merge_analysis(fallback: dict, parsed: dict[str, Any], method: str) -> dict:
+    validated = validate_risk_payload(parsed)
     merged = fallback.copy()
     category = _text(parsed.get("category"), fallback["category"])
     sentiment = _text(parsed.get("sentiment"), fallback["sentiment"]).lower()
@@ -363,10 +373,10 @@ def _merge_analysis(fallback: dict, parsed: dict[str, Any], method: str) -> dict
         sentiment = fallback["sentiment"]
     if criticality not in {"bajo", "moderado", "alto", "critico"}:
         criticality = fallback["criticality"]
-    severity = _float(parsed.get("severity_score"), fallback.get("severity_score", 0))
-    urgency = _float(parsed.get("urgency_score"), fallback.get("urgency_score", 0))
-    relevance = _float(parsed.get("panama_relevance_score"), fallback.get("panama_relevance_score", 0))
-    scope = _float(parsed.get("affected_scope_score"), fallback.get("affected_scope_score", 0))
+    severity = float(validated["severity_score"])
+    urgency = float(validated["urgency_score"])
+    relevance = float(validated["panama_relevance_score"])
+    scope = float(validated["affected_scope_score"])
     risk_score = compose_risk(severity, urgency, relevance, scope, fallback.get("novelty_score", 50))
     priority = alert_priority(risk_score, relevance, severity, urgency)
     merged.update(
@@ -380,6 +390,8 @@ def _merge_analysis(fallback: dict, parsed: dict[str, Any], method: str) -> dict
             "urgency_score": urgency,
             "panama_relevance_score": relevance,
             "affected_scope_score": scope,
+            "risk_contract_version": RISK_CONTRACT_VERSION,
+            "score_scale": RISK_SCORE_SCALE,
             "novelty_score": fallback.get("novelty_score", 50),
             "alert_priority": priority,
             "has_priority_alert": priority in {"P1", "P2"},

@@ -57,8 +57,8 @@ class SemesterRequirementsTest(unittest.TestCase):
         sample["published_at"] = ["2026-07-03T09:10:00", "2026-07-15T11:43:00+00:00"]
         sample["published_at_utc"] = [None, "2026-07-15T11:43:00+00:00"]
         fact = _fact_news(sample)
-        self.assertTrue(fact["published_at"].notna().all())
         self.assertTrue(fact["published_at_utc"].notna().all())
+        self.assertTrue(fact["published_at_panama"].notna().all())
         self.assertTrue(fact["date_key"].notna().all())
 
     def test_jsonld_author_list_extracts_person_name(self):
@@ -132,17 +132,21 @@ class SemesterRequirementsTest(unittest.TestCase):
             self.assertIn("LLMInsights", workbook.sheetnames)
             self.assertIn("DimRun", workbook.sheetnames)
             self.assertIn("FactSourceRun", workbook.sheetnames)
-            self.assertIn("critical_alert_value", fact.columns)
             self.assertIn("alert_priority", fact.columns)
             self.assertIn("observation_key", fact.columns)
             self.assertIn("is_latest_published", fact.columns)
             self.assertTrue(fact["is_latest_published"].all())
             self.assertGreaterEqual(len(history), len(fact))
             self.assertTrue(fact["observation_key"].is_unique)
-            self.assertIn("negative_sentiment_value", fact.columns)
+            self.assertNotIn("critical_alert_value", fact.columns)
+            self.assertNotIn("negative_sentiment_value", fact.columns)
+            self.assertNotIn("risk_index", fact.columns)
+            self.assertNotIn("news_count", fact.columns)
             self.assertEqual(package.row_counts["FactNews"], len(self.result.df))
             insights = pd.read_csv(Path(directory) / "LLMInsights.csv")
             self.assertTrue((insights["evidence_count"] <= len(self.result.df)).all())
+            evidence = pd.read_csv(Path(directory) / "InsightEvidence.csv")
+            self.assertTrue(set(evidence["article_key"]).issubset(set(fact["article_key"])))
 
             manifest = json.loads((Path(directory) / "manifest.json").read_text(encoding="utf-8"))
             self.assertTrue(any(item["to_table"] == "FactNews" for item in manifest["relationships"]))
@@ -163,7 +167,7 @@ class SemesterRequirementsTest(unittest.TestCase):
         layout = Path("docs/powerbi/reporte_layout.md").read_text(encoding="utf-8")
         self.assertIn("Noticias Corte Actual", dax)
         self.assertIn("DimRun[is_latest_published] = TRUE()", dax)
-        self.assertIn("Filtro de página obligatorio", layout)
+        self.assertIn("Filtro ejecutivo común", layout)
         self.assertIn("DimRun[is_latest_published] = TRUE()", layout)
 
     def test_powerbi_theme_is_importable_and_matches_visual_contract(self):

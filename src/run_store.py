@@ -10,6 +10,7 @@ from typing import Any
 import pandas as pd
 
 from src.powerbi.export import build_powerbi_package
+from src.analysis.contracts import validate_risk_frame
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,6 +40,7 @@ def archive_run(result: Any) -> Path:
         "validation": result.validation,
         "created_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "status": "draft",
+        "risk_contract_version": "risk-v2-0-100",
     }
     (run_dir / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     return run_dir
@@ -123,6 +125,12 @@ def _collect_history(current: Any) -> list[dict[str, Any]]:
             if not articles_path.exists() or not coverage_path.exists():
                 continue
             coverage = pd.read_csv(coverage_path)
+            articles = pd.read_csv(articles_path)
+            valid, _ = validate_risk_frame(articles)
+            if not valid:
+                # Los runs viejos quedan auditables en disco, pero nunca contaminan
+                # un paquete nuevo mientras se reprocesan.
+                continue
             coverage["pipeline_run_id"] = manifest["pipeline_run_id"]
             coverage["generated_at_utc"] = manifest.get("created_at_utc", "")
             records.append({
@@ -132,7 +140,7 @@ def _collect_history(current: Any) -> list[dict[str, Any]]:
                     "generated_at_utc": manifest.get("created_at_utc", ""),
                     "window_hours": _manifest_window(pd.read_csv(coverage_path)),
                 },
-                "articles": pd.read_csv(articles_path),
+                "articles": articles,
                 "coverage": coverage,
             })
     current_articles = current.df.copy()
