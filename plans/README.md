@@ -17,14 +17,14 @@ offset `+0000`, solo 3 filas en `DimDate`, ocho alias redundantes, K-Means con
 
 | Plan | Título | Prioridad | Esfuerzo | Depende de | Estado |
 |---|---|---:|---:|---|---|
-| [001](001-risk-score-contract.md) | Imponer un contrato único de puntuaciones 0–100 | P1 | M | — | TODO |
-| [002](002-panama-time-and-date-dimension.md) | Corregir tiempo de Panamá y completar `DimDate` | P1 | M | 001 | TODO |
-| [003](003-canonical-fact-and-alert-semantics.md) | Canonizar `FactNews` y la semántica de alertas | P1 | M | 001, 002 | TODO |
-| [004](004-llm-insight-evidence-bridge.md) | Normalizar la evidencia LLM con una tabla puente | P1 | M | 003 | TODO |
-| [005](005-clustering-quality-gate.md) | Mejorar y acotar honestamente el clustering | P1 | M | 001 | TODO |
-| [006](006-typed-snowflake-star-schema.md) | Tipar Snowflake y verificar el modelo estrella | P1 | L | 002–005 | TODO |
-| [007](007-rebuild-six-page-power-bi-report.md) | Reconstruir las seis páginas de Power BI | P1 | L | 006 | TODO |
-| [008](008-reprocess-publish-and-close-audit.md) | Reprocesar, publicar y cerrar toda la auditoría | P1 | L | 001–007 | TODO |
+| [001](001-risk-score-contract.md) | Imponer un contrato único de puntuaciones 0–100 | P1 | M | — | DONE |
+| [002](002-panama-time-and-date-dimension.md) | Corregir tiempo de Panamá y completar `DimDate` | P1 | M | 001 | DONE |
+| [003](003-canonical-fact-and-alert-semantics.md) | Canonizar `FactNews` y la semántica de alertas | P1 | M | 001, 002 | DONE |
+| [004](004-llm-insight-evidence-bridge.md) | Normalizar la evidencia LLM con una tabla puente | P1 | M | 003 | DONE |
+| [005](005-clustering-quality-gate.md) | Mejorar y acotar honestamente el clustering | P1 | M | 001 | DONE |
+| [006](006-typed-snowflake-star-schema.md) | Tipar Snowflake y verificar el modelo estrella | P1 | L | 002–005 | DONE |
+| [007](007-rebuild-six-page-power-bi-report.md) | Reconstruir las seis páginas de Power BI | P1 | L | 006 | IN PROGRESS |
+| [008](008-reprocess-publish-and-close-audit.md) | Reprocesar, publicar y cerrar toda la auditoría | P1 | L | 001–007 | IN PROGRESS |
 
 Estados permitidos: `TODO`, `IN PROGRESS`, `DONE`, `BLOCKED: <razón>` y
 `REJECTED: <razón>`.
