@@ -1,6 +1,6 @@
 # Valor del Proyecto
 
-Fecha de referencia: 3 de julio de 2026.
+Fecha de referencia: 18 de julio de 2026.
 
 ## Valor academico
 

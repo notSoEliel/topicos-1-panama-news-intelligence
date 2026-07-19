@@ -1,6 +1,6 @@
 # Secciones del Dashboard
 
-Fecha de referencia: 3 de julio de 2026.
+Fecha de referencia: 18 de julio de 2026.
 
 ## Metricas superiores
 
@@ -9,7 +9,7 @@ Fecha de referencia: 3 de julio de 2026.
 - **Riesgo promedio:** promedio de `risk_score`.
 - **Alertas:** noticias con criticidad alta o riesgo elevado.
 - **Sentimiento negativo:** porcentaje de noticias con tono negativo.
-- **Alto riesgo:** cantidad de noticias con `risk_score >= 65`.
+- **Alto riesgo:** cantidad de noticias con `risk_score >= 60`.
 - **Cobertura similar:** posibles coberturas repetidas segun `semantic_score`.
 - **Completitud extraccion:** presencia de titulo, fecha, canonical, descripcion y texto.
 
@@ -36,6 +36,12 @@ Permite preguntar sobre el dataset filtrado en lenguaje natural. Groq propone un
 ## Estado fuentes
 
 Tabla de conteo, riesgo promedio y alertas por fuente. Tambien muestra metodo de extraccion y analisis por noticia.
+
+## Historial
+
+Muestra corridas live publicadas, `pipeline_run_id`, modo, fecha, filas y el
+indicador `is_latest_published`. El histórico de observaciones no debe mezclarse
+con `FactNews` al calcular KPIs del corte actual.
 
 ## Trace Log
 

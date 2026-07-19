@@ -1,5 +1,9 @@
 # Paquete Power BI
 
+> Estado vigente (2026-07-18): el paquete canónico y el modelo Snowflake están
+> verificados. El informe web original conserva aliases del modelo anterior; la
+> migración visual completa de sus seis páginas sigue siendo una tarea aparte.
+
 El pipeline genera un snapshot reproducible en `data/powerbi/`:
 
 - `panama_news_powerbi.xlsx`: libro con todas las tablas del modelo.
@@ -28,7 +32,9 @@ El pipeline genera un snapshot reproducible en `data/powerbi/`:
 7. Construir las páginas descritas en `reporte_web.md` y aplicar el layout visual de `reporte_layout.md`.
 8. En **Vista > Temas > Examinar temas**, importar `panama_news_theme.json` antes de ajustar las visuales.
 
-El workbook `panama_news_powerbi.xlsx` queda como respaldo/plan alternativo para una entrega que requiera archivo. No es el origen principal de la rama `snowflake-integracion`.
+El workbook `panama_news_powerbi.xlsx` queda como respaldo/plan alternativo para
+una entrega que requiera archivo. No es el origen principal del modelo
+publicado.
 
 En las páginas ejecutivas aplica el filtro `DimRun[is_latest_published] = TRUE()` o usa las medidas con sufijo `Corte Actual`. El historial no se elimina: se analiza por separado en la página de trazabilidad.
 
@@ -38,7 +44,7 @@ La aplicación local publica las tablas al esquema Snowflake después de superar
 
 - Modelo semantico publicado: `Panama News Intelligence Model`.
 - Informe publicado: `Panama News Intelligence Semestral`.
-- El blueprint objetivo define seis páginas con al menos cuatro visuales legibles y dos interacciones verificables por página. La definición vigente está en `reporte_layout.md`.
+- El blueprint objetivo define seis páginas con al menos cuatro visuales legibles y dos interacciones verificables por página. La definición vigente está en `reporte_layout.md`; la evidencia de auditoría distingue el modelo paralelo Snowflake del informe anterior.
 - El detalle de las relaciones a crear está en `modelo_estrella.md` y también en `data/powerbi/manifest.json`.
 
 El snapshot no contiene la clave de Groq. Los campos analíticos y `LLMInsights` son resultados calculados localmente por el pipeline y conservan `analysis_method`/`provider` para distinguir Groq, Ollama y heurística. El contrato de riesgo vigente es `risk-v2-0-100`: todos los componentes y el score están en 0–100.

@@ -1,6 +1,6 @@
 # Inventario de Archivos
 
-Fecha de referencia: 3 de julio de 2026.
+Fecha de referencia: 18 de julio de 2026.
 
 ## Raiz
 
@@ -11,6 +11,7 @@ Fecha de referencia: 3 de julio de 2026.
 | `uv.lock` | Bloqueo de dependencias para reproducibilidad con `uv`. |
 | `.env.example` | Plantilla de variables para Groq y Ollama. |
 | `README.md` | Entrada rapida: ejecucion, documentacion, scraping, pruebas y variables. |
+| `docs/README.md` | Índice canónico de documentación, prioridades de lectura y reglas de precedencia. |
 
 ## `src/`
 
@@ -19,7 +20,7 @@ Fecha de referencia: 3 de julio de 2026.
 | `src/pipeline.py` | Orquestador principal. Ejecuta modo demo/offline o live scraping, llama analisis LLM/fallback, agrega NLP semantico y genera el snapshot Power BI. |
 | `src/normalize.py` | Limpia texto, repara mojibake, parsea fechas y normaliza articulos a un contrato comun. |
 | `src/identity.py` | Genera identidades estables de artículos y observaciones históricas. |
-| `src/run_store.py` | Archiva corridas live, conserva historial y publica paquetes validados; el modo demo solo se persiste al publicar explícitamente. |
+| `src/run_store.py` | Archiva corridas live, conserva historial y publica paquetes validados; el modo demo se rechaza en cualquier ruta de publicación. |
 | `src/charts.py` | Construye graficos Plotly: riesgo por fuente, matriz fuente-categoria-sentimiento, clusters y temas emergentes. |
 
 ## `src/audit/`
@@ -55,12 +56,29 @@ Fecha de referencia: 3 de julio de 2026.
 |---|---|
 | `export.py` | Construye FactNews, dimensiones, workbook Excel, CSVs, metricas ML, historial y metadata del snapshot. |
 
+## `src/storage/`
+
+| Archivo | Funcion |
+|---|---|
+| `src/storage/schema.py` | Declara el mapa de columnas permitidas y tipos Snowflake por tabla; rechaza columnas desconocidas. |
+| `src/storage/snowflake.py` | `SnowflakeConfig`, conexión, healthcheck, creación de esquema/tablas, carga con `write_pandas`, limpieza idempotente por corrida y `_PUBLISH_LOG`. |
+
 ## `src/ui/`
 
 | Archivo | Funcion |
 |---|---|
 | `styles.py` | Tema visual Midnight Luxury Newsroom. |
 | `components.py` | Componentes Streamlit reutilizables: hero, alertas, tarjetas de noticias y trace log. |
+
+## `scripts/` y `tests/`
+
+| Ruta | Funcion |
+|---|---|
+| `scripts/regenerate_snapshot.sh` | Ejecuta auditoría, scraping, reproceso y generación del paquete reproducible. |
+| `scripts/reprocess_archived_runs.py` | Reprocesa corridas archivadas y publica un corte controlado. |
+| `scripts/snowflake_healthcheck.py` | Comprueba cuenta, usuario, warehouse, base y esquema Snowflake. |
+| `scripts/validate_deliverable.py` | Verifica tablas, manifest, relaciones, historial y evidencia Power BI. |
+| `tests/` | Contratos de riesgo, fechas Panamá, dimensiones Power BI, clustering, identificadores y generación de fichas de fuentes. |
 
 ## `data/`
 
@@ -72,4 +90,5 @@ Fecha de referencia: 3 de julio de 2026.
 | `data/raw/live_articles.jsonl` | Salida cruda del scraping vivo. |
 | `data/processed/live_articles.csv` | Salida tabular procesada del scraping vivo. |
 | `data/analysis/` | Metricas KMeans y asignaciones de noticias a clusters. |
-| `data/powerbi/` | Workbook, tablas del modelo estrella, metricas y manifest para Power BI web. |
+| `data/runs/<run_id>/` | Evidencia local por corrida: artículos, cobertura, métricas, insight, trace y manifest. |
+| `data/powerbi/` | Workbook, tablas del modelo estrella, métricas, evidencia LLM y manifest para Power BI. |

@@ -399,6 +399,12 @@ def write_summary(results: list[AuditResult]) -> None:
     for result in results:
         result.final_selection = result.candidate.key in FINAL_SELECTION_REASONS
 
+    # Las fichas individuales deben escribirse después de calcular la selección
+    # final; de lo contrario quedan con el valor predeterminado ``False`` aunque
+    # el resumen y el CSV indiquen que la fuente sí fue aprobada.
+    for result in results:
+        write_source_doc(result)
+
     summary = [
         "# Auditoria de Fuentes Panamenas",
         "",
@@ -504,7 +510,6 @@ def audit_candidate(candidate: SourceCandidate) -> AuditResult:
         collect_sitemap_urls(candidate, result)
         inspect_article_samples(result)
     score_result(result)
-    write_source_doc(result)
     return result
 
 

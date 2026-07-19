@@ -1,9 +1,14 @@
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 import pandas as pd
 
 from src.analysis.contracts import AnalysisContractError, validate_risk_payload
 from src.analysis.semantic import MIN_REPORTABLE_SILHOUETTE, analyze_semantics
+from src.audit import run_source_audit
+from src.audit.source_candidates import SourceCandidate
 from src.powerbi.export import _dimensions, _fact_news
 
 
@@ -48,3 +53,16 @@ class AuditContractsTest(unittest.TestCase):
         _, metrics = analyze_semantics(sample)
         self.assertIn("candidate_diagnostics", metrics)
         self.assertEqual(metrics["meets_quality_gate"], metrics["silhouette_score"] is not None and metrics["silhouette_score"] >= MIN_REPORTABLE_SILHOUETTE)
+
+    def test_source_fiches_reflect_final_selection(self):
+        candidate = SourceCandidate("telemetro", "Telemetro", "https://www.telemetro.com")
+        result = run_source_audit.AuditResult(candidate=candidate, robots_url="https://www.telemetro.com/robots.txt", score=99, recommendation="incluir")
+        with TemporaryDirectory() as tmp:
+            docs_dir = Path(tmp) / "docs"
+            audit_dir = Path(tmp) / "audit"
+            docs_dir.mkdir()
+            audit_dir.mkdir()
+            with patch.object(run_source_audit, "DOCS_DIR", docs_dir), patch.object(run_source_audit, "AUDIT_DIR", audit_dir):
+                run_source_audit.write_summary([result])
+            ficha = (docs_dir / "telemetro.md").read_text(encoding="utf-8")
+            self.assertIn("Seleccion final para spiders: si", ficha)

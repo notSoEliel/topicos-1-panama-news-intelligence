@@ -1,6 +1,6 @@
 # Pipeline Paso a Paso
 
-Fecha de referencia: 3 de julio de 2026.
+Fecha de referencia: 18 de julio de 2026.
 
 ## Funcion principal
 
@@ -72,9 +72,18 @@ Los análisis exitosos de Groq u Ollama se guardan en `data/cache/analysis/` con
 
 ## Paso 6: Validación, publicación y modelo estrella
 
-Después del análisis, `PipelineResult` valida filas, URLs únicas, fechas válidas, cobertura y método de análisis. Las corridas live quedan archivadas como borradores trazables; el modo demo permanece en memoria para no contaminar `data/runs`. La publicación sigue siendo una acción explícita y actualiza `FactNews`, dimensiones, `DimRun`, `FactSourceRun`, `MLModelMetrics`, `SnapshotInfo` y `LLMInsights` en `data/powerbi/`.
+Después del análisis, `PipelineResult` valida filas, URLs únicas, fechas válidas,
+cobertura, método de análisis y el contrato `risk-v2-0-100`. Las corridas live
+quedan archivadas como borradores trazables; el modo demo permanece en memoria y
+las funciones de publicación lo rechazan para no contaminar `data/runs`. La
+publicación sigue siendo una acción explícita: genera `FactNews`, dimensiones,
+`FactNewsHistory`, `DimRun`, `FactSourceRun`, `MLModelMetrics`, `SnapshotInfo`,
+`LLMInsights` e `InsightEvidence`.
 
-El workbook se carga como snapshot documentado en Power BI web mediante OneDrive/SharePoint. Power BI no vuelve a ejecutar Scrapy ni llama al LLM por sí solo; una nueva corrida se hace en Streamlit y luego se vuelve a publicar el workbook.
+El paquete se publica primero en `SNOWFLAKE_DATABASE.PANAMA_NEWS`. Power BI
+consume ese esquema en modo Import y debe filtrar
+`DimRun[is_latest_published] = TRUE()`. El workbook local queda como respaldo
+reproducible; Power BI no ejecuta Scrapy ni llama al LLM por sí solo.
 
 ## Trazabilidad
 

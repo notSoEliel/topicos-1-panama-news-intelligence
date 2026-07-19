@@ -1,6 +1,6 @@
 # Contratos de Datos
 
-Fecha de referencia: 3 de julio de 2026.
+Fecha de referencia: 18 de julio de 2026.
 
 ## `PipelineResult`
 
@@ -13,6 +13,7 @@ Definido en `src/pipeline.py`.
 | `mode` | `str` | `live scraping` por defecto; `demo/offline` solo cuando se solicita explícitamente. |
 | `analysis_mode` | `str` | Metodo real de analisis usado: Groq, Ollama o heuristica. |
 | `ml_metrics` | `dict` | k seleccionado, silhouette, inercia, features y tamanos de cluster. |
+| `llm_insight` | `dict` | Lectura ejecutiva, proveedor, preguntas sugeridas y `evidence_article_keys`. |
 | `powerbi_manifest` | `dict` | Rutas, tablas y modo del snapshot exportado para Power BI. |
 | `run_id` | `str` | Identificador único de la corrida, visible en trace y Power BI. |
 | `source_coverage` | `pandas.DataFrame` | Articulos, frescura, ventana y estado por fuente. |
@@ -83,7 +84,21 @@ Agregados por `add_semantic_features`.
 - `data/analysis/ml_metrics.json`: metricas del modelo KMeans.
 - `data/analysis/cluster_assignments.csv`: asignacion de noticias a clusters.
 - `data/powerbi/`: FactNews, dimensiones, metricas ML, snapshot y workbook para Power BI.
+- `data/runs/<run_id>/`: `articles.csv`, `source_coverage.csv`, `ml_metrics.json`,
+  `llm_insight.json`, `trace.json` y `manifest.json` de la corrida live.
 
 ## Historico Power BI
 
 `FactNews` contiene el corte actual y marca sus filas con `is_latest_published = True`. El histórico completo de observaciones se exporta aparte en `FactNewsHistory.csv`; los dashboards ejecutivos no deben mezclarlo con el snapshot activo. `InsightEvidence` normaliza los vínculos entre insights LLM y artículos.
+
+## Contrato de publicación Snowflake
+
+El paquete canónico debe contener las tablas declaradas en
+`src/storage/schema.py`. Las columnas se validan antes de cargar; una columna
+desconocida bloquea la publicación. Las tablas con `pipeline_run_id` se limpian
+por la misma corrida al reprocesar, mientras las dimensiones y el histórico se
+reconstruyen según el contrato del paquete.
+
+La publicación actual ejecuta `commit()`/`rollback()`, pero todavía debe
+verificarse explícitamente con `autocommit=False` antes de afirmar atomicidad
+multi-tabla en producción.

@@ -7,9 +7,9 @@
 | Tipo | Proyecto academico aplicado |
 | Contexto academico | Semestral de Topicos Especiales 1 |
 | Tema | Sistema inteligente de monitoreo y analisis de noticias panamenas con scraping especifico, LLM y NLP semantico |
-| Fecha documental | 3 de julio de 2026 |
-| Version documental | 1.0 |
-| Stack principal | Python, Scrapy, Streamlit, Groq, Ollama, pandas, Plotly, scikit-learn |
+| Fecha documental | 18 de julio de 2026 |
+| Version documental | 2.0 |
+| Stack principal | Python, Scrapy, Streamlit, Groq, Ollama, pandas, Plotly, scikit-learn, Snowflake, Power BI |
 | Repositorio local | `TE1-Semestral` |
 
 ## Indice
@@ -27,11 +27,12 @@
 11. [Modelo estrella y Power BI](#modelo-estrella-y-power-bi)
 12. [Dashboard y guia de usuario](#dashboard-y-guia-de-usuario)
 13. [Modo demo/offline](#modo-demooffline)
-14. [Trazabilidad](#trazabilidad)
-15. [Pruebas y comandos](#pruebas-y-comandos)
-16. [Limitaciones](#limitaciones)
-17. [Defensa tecnica](#defensa-tecnica)
-18. [Glosario](#glosario)
+14. [Snowflake y publicacion](#snowflake-y-publicacion)
+15. [Trazabilidad](#trazabilidad)
+16. [Pruebas y comandos](#pruebas-y-comandos)
+17. [Limitaciones](#limitaciones)
+18. [Defensa tecnica](#defensa-tecnica)
+19. [Glosario](#glosario)
 
 ## Resumen ejecutivo
 
@@ -67,11 +68,11 @@ Incluye:
 - Heuristicas locales.
 - ML/NLP semantico.
 - Dashboard Streamlit.
+- Publicación tipada en Snowflake y paquete reproducible para Power BI.
 - Documentacion tecnica, usuario y defensa.
 
 No incluye:
 
-- Base de datos externa.
 - Scraping masivo.
 - RSS como fallback automatico.
 - Garantia productiva ante cambios futuros de HTML.
@@ -96,6 +97,11 @@ flowchart TD
   OA --> ML
   H --> ML
   ML --> DASH["Dashboard: metricas, graficos, alertas, trace"]
+  DASH --> V{"Gates aprobados"}
+  V -->|No| REVIEW["Borrador live + revisión humana"]
+  V -->|Sí| PKG["Paquete Power BI + archive_run"]
+  PKG --> SF["Snowflake: historial y snapshot"]
+  SF --> BI["Power BI: modelo estrella y seis páginas"]
 ```
 
 Referencia ampliada: [Arquitectura](../architecture/README.md).
@@ -113,6 +119,9 @@ Las dependencias principales son:
 - `streamlit`: dashboard.
 - `scikit-learn`: TF-IDF, similitud coseno y KMeans.
 - `python-dateutil`: fechas.
+- `snowflake-connector-python`: healthcheck y publicación tipada.
+- `openpyxl`: workbook reproducible de respaldo.
+- `keyring`: soporte de credenciales del conector cuando el entorno lo habilita.
 
 Detalle completo: [Dependencias y uso real](../reference/dependencies.md).
 
@@ -126,6 +135,8 @@ Los archivos principales son:
 - `src/analysis/*`: LLM, heuristicas, ML y alertas.
 - `src/audit/*`: auditoria de fuentes.
 - `src/ui/*`: estilos y componentes.
+- `src/storage/*`: esquema explícito y repositorio Snowflake.
+- `scripts/*` y `tests/*`: operación, validación y contratos.
 - `data/*`: evidencia, demo y salidas.
 
 Detalle completo: [Inventario de archivos](../reference/file_inventory.md).
@@ -189,7 +200,11 @@ Detalle completo: [ML/NLP semantico](../pipeline/semantic_ml.md).
 
 El pipeline genera una `FactNews` y las dimensiones `DimDate`, `DimSource`, `DimCategory`, `DimSentiment`, `DimCriticality`, `DimAlertPriority`, `DimCluster`, `DimAnalysisMethod` y `DimRun`. `FactSourceRun` registra frescura por fuente y corrida. Tambien exporta `MLModelMetrics`, `SnapshotInfo` y `LLMInsights` como contexto auditable.
 
-El workbook y el diseño del reporte estan en `data/powerbi/` y `docs/powerbi/`. Power BI usa un snapshot documentado; no se presenta como refresh automatico.
+`FactNewsHistory` conserva observaciones históricas, `InsightEvidence` conecta
+cada insight con sus artículos de respaldo y `_PUBLISH_LOG` registra el estado
+de publicación en Snowflake. El workbook y el diseño del reporte están en
+`data/powerbi/` y `docs/powerbi/`; Snowflake es el origen principal del modelo
+publicado y el workbook queda como respaldo reproducible.
 
 ## Dashboard y guia de usuario
 
@@ -202,6 +217,7 @@ Secciones:
 - Alertas.
 - Noticias.
 - Estado fuentes.
+- Historial.
 - Asistente de datos en lenguaje natural.
 - Trace Log.
 
@@ -212,6 +228,16 @@ Detalle completo: [Manual de usuario](../user_guide/user_manual.md) y [Secciones
 El modo demo/offline carga `data/demo/noticias_demo.csv`. No oculta fallas del scraping vivo. La UI y el trace lo muestran de forma explicita.
 
 Detalle: [Modos de demo](../user_guide/demo_modes.md).
+
+## Snowflake y publicacion
+
+Una corrida live validada se archiva localmente y puede publicarse con el botón
+**Publicar snapshot Power BI**. `SnowflakeConfig` usa `externalbrowser` por
+defecto; `SnowflakeRepository` verifica tipos, crea el esquema si hace falta,
+carga el paquete con `write_pandas` y conserva el último corte mediante
+`DimRun[is_latest_published]`. Las funciones de publicación rechazan el modo
+demo. La documentación de etapa y la limitación transaccional están en
+[snowflake_stage1.md](../snowflake_stage1.md).
 
 ## Trazabilidad
 
@@ -231,8 +257,11 @@ Esto permite defender que cada resultado tiene origen y metodo identificable.
 ```bash
 uv sync
 uv run python -m compileall src main.py
+uv run python -m pytest -q
 uv run python -m src.audit.run_source_audit
 uv run python -m src.ingestion.run_scrapy
+uv run python scripts/snowflake_healthcheck.py
+uv run python scripts/validate_deliverable.py
 uv run streamlit run main.py
 ```
 

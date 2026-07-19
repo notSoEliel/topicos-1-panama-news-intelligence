@@ -9,7 +9,7 @@
 - Tipo de sitemap revisado: urlset
 - Puntaje: 95
 - Recomendacion: incluir
-- Seleccion final para spiders: no
+- Seleccion final para spiders: si
 - Justificacion de seleccion: Incluida por cobertura policial y nacional, valiosa para alertas y monitoreo ejecutivo.
 - Estabilidad HTML observada: alta (100% de muestras con respuesta util)
 - Calidad de contenido observada: alta

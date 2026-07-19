@@ -1,5 +1,9 @@
 # Arquitectura Semestral
 
+> Arquitectura vigente: Streamlit orquesta la corrida; Snowflake almacena el
+> paquete publicado; Power BI consume el esquema analítico. Demo y live son
+> modos explícitos y no deben mezclarse.
+
 ## Lectura relacionada
 
 - [Documento maestro empresarial](../enterprise/DOCUMENTACION_COMPLETA_SEMESTRAL.md)
@@ -23,6 +27,10 @@ flowchart TD
   G --> I
   H --> I
   I --> J["Dashboard Streamlit"]
+  J --> K{"Gates de publicación"}
+  K -->|Revisión| L["Borrador live + trace"]
+  K -->|Publicable| M["archive_run + Snowflake"]
+  M --> N["Power BI: snapshot actual + historial"]
 ```
 
 ## Decisiones

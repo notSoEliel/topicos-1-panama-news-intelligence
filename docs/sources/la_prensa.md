@@ -9,7 +9,7 @@
 - Tipo de sitemap revisado: urlset
 - Puntaje: 93
 - Recomendacion: incluir
-- Seleccion final para spiders: no
+- Seleccion final para spiders: si
 - Justificacion de seleccion: Incluida por cobertura politica, judicial y economica, con estructura editorial consistente.
 - Estabilidad HTML observada: alta (100% de muestras con respuesta util)
 - Calidad de contenido observada: alta

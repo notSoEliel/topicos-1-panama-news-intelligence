@@ -1,6 +1,6 @@
 # Guion de Presentacion 5-7 Minutos
 
-Fecha de referencia: 3 de julio de 2026.
+Fecha de referencia: 18 de julio de 2026.
 
 ## 0:00 - 0:45 Apertura
 
