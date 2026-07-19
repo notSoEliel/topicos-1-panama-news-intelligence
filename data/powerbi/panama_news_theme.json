@@ -1,0 +1,32 @@
+{
+  "name": "Panama News Intelligence - Midnight Luxury Newsroom",
+  "dataColors": [
+    "#38BDF8",
+    "#22C55E",
+    "#F59E0B",
+    "#F43F5E",
+    "#A78BFA",
+    "#CBD5E1",
+    "#0EA5E9",
+    "#FB7185"
+  ],
+  "good": "#22C55E",
+  "neutral": "#F59E0B",
+  "bad": "#F43F5E",
+  "minimum": "#0F172A",
+  "maximum": "#38BDF8",
+  "foreground": "#E2E8F0",
+  "background": "#020617",
+  "textClasses": {
+    "title": {
+      "fontFace": "Manrope",
+      "fontSize": 16,
+      "color": "#F8FAFC"
+    },
+    "header": {
+      "fontFace": "Manrope",
+      "fontSize": 12,
+      "color": "#CBD5E1"
+    }
+  }
+}

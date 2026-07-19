@@ -1,8 +1,10 @@
 # Modos de Demo
 
-Fecha de referencia: 3 de julio de 2026.
+Fecha de referencia: 18 de julio de 2026.
 
 ## Modo demo/offline
+
+El modo live es el comportamiento predeterminado. El modo demo/offline debe activarse explícitamente y no puede publicarse ni entrar al historial de corridas.
 
 Carga `data/demo/noticias_demo.csv`. Es util para defensa sin depender de red, sitios externos o claves LLM. La UI y el trace indican explicitamente que esta activo.
 

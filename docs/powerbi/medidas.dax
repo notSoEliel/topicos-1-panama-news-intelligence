@@ -1,0 +1,126 @@
+-- Medidas principales para FactNews
+
+-- Las paginas ejecutivas deben usar el corte publicado mas reciente.
+-- El modelo conserva historico para comparar corridas, pero no debe duplicar
+-- KPIs del resumen al mezclar snapshots.
+
+Noticias Corte Actual =
+CALCULATE(
+    [Total Noticias],
+    DimRun[is_latest_published] = TRUE()
+)
+
+Riesgo Promedio Corte Actual =
+CALCULATE(
+    [Riesgo Promedio],
+    DimRun[is_latest_published] = TRUE()
+)
+
+Alertas P1 P2 Corte Actual =
+CALCULATE(
+    [Noticias Criticas],
+    DimRun[is_latest_published] = TRUE()
+)
+
+Tasa Negativa Corte Actual =
+CALCULATE(
+    [Tasa Sentimiento Negativo],
+    DimRun[is_latest_published] = TRUE()
+)
+
+Total Noticias = SUM(FactNews[article_count])
+
+Fuentes Activas = DISTINCTCOUNT(FactNews[source_key])
+
+Riesgo Promedio = AVERAGE(FactNews[risk_score])
+
+Riesgo Maximo = MAX(FactNews[risk_score])
+
+Noticias Criticas =
+CALCULATE(
+    [Total Noticias],
+    FactNews[alert_priority] IN {"P1", "P2"}
+)
+
+Noticias Alto Riesgo =
+CALCULATE(
+    [Total Noticias],
+    FILTER(FactNews, FactNews[risk_score] >= 60)
+)
+
+Alertas P1 =
+CALCULATE([Total Noticias], FactNews[alert_priority] = "P1")
+
+Alertas P2 =
+CALCULATE([Total Noticias], FactNews[alert_priority] = "P2")
+
+Fuentes Desactualizadas =
+CALCULATE(
+    DISTINCTCOUNT(FactSourceRun[source_key]),
+    FactSourceRun[is_stale] = TRUE()
+)
+
+Silhouette del Modelo =
+MAX(MLModelMetrics[silhouette_score])
+
+Calidad del Clustering =
+SELECTEDVALUE(MLModelMetrics[quality_label], "N/D")
+
+Noticias Negativas =
+CALCULATE(
+    [Total Noticias],
+    DimSentiment[sentiment] = "negativo"
+)
+
+Tasa Sentimiento Negativo =
+DIVIDE([Noticias Negativas], [Total Noticias], 0)
+
+Noticias Ultimas 72h =
+CALCULATE(
+    [Total Noticias],
+    FactNews[published_at_panama] >= MAX(FactNews[published_at_panama]) - 3
+)
+
+Requieren Revision Humana =
+CALCULATE(
+    [Total Noticias],
+    FactNews[requires_human_review] = TRUE()
+)
+
+Evidencias LLM = DISTINCTCOUNT(InsightEvidence[article_key])
+
+Cobertura Potencialmente Similar =
+CALCULATE(
+    [Total Noticias],
+    FactNews[is_possible_duplicate] = TRUE()
+)
+
+Clusters Activos = DISTINCTCOUNT(FactNews[cluster_key])
+
+Completitud Extraccion = AVERAGE(FactNews[extraction_completeness])
+
+Noticias Analizadas por Groq =
+CALCULATE(
+    [Total Noticias],
+    DimAnalysisMethod[analysis_method] = "Groq"
+)
+
+Noticias Analizadas por Heuristica =
+CALCULATE(
+    [Total Noticias],
+    DimAnalysisMethod[analysis_method] = "Heuristica"
+)
+
+Noticias Analizadas por Ollama =
+CALCULATE(
+    [Total Noticias],
+    DimAnalysisMethod[analysis_method] = "Ollama"
+)
+
+Proveedor LLM del corte =
+SELECTEDVALUE(LLMInsights[provider], "N/D")
+
+Estado LLM =
+SELECTEDVALUE(LLMInsights[status], "N/D")
+
+Ultima Fecha Capturada = MAX(DimDate[date])

@@ -7,9 +7,9 @@
 | Tipo | Proyecto academico aplicado |
 | Contexto academico | Semestral de Topicos Especiales 1 |
 | Tema | Sistema inteligente de monitoreo y analisis de noticias panamenas con scraping especifico, LLM y NLP semantico |
-| Fecha documental | 3 de julio de 2026 |
-| Version documental | 1.0 |
-| Stack principal | Python, Scrapy, Streamlit, Groq, Ollama, pandas, Plotly, scikit-learn |
+| Fecha documental | 18 de julio de 2026 |
+| Version documental | 2.0 |
+| Stack principal | Python, Scrapy, Streamlit, Groq, Ollama, pandas, Plotly, scikit-learn, Snowflake, Power BI |
 | Repositorio local | `TE1-Semestral` |
 
 ## Indice
@@ -24,13 +24,15 @@
 8. [Scraping especifico](#scraping-especifico)
 9. [Analisis LLM y confiabilidad](#analisis-llm-y-confiabilidad)
 10. [ML/NLP semantico](#mlnlp-semantico)
-11. [Dashboard y guia de usuario](#dashboard-y-guia-de-usuario)
-12. [Modo demo/offline](#modo-demooffline)
-13. [Trazabilidad](#trazabilidad)
-14. [Pruebas y comandos](#pruebas-y-comandos)
-15. [Limitaciones](#limitaciones)
-16. [Defensa tecnica](#defensa-tecnica)
-17. [Glosario](#glosario)
+11. [Modelo estrella y Power BI](#modelo-estrella-y-power-bi)
+12. [Dashboard y guia de usuario](#dashboard-y-guia-de-usuario)
+13. [Modo demo/offline](#modo-demooffline)
+14. [Snowflake y publicacion](#snowflake-y-publicacion)
+15. [Trazabilidad](#trazabilidad)
+16. [Pruebas y comandos](#pruebas-y-comandos)
+17. [Limitaciones](#limitaciones)
+18. [Defensa tecnica](#defensa-tecnica)
+19. [Glosario](#glosario)
 
 ## Resumen ejecutivo
 
@@ -51,6 +53,8 @@ Construir un sistema inteligente que recopile, analice y visualice noticias pana
 - Clasificar noticias con LLM y fallback explicable.
 - Aplicar NLP semantico con TF-IDF, similitud coseno y KMeans.
 - Presentar resultados en un dashboard interactivo.
+- Crear un modelo estrella y un reporte interactivo en Power BI web.
+- Permitir consultas de datos en lenguaje natural con Groq y resultados calculados localmente.
 - Mantener trazabilidad tecnica para defensa academica.
 
 ## Alcance
@@ -64,11 +68,11 @@ Incluye:
 - Heuristicas locales.
 - ML/NLP semantico.
 - Dashboard Streamlit.
+- Publicación tipada en Snowflake y paquete reproducible para Power BI.
 - Documentacion tecnica, usuario y defensa.
 
 No incluye:
 
-- Base de datos externa.
 - Scraping masivo.
 - RSS como fallback automatico.
 - Garantia productiva ante cambios futuros de HTML.
@@ -93,6 +97,11 @@ flowchart TD
   OA --> ML
   H --> ML
   ML --> DASH["Dashboard: metricas, graficos, alertas, trace"]
+  DASH --> V{"Gates aprobados"}
+  V -->|No| REVIEW["Borrador live + revisión humana"]
+  V -->|Sí| PKG["Paquete Power BI + archive_run"]
+  PKG --> SF["Snowflake: historial y snapshot"]
+  SF --> BI["Power BI: modelo estrella y seis páginas"]
 ```
 
 Referencia ampliada: [Arquitectura](../architecture/README.md).
@@ -110,6 +119,9 @@ Las dependencias principales son:
 - `streamlit`: dashboard.
 - `scikit-learn`: TF-IDF, similitud coseno y KMeans.
 - `python-dateutil`: fechas.
+- `snowflake-connector-python`: healthcheck y publicación tipada.
+- `openpyxl`: workbook reproducible de respaldo.
+- `keyring`: soporte de credenciales del conector cuando el entorno lo habilita.
 
 Detalle completo: [Dependencias y uso real](../reference/dependencies.md).
 
@@ -123,6 +135,8 @@ Los archivos principales son:
 - `src/analysis/*`: LLM, heuristicas, ML y alertas.
 - `src/audit/*`: auditoria de fuentes.
 - `src/ui/*`: estilos y componentes.
+- `src/storage/*`: esquema explícito y repositorio Snowflake.
+- `scripts/*` y `tests/*`: operación, validación y contratos.
 - `data/*`: evidencia, demo y salidas.
 
 Detalle completo: [Inventario de archivos](../reference/file_inventory.md).
@@ -182,6 +196,16 @@ Esto permite detectar cobertura parecida, posibles duplicados y temas emergentes
 
 Detalle completo: [ML/NLP semantico](../pipeline/semantic_ml.md).
 
+## Modelo estrella y Power BI
+
+El pipeline genera una `FactNews` y las dimensiones `DimDate`, `DimSource`, `DimCategory`, `DimSentiment`, `DimCriticality`, `DimAlertPriority`, `DimCluster`, `DimAnalysisMethod` y `DimRun`. `FactSourceRun` registra frescura por fuente y corrida. Tambien exporta `MLModelMetrics`, `SnapshotInfo` y `LLMInsights` como contexto auditable.
+
+`FactNewsHistory` conserva observaciones históricas, `InsightEvidence` conecta
+cada insight con sus artículos de respaldo y `_PUBLISH_LOG` registra el estado
+de publicación en Snowflake. El workbook y el diseño del reporte están en
+`data/powerbi/` y `docs/powerbi/`; Snowflake es el origen principal del modelo
+publicado y el workbook queda como respaldo reproducible.
+
 ## Dashboard y guia de usuario
 
 La app inicia en pantalla de preparacion y no ejecuta el pipeline automaticamente. El usuario ajusta fuentes, modo, limite y proveedores. Luego ejecuta monitoreo manualmente.
@@ -193,6 +217,8 @@ Secciones:
 - Alertas.
 - Noticias.
 - Estado fuentes.
+- Historial.
+- Asistente de datos en lenguaje natural.
 - Trace Log.
 
 Detalle completo: [Manual de usuario](../user_guide/user_manual.md) y [Secciones del dashboard](../user_guide/dashboard_sections.md).
@@ -203,6 +229,16 @@ El modo demo/offline carga `data/demo/noticias_demo.csv`. No oculta fallas del s
 
 Detalle: [Modos de demo](../user_guide/demo_modes.md).
 
+## Snowflake y publicacion
+
+Una corrida live validada se archiva localmente y puede publicarse con el botón
+**Publicar snapshot Power BI**. `SnowflakeConfig` usa `externalbrowser` por
+defecto; `SnowflakeRepository` verifica tipos, crea el esquema si hace falta,
+carga el paquete con `write_pandas` y conserva el último corte mediante
+`DimRun[is_latest_published]`. Las funciones de publicación rechazan el modo
+demo. La documentación de etapa y la limitación transaccional están en
+[snowflake_stage1.md](../snowflake_stage1.md).
+
 ## Trazabilidad
 
 La trazabilidad se logra con:
@@ -212,7 +248,7 @@ La trazabilidad se logra con:
 - trace log del pipeline
 - `analysis_method`
 - `extraction_method`
-- estado por fuente
+- estado por fuente y corrida
 
 Esto permite defender que cada resultado tiene origen y metodo identificable.
 
@@ -221,8 +257,11 @@ Esto permite defender que cada resultado tiene origen y metodo identificable.
 ```bash
 uv sync
 uv run python -m compileall src main.py
+uv run python -m pytest -q
 uv run python -m src.audit.run_source_audit
 uv run python -m src.ingestion.run_scrapy
+uv run python scripts/snowflake_healthcheck.py
+uv run python scripts/validate_deliverable.py
 uv run streamlit run main.py
 ```
 
@@ -233,7 +272,7 @@ uv run streamlit run main.py
 - Ollama requiere servicio local.
 - La heuristica no entiende contexto profundo.
 - TF-IDF mide similitud lexical.
-- KMeans puede variar con datasets pequenos.
+- KMeans puede variar con datasets pequenos y un silhouette bajo debe interpretarse como agrupacion exploratoria.
 
 Detalle: [Limitaciones y riesgos](../defense/limitations_and_risks.md).
 

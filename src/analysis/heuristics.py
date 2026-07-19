@@ -5,6 +5,8 @@ from __future__ import annotations
 from collections import Counter
 
 from src.normalize import clean_text
+from src.analysis.risk import alert_priority, compose_risk, risk_level
+from src.analysis.contracts import RISK_CONTRACT_VERSION, RISK_SCORE_SCALE
 
 
 CATEGORIES = ["Politica", "Economia", "Seguridad", "Salud", "Educacion", "Deportes", "Ambiente", "Internacional", "General"]
@@ -46,8 +48,12 @@ def heuristic_analyze(article: dict) -> dict:
         sentiment = "negativo"
     elif sentiment_score >= 0.2:
         sentiment = "positivo"
-    criticality = "alta" if critical_hits and sentiment == "negativo" else "media" if critical_hits else "baja"
-    risk_score = min(100, 20 + (len(critical_hits) * 18) + (len(negative_hits) * 10) + (20 if criticality == "alta" else 0))
+    severity = min(100, 30 + (len(critical_hits) * 15) + (20 if sentiment == "negativo" else 0))
+    urgency = min(100, 25 + (len(critical_hits) * 18))
+    relevance = 75 if any(token in text for token in ("panama", "colon", "panamena", "panameno")) else 35
+    affected_scope = min(100, 25 + (len(critical_hits) * 12))
+    risk_score = compose_risk(severity, urgency, relevance, affected_scope)
+    priority = alert_priority(risk_score, relevance, severity, urgency)
 
     words = [word for word in text.split() if len(word) > 5 and word not in {"panama", "noticia", "sobre"}]
     topics = critical_hits or [word for word, _ in Counter(words).most_common(5)]
@@ -60,8 +66,18 @@ def heuristic_analyze(article: dict) -> dict:
         "category": category,
         "sentiment": sentiment,
         "sentiment_score": round(float(sentiment_score), 2),
-        "criticality": criticality,
+        "criticality": risk_level(risk_score),
         "risk_score": risk_score,
+        "severity_score": severity,
+        "urgency_score": urgency,
+        "panama_relevance_score": relevance,
+        "affected_scope_score": affected_scope,
+        "risk_contract_version": RISK_CONTRACT_VERSION,
+        "score_scale": RISK_SCORE_SCALE,
+        "novelty_score": 50,
+        "alert_priority": priority,
+        "has_priority_alert": priority in {"P1", "P2"},
+        "requires_human_review": priority in {"P1", "P2"},
         "topics": topics[:5],
         "summary": clean_text(article.get("description") or article.get("text") or article.get("title"))[:220],
         "alert_reason": ", ".join(critical_hits[:3]) if critical_hits else "",

@@ -9,24 +9,24 @@
 - Tipo de sitemap revisado: urlset
 - Puntaje: 100
 - Recomendacion: incluir
+- Seleccion final para spiders: si
+- Justificacion de seleccion: Incluida por cobertura social, sucesos y provincias, que amplia el contraste tematico.
+- Estabilidad HTML observada: alta (100% de muestras con respuesta util)
+- Calidad de contenido observada: alta
 
 ## Sitemaps
 - https://www.panamaamerica.com.pa/sitemap_google_news.xml
 - https://www.panamaamerica.com.pa/rss/recent/index.xml
 
 ## Patrones de articulos
-- /aldea-global/{slug-or-article}
-- /politica/{slug-or-article}
-- /provincias/{slug-or-article}
-- /sociedad/{slug-or-article}
-- /sucesos/{slug-or-article}
+- /deportes/{slug-or-article}
+- /economia/{slug-or-article}
+- /mundo/{slug-or-article}
 
 ## Secciones validas observadas
-- aldea-global
-- politica
-- provincias
-- sociedad
-- sucesos
+- deportes
+- economia
+- mundo
 
 ## Secciones excluidas
 - autor
@@ -53,14 +53,14 @@
 - schema.org NewsArticle/Article
 
 ## Muestras de articulos
-- https://www.panamaamerica.com.pa/provincias/unachi-aplica-tijerazo-sobresueldos-y-gastos-de-representacion-por-crisis-de-34-millones
-- https://www.panamaamerica.com.pa/sucesos/hallan-muerto-hector-sambrano-representante-de-barrio-colon-y-procesado-por-los-auxilios
-- https://www.panamaamerica.com.pa/aldea-global/plantas-de-interior-las-mejores-especies-para-purificar-el-aire-1263527
-- https://www.panamaamerica.com.pa/sociedad/expresidente-ricardo-martinelli-presenta-rocco-su-nuevo-amigo-canino-1263526
-- https://www.panamaamerica.com.pa/politica/mulino-y-fujimori-buscaran-reimpulsar-el-tlc-entre-panama-y-peru-la-presidenta-es-invitada
-- https://www.panamaamerica.com.pa/sociedad/el-secreto-esta-en-tu-cocina-superalimentos-economicos-y-cotidianos-que-deberias-comer
-- https://www.panamaamerica.com.pa/politica/retencion-de-buques-cual-es-la-aspiracion-de-panama-en-su-proxima-reunion-con-los-chinos
-- https://www.panamaamerica.com.pa/sociedad/tu-higado-ya-hace-el-trabajo-lo-que-nadie-te-cuenta-sobre-los-riesgos-ocultos-de-las-dietas
+- https://www.panamaamerica.com.pa/deportes/tuchel-se-hace-responsable-de-la-derrota-1264062
+- https://www.panamaamerica.com.pa/deportes/seran-siempre-argentinas-jugadores-defienden-bandera-de-malvinas-tras-ganar-ingleses
+- https://www.panamaamerica.com.pa/economia/la-paradoja-de-panama-la-economia-crece-en-el-papel-pero-la-crisis-laboral-y-la-venta-de
+- https://www.panamaamerica.com.pa/deportes/messi-una-vez-mas-hemos-demostrado-que-nadie-nos-regala-nada-1264060
+- https://www.panamaamerica.com.pa/mundo/el-momento-de-invertir-en-panama-es-ahora-no-despues-senalo-mulino-en-mexico-1264059
+- https://www.panamaamerica.com.pa/deportes/lautaro-martinez-siempre-sone-con-hacer-este-gol-1264058
+- https://www.panamaamerica.com.pa/deportes/el-nacional-u23-inicia-con-todo-1264057
+- https://www.panamaamerica.com.pa/deportes/dona-perfecta-lidera-matricula-para-la-segunda-gema-de-la-triple-corona-1264056
 
 ## Limites de crawling propuestos
 - Maximo 10 a 25 URLs por fuente durante demo.

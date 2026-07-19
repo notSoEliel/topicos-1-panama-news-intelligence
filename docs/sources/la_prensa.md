@@ -7,26 +7,22 @@
 - Sitemaps encontrados: 2
 - Sitemap elegido: https://www.prensa.com/arc/outboundfeeds/news-sitemap/?outputType=xml
 - Tipo de sitemap revisado: urlset
-- Puntaje: 100
+- Puntaje: 93
 - Recomendacion: incluir
+- Seleccion final para spiders: si
+- Justificacion de seleccion: Incluida por cobertura politica, judicial y economica, con estructura editorial consistente.
+- Estabilidad HTML observada: alta (100% de muestras con respuesta util)
+- Calidad de contenido observada: alta
 
 ## Sitemaps
 - https://www.prensa.com/arc/outboundfeeds/sitemap?outputType=xml
 - https://www.prensa.com/arc/outboundfeeds/news-sitemap/?outputType=xml
 
 ## Patrones de articulos
-- /judiciales/{slug-or-article}
-- /loterias/{slug-or-article}
-- /notas-de-prensa/{slug-or-article}
-- /politica/{slug-or-article}
-- /vivir/{slug-or-article}
+- /opinion/{slug-or-article}
 
 ## Secciones validas observadas
-- judiciales
-- loterias
-- notas-de-prensa
-- politica
-- vivir
+- opinion
 
 ## Secciones excluidas
 - autor
@@ -52,14 +48,14 @@
 - schema.org NewsArticle/Article
 
 ## Muestras de articulos
-- https://www.prensa.com/loterias/gordito-del-zodiaco-del-3-de-julio-de-2026/
-- https://www.prensa.com/politica/mulino-asistira-a-toma-de-posesion-de-fujimori-reimpulsar-el-tlc-estara-en-la-agenda/
-- https://www.prensa.com/vivir/el-calor-extremo-llego-para-quedarse-esto-explican-los-expertos-sobre-panama/
-- https://www.prensa.com/notas-de-prensa/trabajos-de-mantenimiento-en-la-red-electrica-del-6-al-12-de-julio-de-2026/
-- https://www.prensa.com/judiciales/hallan-sin-vida-a-exsubdirector-del-ifarhu-y-representante-de-barrio-colon/
-- https://www.prensa.com/sociedad/meduca-declara-desierta-la-licitacion-de-2685-millones-para-comprar-laptops-para-estudiantes/
-- https://www.prensa.com/deportes/el-vuelo-tricolor-la-camiseta-de-colombia-rinde-homenaje-al-realismo-magico-y-a-su-biodiversidad/
-- https://www.prensa.com/sociedad/presentan-impugnacion-a-elecciones-en-la-universidad-de-panama-y-frenan-proclamacion-del-virtual-ganador/
+- https://www.prensa.com/opinion/el-missing-middle-del-missing-middle/
+- https://www.prensa.com/opinion/tos-ferina-proteger-a-los-mas-pequenos-es-tarea-de-todos/
+- https://www.prensa.com/opinion/tormenta-en-el-mastil-crisis-en-la-amp/
+- https://www.prensa.com/opinion/el-voto-fue-claro-en-la-universidad-de-panama/
+- https://www.prensa.com/opinion/la-sala-quinta-cumpliria-27-anos-en-julio/
+- https://www.prensa.com/opinion/el-financiamiento-privado-de-la-democracia/
+- https://www.prensa.com/opinion/la-ley-china-que-trasciende-sus-fronteras/
+- https://www.prensa.com/opinion/la-transformacion-historica-que-cambio-el-destino-de-china/
 
 ## Limites de crawling propuestos
 - Maximo 10 a 25 URLs por fuente durante demo.
